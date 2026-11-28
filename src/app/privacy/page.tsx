@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import LegalLayout, {
   LegalSection,
   LegalList,
@@ -25,7 +26,7 @@ export default function PrivacyPage() {
     <LegalLayout
       title="Privacy Policy"
       icon="heroicons-outline:shield-check"
-      lastUpdated="November 5th, 2026"
+      lastUpdated="November 28th, 2026"
       toc={TOC}
       intro={
         <p>
@@ -194,12 +195,22 @@ export default function PrivacyPage() {
           private servers and is never sold or shared.
         </p>
         <p>
-          To detect accounts operated by the same person, we collect device and
-          browser characteristics (such as hardware and configuration details)
-          and a device identifier stored in a cookie, from logged-in users. This
-          data is used only for that purpose, is reviewed by staff rather than
-          used for automated decisions, and is kept for as long as your account
-          exists.
+          From logged-in users, we collect IP addresses, a device identifier
+          stored in a cookie, and device and browser characteristics. We use
+          this data to identify accounts operated by the same person. When a
+          moderator bans an account, the same ban may be applied automatically
+          to accounts we believe are operated by that person. This data is kept
+          for as long as your account exists.
+        </p>
+        <p>
+          You can appeal an automatic ban from your{" "}
+          <Link
+            href="/settings#account-standing"
+            className="text-link hover:text-link-hover hover:underline"
+          >
+            bans page
+          </Link>
+          , which remains accessible while you have a website ban.
         </p>
         <p>
           Separately from Rybbit, we collect messaging metrics to understand

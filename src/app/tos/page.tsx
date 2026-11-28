@@ -16,7 +16,8 @@ const TOC = [
   { id: "refunds", label: "6. Refund Policy" },
   { id: "suggestions", label: "7. Item Suggestions" },
   { id: "messaging", label: "8. Messaging & Group Chats" },
-  { id: "contact", label: "9. Contact Information" },
+  { id: "enforcement", label: "9. Enforcement & Ban Appeals" },
+  { id: "contact", label: "10. Contact Information" },
 ];
 
 export default function TermsOfServicePage() {
@@ -24,7 +25,7 @@ export default function TermsOfServicePage() {
     <LegalLayout
       title="Terms of Service"
       icon="heroicons-outline:document-text"
-      lastUpdated="November 11th, 2026"
+      lastUpdated="November 28th, 2026"
       toc={TOC}
       intro={
         <p>
@@ -212,7 +213,30 @@ export default function TermsOfServicePage() {
         </p>
       </LegalSection>
 
-      <LegalSection id="contact" title="9. Contact Information">
+      <LegalSection id="enforcement" title="9. Enforcement & Ban Appeals">
+        <p>
+          Violations of these terms may result in restrictions on individual
+          features or temporary or permanent bans from the site. A ban may be
+          extended automatically to other accounts we believe are operated by
+          the same person. Using alternate accounts to evade a ban violates
+          these terms across the entire site, including all features and
+          services.
+        </p>
+        <p>
+          You can appeal a ban, including one applied automatically to a linked
+          account, from your{" "}
+          <Link
+            href="/settings#account-standing"
+            className="text-link hover:text-link-hover hover:underline"
+          >
+            bans page
+          </Link>
+          . You can submit one appeal per ban. The bans page remains accessible
+          while you have a website ban.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="contact" title="10. Contact Information">
         <p>
           If you have any questions about these Terms of Service, please contact
           us:
