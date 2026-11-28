@@ -1,10 +1,17 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAuthContext } from "@/contexts/AuthContext";
+import { getJbclToken } from "@/utils/auth/sessionToken";
+import { getDevToken } from "@/utils/api/apiDevToken";
 import NotFoundIllustration from "@/components/ui/NotFoundIllustration";
 import Link from "next/link";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
+
+const runnerOrigin = "https://runner.jailbreakchangelogs.com";
 
 interface NotFoundViewProps {
   eyebrow?: string;
@@ -25,12 +32,35 @@ export default function NotFoundView({
   showGoBack = true,
   showBreadcrumb = false,
 }: NotFoundViewProps) {
+  const { theme, customTheme } = useTheme();
+  const { isAuthenticated } = useAuthContext();
+  const { isDevEnv, injectedToken } = getDevToken();
+  const token = isAuthenticated
+    ? (getJbclToken() ?? (isDevEnv ? (injectedToken ?? null) : null))
+    : null;
+  const runnerRef = useRef<HTMLIFrameElement>(null);
+  const [initialTheme] = useState(theme);
+  const postTheme = useCallback(() => {
+    runnerRef.current?.contentWindow?.postMessage(
+      { type: "jbcl-theme", theme, customTheme },
+      runnerOrigin,
+    );
+  }, [theme, customTheme]);
+  useEffect(postTheme, [postTheme]);
+  const postAuth = useCallback(() => {
+    runnerRef.current?.contentWindow?.postMessage(
+      { type: "jbcl-auth", token },
+      runnerOrigin,
+    );
+  }, [token]);
+  useEffect(postAuth, [postAuth]);
+
   return (
     <section className="bg-primary-bg">
-      <div className="container mx-auto px-6 py-12">
+      <div className="container mx-auto flex min-h-[calc(100vh-8rem)] flex-col justify-center px-6 py-12">
         {showBreadcrumb && <Breadcrumb />}
 
-        <div className="flex min-h-[calc(100vh-8rem)] flex-col lg:flex-row lg:items-center lg:gap-12">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:gap-12">
           <div className="w-full lg:w-1/2">
             <p className="text-secondary-text text-sm font-medium">{eyebrow}</p>
             <h1 className="text-primary-text mt-3 text-2xl font-semibold md:text-3xl">
@@ -76,6 +106,25 @@ export default function NotFoundView({
               height={400}
             />
           </div>
+        </div>
+
+        <div className="mt-8">
+          <p className="text-primary-text text-sm font-medium">
+            Bored? Play while you&apos;re here.
+          </p>
+          <p className="text-secondary-text mt-1 text-xs">
+            Click or tap the game first. Space / ↑ to jump, ↓ to duck.
+          </p>
+          <iframe
+            ref={runnerRef}
+            src={`${runnerOrigin}/iframe?theme=${encodeURIComponent(initialTheme)}`}
+            aria-label="Jailbreak Runner"
+            className="mt-3 h-[220px] w-full rounded-lg border-0"
+            onLoad={() => {
+              postTheme();
+              postAuth();
+            }}
+          />
         </div>
       </div>
     </section>
