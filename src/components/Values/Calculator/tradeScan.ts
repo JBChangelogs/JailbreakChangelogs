@@ -189,16 +189,24 @@ function assignSides(
 
 function lookupItem(
   name: string,
+  label: string,
   catalog: ScanCatalogItem[],
 ): ScannedItem | null {
   const query = normaliseKey(name);
+  const labelKey = normaliseKey(label);
   const skip = new Set(SCAN_TUNING.skipTypes);
   let best: ScannedItem | null = null;
+  let bestRank = 0;
   for (const item of catalog) {
-    if (skip.has(normaliseKey(item.type))) continue;
+    const type = normaliseKey(item.type);
+    if (skip.has(type)) continue;
     const score = fuzzRatio(query, normaliseKey(item.name));
-    if (score >= SCAN_TUNING.lookupMinRatio && (!best || score > best.score)) {
+    const rank =
+      score +
+      (fuzzRatio(labelKey, type) >= SCAN_TUNING.typeLabelRatio ? 0.5 : 0);
+    if (score >= SCAN_TUNING.lookupMinRatio && (!best || rank > bestRank)) {
       best = { name: item.name, type: item.type, id: item.id, score };
+      bestRank = rank;
     }
   }
   return best;
@@ -307,7 +315,7 @@ export function parseTradeScan(
     if (!best) return;
     used.add(best.cand);
     // Step 10: unmatched names drop out, as on the server.
-    const item = lookupItem(best.cand.text, catalog);
+    const item = lookupItem(best.cand.text, label.text, catalog);
     if (item) result[sides[i]].push(item);
   });
 

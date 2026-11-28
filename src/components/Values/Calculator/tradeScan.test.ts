@@ -2,6 +2,56 @@
 import { expect, test } from "bun:test";
 import { fuzzRatio, parseTradeScan, TradeScanError } from "./tradeScan";
 
+test("shared names use the slot type regardless of catalog order", () => {
+  const catalog = [
+    { id: 1, name: "Arachnid", type: "Rim" },
+    { id: 2, name: "Arachnid", type: "Vehicle" },
+  ];
+  const det = (text: string, y: number) => ({
+    x0: 100,
+    y0: y,
+    x1: 220,
+    y1: y + 20,
+    text,
+    conf: 0.9,
+  });
+  for (const items of [catalog, [...catalog].reverse()]) {
+    for (const [label, id] of [
+      ["Vehicle", 2],
+      ["VEHICEL", 2],
+      ["Rim", 1],
+    ] as const) {
+      for (const name of ["ARACHNID", "ARACHNIC"]) {
+        const { offering } = parseTradeScan(
+          [det(label, 100), det(name, 125)],
+          1000,
+          items,
+        );
+        expect(offering).toHaveLength(1);
+        expect(offering[0].id).toBe(id);
+        expect(offering[0].score).toBe(
+          fuzzRatio(name.toLowerCase(), "arachnid"),
+        );
+      }
+    }
+  }
+});
+
+test("a type label does not override a stronger name match", () => {
+  const { offering } = parseTradeScan(
+    [
+      { x0: 100, y0: 100, x1: 220, y1: 120, text: "Vehicle", conf: 0.9 },
+      { x0: 100, y0: 125, x1: 220, y1: 145, text: "VOLT", conf: 0.9 },
+    ],
+    1000,
+    [
+      { id: 1, name: "Volt 4x4", type: "Vehicle" },
+      { id: 2, name: "Volt", type: "Texture" },
+    ],
+  );
+  expect(offering.map((item) => item.id)).toEqual([2]);
+});
+
 test("trade scan parser", () => {
   const assert = {
     equal: (a: unknown, b: unknown) => expect(a).toBe(b),
