@@ -136,16 +136,13 @@ interface ItemDetailsClientProps {
   favoriteButtonSlot?: React.ReactNode;
 }
 
-// Move ItemDetailsTabs outside to avoid creating components during render
 const ItemDetailsTabs = React.memo(
   function ItemDetailsTabs({
     value,
     onChange,
-    commentCount,
   }: {
     value: number;
     onChange: (v: number) => void;
-    commentCount?: number;
   }) {
     return (
       <div className="overflow-x-auto">
@@ -162,11 +159,6 @@ const ItemDetailsTabs = React.memo(
                 fullWidth
               >
                 {TAB_LABELS[idx]}
-                {idx === COMMENTS_TAB && !!commentCount && (
-                  <span className="ml-1.5 rounded-full bg-current/15 px-1.5 py-0.5 text-[10px] leading-none font-semibold tabular-nums">
-                    {commentCount.toLocaleString("en-US")}
-                  </span>
-                )}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -174,8 +166,7 @@ const ItemDetailsTabs = React.memo(
       </div>
     );
   },
-  (prev, next) =>
-    prev.value === next.value && prev.commentCount === next.commentCount,
+  (prev, next) => prev.value === next.value,
 );
 
 interface ItemMediaColumnProps {
@@ -519,7 +510,6 @@ export default function ItemDetailsClient({
     return () => window.removeEventListener("realtimeItem", handleRealtimeItem);
   }, [initialItem.id, queryClient]);
 
-  // Use optimized real-time relative date for last updated timestamp
   const relativeTime = useOptimizedRealTimeRelativeDate(
     item?.last_updated,
     `item-detail-${item?.id}`,
@@ -550,13 +540,11 @@ export default function ItemDetailsClient({
         <Breadcrumb />
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
-          {/* Left column - Media */}
           <ItemMediaColumn
             item={item}
             favoriteButtonSlot={favoriteButtonSlot}
           />
 
-          {/* Right column - Details */}
           <div className="space-y-6">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -608,9 +596,9 @@ export default function ItemDetailsClient({
                   </span>
                 )}
               </div>
-              <div className="text-secondary-text mt-2 text-sm">
+              <div className="text-secondary-text mt-2 flex flex-wrap items-center gap-x-1 text-sm">
                 {currentItem.last_updated ? (
-                  <>
+                  <span>
                     <span>Last updated: </span>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -620,7 +608,7 @@ export default function ItemDetailsClient({
                         {formatCustomDate(currentItem.last_updated)}
                       </TooltipContent>
                     </Tooltip>
-                  </>
+                  </span>
                 ) : (
                   <span>Last updated: Never</span>
                 )}
@@ -645,7 +633,6 @@ export default function ItemDetailsClient({
                 )}
               </div>
 
-              {/* Official Metrics from Badimo dataset */}
               {currentItem.id !== 587 &&
                 currentItem.metadata &&
                 Object.keys(currentItem.metadata).length > 0 && (
@@ -907,17 +894,12 @@ export default function ItemDetailsClient({
                 </div>
               )}
 
-              {/* Mobile Ad - shown only on smaller screens */}
               <div className="mt-4 flex justify-center xl:hidden">
                 <NitroItemMobileAd className="min-h-45 w-full max-w-xs sm:max-w-sm md:max-w-md" />
               </div>
             </div>
 
-            <ItemDetailsTabs
-              value={activeTab}
-              onChange={handleTabChange}
-              commentCount={commentCount}
-            />
+            <ItemDetailsTabs value={activeTab} onChange={handleTabChange} />
 
             {/* clip, not hidden: hidden breaks the sticky comments title */}
             <div className="relative overflow-x-clip">

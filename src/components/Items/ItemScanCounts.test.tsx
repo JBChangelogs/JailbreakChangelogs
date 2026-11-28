@@ -12,7 +12,10 @@ test("only the duped count requires experiment access and unavailable counts sta
     "utf8",
   );
   const start = source.indexOf("{currentItem.id !== 587 &&");
-  const end = source.indexOf("{/* Mobile Ad", start);
+  const end = source.indexOf(
+    '<div className="mt-4 flex justify-center xl:hidden">',
+    start,
+  );
   expect(start).toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(start);
   const compiled = transpileModule(
