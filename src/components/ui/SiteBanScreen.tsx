@@ -48,26 +48,36 @@ function SiteBanScreen() {
             aria-labelledby="site-ban-title"
             className="bg-secondary-bg/90 rounded-2xl border border-white/15 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:p-8"
           >
-            <div className="text-button-danger mb-5 flex items-center gap-3">
-              <div className="border-button-danger/20 bg-button-danger/15 flex size-12 shrink-0 items-center justify-center rounded-full border">
-                <svg
-                  aria-hidden="true"
-                  className="size-6"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M0 0h24v24H0z" fill="none" />
-                  <path
-                    fill="currentColor"
-                    fillRule="evenodd"
-                    d="m13.766 13.08l2.91 2.91a1.8 1.8 0 0 0 2.547 0l2.404-2.404a1.8 1.8 0 0 0 0-2.545L17.95 7.364a1 1 0 1 0 1.414-1.414L17.95 4.536a1 1 0 0 0-1.415 1.413l-3.677-3.676a1.8 1.8 0 0 0-2.545 0L7.909 4.677a1.8 1.8 0 0 0 0 2.546l2.91 2.91l-8.65 7.359l-.059.054a2.6 2.6 0 0 0 0 3.677l.566.566a2.6 2.6 0 0 0 3.732-.06zm-1.418-1.419l-.11-.11l-8.735 7.432a.6.6 0 0 0 .022.826l.565.566a.6.6 0 0 0 .827.02z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+              <div className="text-button-danger flex items-center gap-3">
+                <div className="border-button-danger/20 bg-button-danger/15 flex size-12 shrink-0 items-center justify-center rounded-full border">
+                  <svg
+                    aria-hidden="true"
+                    className="size-6"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <path
+                      fill="currentColor"
+                      fillRule="evenodd"
+                      d="m13.766 13.08l2.91 2.91a1.8 1.8 0 0 0 2.547 0l2.404-2.404a1.8 1.8 0 0 0 0-2.545L17.95 7.364a1 1 0 1 0 1.414-1.414L17.95 4.536a1 1 0 0 0-1.415 1.413l-3.677-3.676a1.8 1.8 0 0 0-2.545 0L7.909 4.677a1.8 1.8 0 0 0 0 2.546l2.91 2.91l-8.65 7.359l-.059.054a2.6 2.6 0 0 0 0 3.677l.566.566a2.6 2.6 0 0 0 3.732-.06zm-1.418-1.419l-.11-.11l-8.735 7.432a.6.6 0 0 0 .022.826l.565.566a.6.6 0 0 0 .827.02z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <p className="text-xs font-semibold tracking-[0.18em] uppercase">
+                  Access restricted
+                </p>
               </div>
-              <p className="text-xs font-semibold tracking-[0.18em] uppercase">
-                Access restricted
-              </p>
+              <Button
+                className="ms-auto"
+                disabled={isLoggingOut}
+                onClick={() => void handleLogout()}
+                variant="ghost"
+              >
+                {isLoggingOut ? "Logging out…" : "Log out"}
+              </Button>
             </div>
             <h1
               id="site-ban-title"
@@ -101,16 +111,6 @@ function SiteBanScreen() {
               </h2>
               <BanHistory />
             </section>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button
-                className="w-full sm:w-auto"
-                disabled={isLoggingOut}
-                onClick={() => void handleLogout()}
-                variant="secondary"
-              >
-                {isLoggingOut ? "Logging out…" : "Log out"}
-              </Button>
-            </div>
           </section>
         </div>
       </div>
