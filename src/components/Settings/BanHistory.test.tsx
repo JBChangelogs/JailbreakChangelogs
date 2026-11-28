@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { JsxEmit, ModuleKind, transpileModule } from "typescript";
 
-test("ban history only requests the signed-in account and disables requests after logout", async () => {
+test("requests only active account bans, including during a website ban, and disables requests after logout", async () => {
   let viewer: {
     id: string;
     flags: { flag: string; enabled?: boolean }[];
   } | null = { id: "123", flags: [] };
+  let siteBan: { banType: string } | null = null;
   let query: {
     queryKey: unknown[];
     enabled: boolean;
@@ -32,7 +33,7 @@ test("ban history only requests the signed-in account and disables requests afte
       require: (name: string) => {
         if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
         if (name === "@/contexts/AuthContext")
-          return { useAuthContext: () => ({ user: viewer }) };
+          return { useAuthContext: () => ({ user: viewer, siteBan }) };
         if (name === "@tanstack/react-query")
           return {
             useQuery: (options: typeof query) => {
@@ -57,16 +58,25 @@ test("ban history only requests the signed-in account and disables requests afte
   exports.default();
   expect(query!.enabled).toBe(true);
   await query!.queryFn(context);
-  expect(paths).toEqual(["/v2/users/me/bans"]);
+  expect(paths).toEqual(["/v2/users/me/bans?status=active"]);
 
   viewer = { id: "789", flags: [{ flag: "is_owner", enabled: true }] };
   exports.default();
   expect(query!.enabled).toBe(true);
-  expect(query!.queryKey).toEqual(["account-bans", "789"]);
+  expect(query!.queryKey).toEqual(["account-bans", "789", "active"]);
   await query!.queryFn(context);
-  expect(paths).toEqual(["/v2/users/me/bans", "/v2/users/me/bans"]);
+  expect(paths).toEqual([
+    "/v2/users/me/bans?status=active",
+    "/v2/users/me/bans?status=active",
+  ]);
 
   viewer = null;
   expect(exports.default()).toBeNull();
   expect(query!.enabled).toBe(false);
+
+  siteBan = { banType: "website" };
+  expect(exports.default()).not.toBeNull();
+  expect(query!.enabled).toBe(true);
+  await query!.queryFn(context);
+  expect(paths.at(-1)).toBe("/v2/users/me/bans?status=active");
 });

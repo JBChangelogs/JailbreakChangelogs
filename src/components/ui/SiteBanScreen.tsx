@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { formatFullDate } from "@/utils/helpers/timestamp";
+import BanHistory from "@/components/Settings/BanHistory";
 
 function SiteBanScreen() {
   const { siteBan, logout } = useAuthContext();
@@ -94,16 +95,13 @@ function SiteBanScreen() {
                 </>
               )}
             </div>
+            <section aria-labelledby="ban-appeals-title" className="mt-6">
+              <h2 id="ban-appeals-title" className="mb-3 font-semibold">
+                Your bans and appeals
+              </h2>
+              <BanHistory />
+            </section>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button asChild className="w-full sm:w-auto">
-                <a
-                  href="https://discord.jailbreakchangelogs.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Appeal ban
-                </a>
-              </Button>
               <Button
                 className="w-full sm:w-auto"
                 disabled={isLoggingOut}

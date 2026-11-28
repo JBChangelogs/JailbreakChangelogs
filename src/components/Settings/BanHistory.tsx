@@ -6,6 +6,7 @@ import { useAuthContext } from "@/contexts/AuthContext";
 import { Icon } from "@/components/ui/IconWrapper";
 import { buildApiFetchRequest } from "@/utils/api/apiDevToken";
 import { PUBLIC_API_URL } from "@/utils/api/api";
+import BanAppeal, { type Appeal } from "@/components/Settings/BanAppeal";
 
 type Ban = {
   id: number;
@@ -14,6 +15,7 @@ type Ban = {
   banned_at: number;
   expires_at: number;
   active: boolean;
+  appeal: Appeal | null;
   banned_by_user: {
     id: string;
     username: string;
@@ -55,13 +57,13 @@ function BanCardSkeleton() {
 }
 
 export default function BanHistory() {
-  const { user } = useAuthContext();
+  const { user, siteBan } = useAuthContext();
   const bansQuery = useQuery({
-    queryKey: ["account-bans", user?.id],
+    queryKey: ["account-bans", user?.id, "active"],
     queryFn: async ({ signal }): Promise<BansResponse> => {
       const { url, headers } = buildApiFetchRequest(
         PUBLIC_API_URL,
-        "/v2/users/me/bans",
+        "/v2/users/me/bans?status=active",
       );
       const res = await fetch(url, { credentials: "include", headers, signal });
       if (!res.ok) {
@@ -69,17 +71,17 @@ export default function BanHistory() {
       }
       return res.json() as Promise<BansResponse>;
     },
-    enabled: Boolean(user?.id),
+    enabled: Boolean(user?.id || siteBan),
     staleTime: 0,
     gcTime: 0,
     retry: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
   const bans = bansQuery.data?.items ?? [];
   const loading = bansQuery.isPending;
   const error = bansQuery.data ? null : bansQuery.error?.message;
 
-  if (!user) return null;
+  if (!user && !siteBan) return null;
 
   return (
     <div>
@@ -101,7 +103,7 @@ export default function BanHistory() {
             icon="heroicons:shield-check"
             className="text-status-success h-10 w-10 opacity-70"
           />
-          <p className="text-primary-text font-medium">No bans on record</p>
+          <p className="text-primary-text font-medium">No active bans</p>
           <p className="text-secondary-text text-sm">
             Your account is in good standing.
           </p>
@@ -121,9 +123,7 @@ export default function BanHistory() {
                 }}
               >
                 <div className="flex gap-3 p-4">
-                  {/* Content */}
                   <div className="min-w-0 flex-1">
-                    {/* Top row: type + status */}
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
                       <span className="bg-quaternary-bg text-primary-text rounded-md px-2 py-0.5 text-xs font-medium capitalize">
                         {ban.ban_type.replace(/_/g, " ")}
@@ -141,7 +141,6 @@ export default function BanHistory() {
                       </span>
                     </div>
 
-                    {/* Reason */}
                     <div className="mb-2">
                       <span className="text-secondary-text mr-1.5 text-xs font-medium">
                         Reason
@@ -151,7 +150,6 @@ export default function BanHistory() {
                       </span>
                     </div>
 
-                    {/* Meta row */}
                     <div className="text-secondary-text flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                       {ban.banned_by_user && (
                         <span className="flex items-center gap-1">
@@ -188,6 +186,13 @@ export default function BanHistory() {
                         </span>
                       </span>
                     </div>
+                    <BanAppeal
+                      banId={ban.id}
+                      banType={ban.ban_type}
+                      active={ban.active}
+                      appeal={ban.appeal}
+                      onSubmitted={() => void bansQuery.refetch()}
+                    />
                   </div>
                 </div>
               </div>
