@@ -87,6 +87,8 @@ export async function GET() {
         rss_bytes: memory.rss,
         heap_used_bytes: memory.heapUsed,
         heap_total_bytes: memory.heapTotal,
+        external_bytes: memory.external,
+        array_buffers_bytes: memory.arrayBuffers,
       },
     },
     {
