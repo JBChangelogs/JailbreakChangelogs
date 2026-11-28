@@ -6,6 +6,7 @@ export const partial = "FrontEnd";
 const sharedEnv = {
   GITHUB_API_COMMITS_URL: preserve(),
   GITHUB_TOKEN: preserve(),
+  MALLOC_ARENA_MAX: "2",
   NEXT_PUBLIC_API_URL: preserve(),
   NEXT_PUBLIC_ENABLE_AI_SUMMARY: preserve(),
   NEXT_PUBLIC_ENABLE_DUPE_FINDER: preserve(),
