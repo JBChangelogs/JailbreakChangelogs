@@ -6,6 +6,7 @@ export const partial = "FrontEnd";
 const sharedEnv = {
   GITHUB_API_COMMITS_URL: preserve(),
   GITHUB_TOKEN: preserve(),
+  MALLOC_ARENA_MAX: "2",
   NEXT_PUBLIC_API_URL: preserve(),
   NEXT_PUBLIC_ENABLE_AI_SUMMARY: preserve(),
   NEXT_PUBLIC_ENABLE_DUPE_FINDER: preserve(),
@@ -28,7 +29,7 @@ const sharedEnv = {
   OTEL_METRICS_EXPORTER: "none",
   RAILWAY_INTERNAL_API_URL: preserve(),
   RAILWAY_TOKEN: preserve(),
-  RYBBIT_API_URL: "http://rybbit-server.railway.internal:3001/api",
+  RYBBIT_API_URL: "https://rybbit-api.jailbreakchangelogs.com/api",
   THEMES_REVALIDATE_SECRET: preserve(),
   TURNSTILE_SECRET_KEY: preserve(),
   VGY_ME_USERKEY: preserve(),
