@@ -69,6 +69,9 @@ test("only Polaire exposes the runner and closing the dialog unloads the game", 
   const initial = render();
   const button = elements(initial).find((node) => node.type === "button")!;
   expect(button.props["aria-label"]).toBe("Play Jailbreak Runner as Polaire");
+  expect(button.props["data-rybbit-event"]).toBe(
+    "Polaire Easter Egg Discovered",
+  );
   expect(button.props.title).toBeUndefined();
   expect(button.props.size).toBe("xs");
   expect(

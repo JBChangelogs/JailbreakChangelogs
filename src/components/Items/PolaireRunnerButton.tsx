@@ -32,6 +32,7 @@ export default function PolaireRunnerButton({ itemId }: { itemId: number }) {
               size="xs"
               className="hidden sm:inline-flex"
               aria-label="Play Jailbreak Runner as Polaire"
+              data-rybbit-event="Polaire Easter Egg Discovered"
             >
               <span
                 aria-hidden="true"
