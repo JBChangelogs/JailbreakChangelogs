@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { JsxEmit, ModuleKind, transpileModule } from "typescript";
 
-test("404 runner syncs themes and auth on load and changes without restarting", () => {
+test("runner syncs themes and auth on load and changes without restarting", () => {
   type Element = { type: unknown; props: Record<string, unknown> };
   let theme = "dark";
   let customTheme: Record<string, unknown> | null = null;
@@ -28,7 +28,7 @@ test("404 runner syncs themes and auth on load and changes without restarting", 
   const jsx = (type: unknown, props: Element["props"]) => ({ type, props });
   runInNewContext(
     transpileModule(
-      readFileSync(new URL("./NotFoundView.tsx", import.meta.url), "utf8"),
+      readFileSync(new URL("./JailbreakRunner.tsx", import.meta.url), "utf8"),
       {
         compilerOptions: { module: ModuleKind.CommonJS, jsx: JsxEmit.ReactJSX },
       },

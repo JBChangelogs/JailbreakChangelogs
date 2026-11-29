@@ -49,6 +49,7 @@ import ItemChangelogsTab from "@/components/Items/ItemChangelogsTab";
 import ItemTradesTab from "@/components/Items/ItemTradesTab";
 import ReportItemInfoButton from "@/components/Items/ReportItemInfoButton";
 import CopyItemIdButton from "@/components/Items/CopyItemIdButton";
+import PolaireRunnerButton from "@/components/Items/PolaireRunnerButton";
 import {
   handleImageError,
   getItemImagePath,
@@ -549,6 +550,7 @@ export default function ItemDetailsClient({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="page-heading">{currentItem.name}</h2>
+                <PolaireRunnerButton itemId={currentItem.id} />
                 <CopyItemIdButton itemId={currentItem.id} />
               </div>
               <p className="text-secondary-text mt-2 text-sm">
