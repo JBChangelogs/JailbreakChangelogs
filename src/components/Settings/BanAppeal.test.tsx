@@ -142,6 +142,10 @@ test("submits the message with authentication and keeps pending state if the ref
   const pendingForm = elements(context.render()).find(
     (node) => node.type === "form",
   )!;
+  expect(
+    elements(pendingForm).find((node) => node.props.children === "Cancel")
+      ?.props.disabled,
+  ).toBe(true);
   await context.submit(pendingForm, "Duplicate");
   await submitting;
   expect(context.request).toHaveBeenCalledTimes(1);
@@ -166,6 +170,31 @@ test("submits the message with authentication and keeps pending state if the ref
   expect(elements(context.render()).some((node) => node.type === "form")).toBe(
     false,
   );
+});
+
+test("Cancel sits beside Submit appeal and closes the form without posting", () => {
+  const context = setup();
+  const form = context.open();
+  const actions = elements(form).find(
+    (node) =>
+      Array.isArray(node.props.children) &&
+      node.props.children.some(
+        (child: Element) => child?.props?.children === "Submit appeal",
+      ),
+  )!;
+  const buttons = elements(actions).filter((node) => node.type === "button");
+  expect(buttons.map((node) => node.props.children)).toEqual([
+    "Submit appeal",
+    "Cancel",
+  ]);
+  const cancel = buttons[1];
+  expect(cancel.props.type).toBe("button");
+  expect(cancel.props.variant).toBe("ghost");
+  (cancel.props.onClick as () => void)();
+  const closed = elements(context.render());
+  expect(closed.some((node) => node.type === "form")).toBe(false);
+  expect(closed.some((node) => node.props.children === "Appeal")).toBe(true);
+  expect(context.request).not.toHaveBeenCalled();
 });
 
 test("rejects blank and oversized messages without posting", async () => {

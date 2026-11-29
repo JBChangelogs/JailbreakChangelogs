@@ -13,7 +13,7 @@ type Ban = {
   ban_type: string;
   reason: string;
   banned_at: number;
-  expires_at: number;
+  expires_at: number | null;
   active: boolean;
   appeal: Appeal | null;
   banned_by_user: {
@@ -118,8 +118,8 @@ export default function BanHistory() {
                 style={{
                   borderLeftWidth: 3,
                   borderLeftColor: ban.active
-                    ? "var(--color-status-success)"
-                    : "var(--color-status-error)",
+                    ? "var(--color-button-danger)"
+                    : "var(--color-border-card)",
                 }}
               >
                 <div className="flex gap-3 p-4">
@@ -132,9 +132,11 @@ export default function BanHistory() {
                         className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold"
                         style={{
                           backgroundColor: ban.active
-                            ? "color-mix(in srgb, var(--color-status-success) 80%, transparent)"
-                            : "color-mix(in srgb, var(--color-status-error) 80%, transparent)",
-                          color: "var(--color-form-button-text)",
+                            ? "color-mix(in srgb, var(--color-button-danger) 15%, transparent)"
+                            : "var(--color-quaternary-bg)",
+                          color: ban.active
+                            ? "var(--color-button-danger)"
+                            : "var(--color-secondary-text)",
                         }}
                       >
                         {ban.active ? "Active" : "Expired"}
@@ -179,10 +181,16 @@ export default function BanHistory() {
                         </span>
                         <span className="hidden sm:inline">•</span>
                         <span>
-                          {ban.active ? "Expires" : "Expired"}{" "}
-                          <span className="text-primary-text">
-                            {formatDate(ban.expires_at)}
-                          </span>
+                          {ban.expires_at ? (
+                            <>
+                              {ban.active ? "Expires" : "Expired"}{" "}
+                              <span className="text-primary-text">
+                                {formatDate(ban.expires_at)}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-primary-text">Permanent</span>
+                          )}
                         </span>
                       </span>
                     </div>

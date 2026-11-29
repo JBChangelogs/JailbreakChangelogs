@@ -9,6 +9,7 @@ test("requests only active account bans, including during a website ban, and dis
     flags: { flag: string; enabled?: boolean }[];
   } | null = { id: "123", flags: [] };
   let siteBan: { banType: string } | null = null;
+  let ban: { expires_at: number | null } | null = null;
   let query: {
     queryKey: unknown[];
     enabled: boolean;
@@ -38,7 +39,24 @@ test("requests only active account bans, including during a website ban, and dis
           return {
             useQuery: (options: typeof query) => {
               query = options;
-              return { data: { items: [] } };
+              return {
+                data: {
+                  items: ban
+                    ? [
+                        {
+                          id: 1,
+                          ban_type: "website",
+                          reason: "Test reason",
+                          banned_at: 1795880000,
+                          active: true,
+                          appeal: null,
+                          banned_by_user: null,
+                          ...ban,
+                        },
+                      ]
+                    : [],
+                },
+              };
             },
           };
         if (name === "@/utils/api/api")
@@ -79,4 +97,38 @@ test("requests only active account bans, including during a website ban, and dis
   expect(query!.enabled).toBe(true);
   await query!.queryFn(context);
   expect(paths.at(-1)).toBe("/v2/users/me/bans?status=active");
+
+  type Element = {
+    props: { children?: unknown; style?: Record<string, unknown> };
+  };
+  function elements(node: unknown): Element[] {
+    if (Array.isArray(node)) return node.flatMap(elements);
+    if (!node || typeof node !== "object" || !("props" in node)) return [];
+    const element = node as Element;
+    return [element, ...elements(element.props.children)];
+  }
+  function text(node: unknown): string {
+    if (typeof node === "string") return node;
+    if (Array.isArray(node)) return node.map(text).join("");
+    if (!node || typeof node !== "object" || !("props" in node)) return "";
+    return text((node as Element).props.children);
+  }
+  for (const expires_at of [null, 0, 1893456000]) {
+    ban = { expires_at };
+    const rendered = exports.default();
+    const tree = elements(rendered);
+    expect(tree.some((node) => node.props.children === "Permanent")).toBe(
+      !expires_at,
+    );
+    expect(text(rendered).includes("Expires")).toBe(Boolean(expires_at));
+    expect(text(rendered)).not.toContain("1970");
+    expect(
+      tree.some(
+        (node) =>
+          node.props.style?.borderLeftColor === "var(--color-button-danger)",
+      ),
+    ).toBe(true);
+    const status = tree.find((node) => node.props.children === "Active");
+    expect(status?.props.style?.color).toBe("var(--color-button-danger)");
+  }
 });

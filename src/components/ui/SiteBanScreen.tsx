@@ -48,9 +48,9 @@ function SiteBanScreen() {
             aria-labelledby="site-ban-title"
             className="bg-secondary-bg/90 rounded-2xl border border-white/15 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:p-8"
           >
-            <div className="mb-5 flex flex-wrap items-center gap-3">
-              <div className="text-button-danger flex items-center gap-3">
-                <div className="border-button-danger/20 bg-button-danger/15 flex size-12 shrink-0 items-center justify-center rounded-full border">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="text-button-danger flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+                <div className="border-button-danger/20 bg-button-danger/15 flex size-10 shrink-0 items-center justify-center rounded-full border sm:size-12">
                   <svg
                     aria-hidden="true"
                     className="size-6"
@@ -66,7 +66,7 @@ function SiteBanScreen() {
                     />
                   </svg>
                 </div>
-                <p className="text-xs font-semibold tracking-[0.18em] uppercase">
+                <p className="min-w-0 text-xs font-semibold tracking-[0.12em] break-words uppercase sm:tracking-[0.18em]">
                   Access restricted
                 </p>
               </div>
@@ -89,22 +89,6 @@ function SiteBanScreen() {
               You cannot access Jailbreak Changelogs while this website ban is
               active.
             </p>
-            <div className="border-border-card bg-tertiary-bg/70 mt-6 rounded-xl border p-4">
-              {siteBan.expiresAt < 0 ? (
-                <p className="text-secondary-text text-sm">
-                  Checking ban details…
-                </p>
-              ) : (
-                <>
-                  <p className="text-secondary-text text-xs font-semibold tracking-wider uppercase">
-                    Reason
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed break-words">
-                    {siteBan.reason}
-                  </p>
-                </>
-              )}
-            </div>
             <section aria-labelledby="ban-appeals-title" className="mt-6">
               <h2 id="ban-appeals-title" className="mb-3 font-semibold">
                 Your bans and appeals

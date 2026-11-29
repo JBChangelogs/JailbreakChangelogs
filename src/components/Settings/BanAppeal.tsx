@@ -32,10 +32,14 @@ export default function BanAppeal({
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const appealTriggerRef = useRef<HTMLButtonElement>(null);
   const fieldId = `ban-appeal-${banId}`;
 
   useEffect(() => {
-    if (open) messageRef.current?.focus();
+    if (!open) return;
+    messageRef.current?.focus();
+    const trigger = appealTriggerRef.current;
+    return () => trigger?.focus();
   }, [open]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -115,21 +119,22 @@ export default function BanAppeal({
   return (
     <div className="mt-4">
       <Button
+        ref={appealTriggerRef}
+        className={open ? "hidden" : undefined}
         type="button"
         variant="secondary"
         aria-expanded={open}
         aria-controls={`${fieldId}-form`}
-        onClick={() => setOpen(!open)}
-        disabled={sending}
+        onClick={() => setOpen(true)}
       >
-        {open ? "Cancel appeal" : "Appeal"}
+        Appeal
       </Button>
       {open && (
         <form
           id={`${fieldId}-form`}
           aria-label={`${banType.replace(/_/g, " ")} ban appeal`}
           onSubmit={handleSubmit}
-          className="mt-3 space-y-3"
+          className="space-y-3"
         >
           <label
             htmlFor={fieldId}
@@ -165,9 +170,22 @@ export default function BanAppeal({
               {error}
             </p>
           )}
-          <Button type="submit" disabled={sending}>
-            {sending ? "Submitting…" : "Submit appeal"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit" disabled={sending}>
+              {sending ? "Submitting…" : "Submit appeal"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={sending}
+              onClick={() => {
+                setOpen(false);
+                setError(null);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
         </form>
       )}
     </div>
