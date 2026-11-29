@@ -34,9 +34,15 @@ test("only Polaire exposes the runner and closing the dialog unloads the game", 
             ],
           };
         if (name === "@/components/ui/button") return { Button: "button" };
-        if (name === "@/components/ui/IconWrapper") return { Icon: "icon" };
         if (name === "@/components/ui/JailbreakRunner")
           return { default: "runner" };
+        if (name === "@/components/ui/tooltip")
+          return Object.fromEntries(
+            ["Tooltip", "TooltipContent", "TooltipTrigger"].map((key) => [
+              key,
+              key,
+            ]),
+          );
         if (name === "@/components/ui/dialog")
           return Object.fromEntries(
             [
@@ -62,7 +68,23 @@ test("only Polaire exposes the runner and closing the dialog unloads the game", 
   const render = () => exports.default({ itemId: 812 })!;
   const initial = render();
   const button = elements(initial).find((node) => node.type === "button")!;
-  expect(button.props.children).toContain("Play as Polaire");
+  expect(button.props["aria-label"]).toBe("Play Jailbreak Runner as Polaire");
+  expect(button.props.title).toBeUndefined();
+  expect(button.props.size).toBe("xs");
+  expect(
+    elements(initial).find((node) => node.type === "TooltipContent")?.props
+      .children,
+  ).toBe("Take Polaire for a run");
+  const character = button.props.children as Element;
+  expect(character.props["aria-hidden"]).toBe("true");
+  expect(character.props.style).toEqual({
+    maskImage: "url(/assets/polaire-wingding.png)",
+  });
+  expect(
+    readFileSync(
+      new URL("../../../public/assets/polaire-wingding.png", import.meta.url),
+    ).length,
+  ).toBeGreaterThan(0);
   expect(button.props.type).toBe("button");
   expect(elements(initial).some((node) => node.type === "runner")).toBe(false);
   const toggle = initial.props.onOpenChange as (value: boolean) => void;
