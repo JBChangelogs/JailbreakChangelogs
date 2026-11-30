@@ -39,6 +39,7 @@ import NitroVideoPlayer from "@/components/Ads/NitroVideoPlayer";
 import NitroAdNavigation from "@/components/Ads/NitroAdNavigation";
 import AdErrorBoundary from "@/components/Ads/AdErrorBoundary";
 import RybbitIdentity from "@/components/Analytics/RybbitIdentity";
+import SurveyPopup from "@/components/Surveys/SurveyPopup";
 import {
   checkMaintenanceMode,
   getMaintenanceMetadata,
@@ -231,6 +232,7 @@ export default async function RootLayout({
                   <InventoryScanProvider>
                     <SiteBanGate>
                       <RybbitIdentity />
+                      <SurveyPopup />
                       <Suspense fallback={null}>
                         <SharedThemeDialog />
                         <EmbedWarmer />
@@ -389,6 +391,7 @@ export default async function RootLayout({
               <InventoryScanProvider>
                 <SiteBanGate>
                   <RybbitIdentity />
+                  <SurveyPopup />
                   <Suspense fallback={null}>
                     <SharedThemeDialog />
                     <EmbedWarmer />
