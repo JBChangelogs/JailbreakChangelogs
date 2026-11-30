@@ -27,7 +27,10 @@ import {
 } from "@/components/Values/valuesFilterOptions";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { matchesTextSearch } from "@/utils/helpers/itemSearch";
+import {
+  getTextSearchRank,
+  matchesTextSearch,
+} from "@/utils/helpers/itemSearch";
 import { sortByValueSort } from "@/utils/trading/values";
 import {
   getTradeItemImagePath,
@@ -119,11 +122,16 @@ export const QuickAddPopover: React.FC<QuickAddPopoverProps> = ({
         matchesTextSearch([item.name, item.type], searchQuery) &&
         matchesCategoryFilterSort(item, filterSort),
     );
-    return sortByValueSort(matched, "cash-desc", {
+    const sorted = sortByValueSort(matched, "cash-desc", {
       getCashValue: (item) => item.cash_value ?? "N/A",
       getDupedValue: (item) => item.duped_value ?? "N/A",
       getDemand: (item) => item.demand,
     });
+    return sorted.sort(
+      (a, b) =>
+        getTextSearchRank([a.name, a.type], searchQuery) -
+        getTextSearchRank([b.name, b.type], searchQuery),
+    );
   }, [visibleItems, searchQuery, filterSort, allowHyperShiftBundles]);
 
   useSearchTracking(
