@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   fetchMoneyLeaderboard,
   fetchRobloxUsersBatchLeaderboard,
-  fetchUserMoneyHistory,
+  requestUserMoneyHistory,
   fetchUserMoneyRank,
   type MoneyLeaderboardEntry,
 } from "@/utils/api/api";
@@ -118,16 +118,37 @@ function ChangeChip({
 }
 
 function MoneyHistoryPanel({ userId }: { userId: string }) {
-  const { data = [], isPending } = useQuery({
+  const {
+    data = [],
+    isPending,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ["moneyHistory", userId],
-    queryFn: () => fetchUserMoneyHistory(userId),
+    queryFn: () => requestUserMoneyHistory(userId),
     staleTime: 60_000,
+    retry: 1,
   });
 
   return (
     <div className="border-border-card border-t px-4 py-4 sm:px-6">
-      {isPending ? (
+      {isPending && !isError ? (
         <div className="bg-quaternary-bg/50 h-[25rem] animate-pulse rounded-lg" />
+      ) : isError ? (
+        <div className="py-6 text-center" role="alert">
+          <p className="text-secondary-text mb-3 text-sm">
+            Couldn&apos;t load this player&apos;s money history.
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="border-border-card bg-tertiary-bg text-primary-text hover:border-border-focus cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-default disabled:opacity-60"
+          >
+            {isFetching ? "Retrying…" : "Try again"}
+          </button>
+        </div>
       ) : (
         <MetricHistoryChart
           title="Money history"
@@ -333,6 +354,12 @@ export default function MoneyLeaderboardClient() {
   })();
 
   const lookupTerm = debouncedSearchTerm.trim().replace(/^@/, "");
+  const exactInBoard = leaderboard.some(
+    (user) =>
+      user.user_id === lookupTerm ||
+      userDataMap[user.user_id]?.name?.toLowerCase() ===
+        lookupTerm.toLowerCase(),
+  );
   const lookup = useQuery({
     queryKey: ["moneyRank", lookupTerm.toLowerCase()],
     queryFn: async () => {
@@ -346,10 +373,17 @@ export default function MoneyLeaderboardClient() {
     enabled:
       /^[A-Za-z0-9_]{3,20}$|^\d+$/.test(lookupTerm) &&
       !isPending &&
-      filteredLeaderboard.length === 0,
+      !exactInBoard,
     staleTime: 60_000,
     retry: false,
   });
+  const exactResult =
+    lookup.data &&
+    !filteredLeaderboard.some(
+      (user) => user.user_id === lookup.data?.entry.user_id,
+    )
+      ? lookup.data
+      : null;
 
   const hasMore = filteredLeaderboard.length > visible;
   useEffect(() => {
@@ -425,8 +459,8 @@ export default function MoneyLeaderboardClient() {
           )}
         </div>
         <p className="text-secondary-text text-sm tabular-nums">
-          {lookup.data && filteredLeaderboard.length === 0
-            ? `Rank ${lookup.data.entry.rank.toLocaleString()} overall`
+          {exactResult && filteredLeaderboard.length === 0
+            ? `Rank ${exactResult.entry.rank.toLocaleString()} overall`
             : searchTerm
               ? `${filteredLeaderboard.length.toLocaleString()} of ${leaderboard.length.toLocaleString()} players`
               : `${leaderboard.length.toLocaleString()} players`}
@@ -445,22 +479,23 @@ export default function MoneyLeaderboardClient() {
           <span />
         </div>
 
+        {exactResult && (
+          <>
+            <p className="text-secondary-text border-border-card border-b px-6 py-2.5 text-xs">
+              {exactResult.entry.rank > leaderboard.length
+                ? `Exact match, outside the top ${leaderboard.length.toLocaleString()}`
+                : "Exact match"}
+            </p>
+            <ol aria-label="Exact match">
+              <LeaderboardRow
+                user={exactResult.entry}
+                userData={exactResult.userData}
+              />
+            </ol>
+          </>
+        )}
         {filteredLeaderboard.length === 0 ? (
-          lookup.data ? (
-            <>
-              <p className="text-secondary-text border-border-card border-b px-6 py-2.5 text-xs">
-                {lookup.data.entry.rank > leaderboard.length
-                  ? `Outside the top ${leaderboard.length.toLocaleString()}`
-                  : "Search result"}
-              </p>
-              <ol aria-label="Search result">
-                <LeaderboardRow
-                  user={lookup.data.entry}
-                  userData={lookup.data.userData}
-                />
-              </ol>
-            </>
-          ) : (
+          !exactResult && (
             <p
               className="text-secondary-text px-6 py-10 text-center"
               aria-live="polite"
@@ -475,15 +510,22 @@ export default function MoneyLeaderboardClient() {
             </p>
           )
         ) : (
-          <ol aria-label="Money leaderboard">
-            {filteredLeaderboard.slice(0, visible).map((user) => (
-              <LeaderboardRow
-                key={user.user_id}
-                user={user}
-                userData={userDataMap[user.user_id]}
-              />
-            ))}
-          </ol>
+          <>
+            {exactResult && (
+              <p className="text-secondary-text border-border-card border-y px-6 py-2.5 text-xs">
+                Other matches
+              </p>
+            )}
+            <ol aria-label="Money leaderboard">
+              {filteredLeaderboard.slice(0, visible).map((user) => (
+                <LeaderboardRow
+                  key={user.user_id}
+                  user={user}
+                  userData={userDataMap[user.user_id]}
+                />
+              ))}
+            </ol>
+          </>
         )}
       </div>
 

@@ -1924,28 +1924,35 @@ export interface MoneyHistory {
   updated_at: number;
 }
 
+export async function requestUserMoneyHistory(
+  user: string,
+): Promise<MoneyHistory[]> {
+  const { url, headers } = buildApiFetchRequest(
+    INVENTORY_API_URL,
+    `/v2/users/${inventoryUserPath(user)}/money/history`,
+  );
+  const response = await fetch(url, {
+    credentials: "include",
+    headers: {
+      ...headers,
+      "X-Source": INVENTORY_API_SOURCE_HEADER,
+    },
+  });
+
+  if (response.status === 404) return [];
+  if (!response.ok) {
+    throw new Error("Failed to fetch money history");
+  }
+
+  const data = await response.json();
+  return Array.isArray(data) ? data : [];
+}
+
 export async function fetchUserMoneyHistory(
   user: string,
 ): Promise<MoneyHistory[]> {
   try {
-    const { url, headers } = buildApiFetchRequest(
-      INVENTORY_API_URL,
-      `/v2/users/${inventoryUserPath(user)}/money/history`,
-    );
-    const response = await fetch(url, {
-      credentials: "include",
-      headers: {
-        ...headers,
-        "X-Source": INVENTORY_API_SOURCE_HEADER,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch money history");
-    }
-
-    const data = await response.json();
-    return Array.isArray(data) ? data : [];
+    return await requestUserMoneyHistory(user);
   } catch {
     return [];
   }
