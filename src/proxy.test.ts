@@ -175,16 +175,28 @@ test("proxy forwards each visitor's verification cookie without forwarding stale
   }
 });
 
-test("browsers without the cache reset cookie get a one-time cache wipe", async () => {
-  const first = await proxy(new NextRequest("https://example.com/values"));
-  expect(first.headers.get("clear-site-data")).toBe('"cache"');
-  expect(first.cookies.get("jbcl_cache_reset")?.value).toBe("1");
-
-  const again = await proxy(
-    new NextRequest("https://example.com/values", {
-      headers: { cookie: "jbcl_cache_reset=1" },
-    }),
-  );
-  expect(again.headers.get("clear-site-data")).toBeNull();
-  expect(again.cookies.get("jbcl_cache_reset")).toBeUndefined();
+test("normal and shared pages never wipe browser caches or set reset cookies", async () => {
+  for (const path of [
+    "/values",
+    "/values/calculator?share=ABCD2345",
+    "/?theme=ABCD2345",
+  ]) {
+    for (const cookie of [undefined, "jbcl_cache_reset=1"]) {
+      const response = await proxy(
+        new NextRequest(`https://example.com${path}`, {
+          headers: cookie ? { cookie } : undefined,
+        }),
+      );
+      expect(response.headers.has("clear-site-data")).toBe(false);
+      expect(response.headers.has("set-cookie")).toBe(false);
+      if (path.includes("share="))
+        expect(response.headers.get("x-middleware-rewrite")).toBe(
+          "https://example.com/values/calculator/share/ABCD2345",
+        );
+      if (path.includes("theme="))
+        expect(response.headers.get("x-middleware-rewrite")).toBe(
+          "https://example.com/theme/ABCD2345",
+        );
+    }
+  }
 });
