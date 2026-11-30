@@ -1849,6 +1849,31 @@ export async function fetchUserScansLeaderboard(): Promise<UserScan[]> {
   }
 }
 
+export interface MoneyLeaderboardEntry {
+  user_id: string;
+  money: number;
+  rank: number;
+  last_scanned: number | null;
+  rank_change: number | null;
+  earned: number | null;
+  earned_percent: number | null;
+}
+
+export async function fetchMoneyLeaderboard(): Promise<
+  MoneyLeaderboardEntry[]
+> {
+  const response = await fetch(
+    `${INVENTORY_API_URL}/v2/leaderboards/money?limit=1000`,
+    { headers: { "X-Source": INVENTORY_API_SOURCE_HEADER } },
+  );
+  if (!response.ok) {
+    log.error("fetchMoneyLeaderboard failed", { status: response.status });
+    throw new Error("Failed to fetch money leaderboard");
+  }
+  const data = await response.json();
+  return Array.isArray(data) ? data : [];
+}
+
 export interface UserNetworthData {
   snapshot_time: number;
   networth: number;
@@ -1924,6 +1949,22 @@ export async function fetchUserMoneyHistory(
   } catch {
     return [];
   }
+}
+
+export async function fetchUserMoneyRank(
+  user: string,
+): Promise<MoneyLeaderboardEntry | null> {
+  const { url, headers } = buildApiFetchRequest(
+    INVENTORY_API_URL,
+    `/v2/users/${inventoryUserPath(user)}/money/rank`,
+  );
+  const response = await fetch(url, {
+    credentials: "include",
+    headers: { ...headers, "X-Source": INVENTORY_API_SOURCE_HEADER },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Failed to fetch money rank");
+  return response.json();
 }
 
 export interface ConnectedBotCounts {
