@@ -8,6 +8,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useQuery } from "@tanstack/react-query";
 import {
   fetchMoneyLeaderboard,
+  fetchMoneyLeaderboardCount,
   fetchRobloxUsersBatchLeaderboard,
   requestUserMoneyHistory,
   fetchUserMoneyRank,
@@ -319,6 +320,13 @@ export default function MoneyLeaderboardClient() {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const { data: playerCount } = useQuery({
+    queryKey: ["moneyLeaderboardCount"],
+    queryFn: fetchMoneyLeaderboardCount,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+  const totalPlayers = playerCount ?? leaderboard.length;
 
   const userIds = leaderboard.map((user) => user.user_id);
 
@@ -460,10 +468,10 @@ export default function MoneyLeaderboardClient() {
         </div>
         <p className="text-secondary-text text-sm tabular-nums">
           {exactResult && filteredLeaderboard.length === 0
-            ? `Rank ${exactResult.entry.rank.toLocaleString()} overall`
+            ? `Rank ${exactResult.entry.rank.toLocaleString()} of ${totalPlayers.toLocaleString()}`
             : searchTerm
-              ? `${filteredLeaderboard.length.toLocaleString()} of ${leaderboard.length.toLocaleString()} players`
-              : `${leaderboard.length.toLocaleString()} players`}
+              ? `${filteredLeaderboard.length.toLocaleString()} in the top ${leaderboard.length.toLocaleString()}`
+              : `${totalPlayers.toLocaleString()} players`}
         </p>
       </div>
 

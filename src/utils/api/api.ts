@@ -1874,6 +1874,16 @@ export async function fetchMoneyLeaderboard(): Promise<
   return Array.isArray(data) ? data : [];
 }
 
+export async function fetchMoneyLeaderboardCount(): Promise<number | null> {
+  const response = await fetch(
+    `${INVENTORY_API_URL}/v2/leaderboards/money/count`,
+    { headers: { "X-Source": INVENTORY_API_SOURCE_HEADER } },
+  );
+  if (!response.ok) return null;
+  const data = await response.json();
+  return typeof data?.total === "number" ? data.total : null;
+}
+
 export interface UserNetworthData {
   snapshot_time: number;
   networth: number;
