@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
@@ -296,6 +296,7 @@ export default function MoneyLeaderboardClient() {
   });
   const [searchTerm, setSearchTerm] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
   const userIds = leaderboard.map((user) => user.user_id);
@@ -349,6 +350,21 @@ export default function MoneyLeaderboardClient() {
     staleTime: 60_000,
     retry: false,
   });
+
+  const hasMore = filteredLeaderboard.length > visible;
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!target || !hasMore || typeof IntersectionObserver === "undefined")
+      return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisible((v) => v + PAGE_SIZE);
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, visible, isPending]);
 
   if (isPending) {
     return (
@@ -471,18 +487,7 @@ export default function MoneyLeaderboardClient() {
         )}
       </div>
 
-      {filteredLeaderboard.length > visible && (
-        <div className="mt-4 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setVisible(visible + PAGE_SIZE)}
-            className="border-border-card bg-secondary-bg text-primary-text hover:border-border-focus cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors"
-          >
-            Show {Math.min(PAGE_SIZE, filteredLeaderboard.length - visible)}{" "}
-            more
-          </button>
-        </div>
-      )}
+      {hasMore && <div ref={loadMoreRef} className="h-px" aria-hidden="true" />}
     </div>
   );
 }
