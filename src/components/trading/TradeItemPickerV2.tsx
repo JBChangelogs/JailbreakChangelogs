@@ -2,6 +2,7 @@
 
 import { parseValueString } from "@/components/Values/Calculator/calculatorUtils";
 import { ItemUnlockBadges } from "@/components/Items/ItemUnlockBadges";
+import ItemCardSkeleton from "@/components/Items/ItemCardSkeleton";
 
 import { isSeasonalItem } from "@/utils/items/season";
 import {
@@ -863,9 +864,16 @@ export default function TradeItemPickerV2({
 
         {(useRemoteCatalog && catalog.loading) ||
         (useCatalogApi && favoritesSelected && favoritesLoading) ? (
-          <div className="border-border-card bg-secondary-bg text-secondary-text mb-8 rounded-lg border p-6 text-center text-sm">
-            Loading items...
-          </div>
+          <>
+            <p role="status" className="sr-only">
+              Loading items...
+            </p>
+            <div className={gridClassName} aria-hidden="true">
+              {Array.from({ length: itemsPerPage }, (_, index) => (
+                <ItemCardSkeleton key={index} />
+              ))}
+            </div>
+          </>
         ) : (useRemoteCatalog && catalog.error) ||
           (useCatalogApi && favoritesSelected && favoritesError) ? (
           <div className="border-border-card bg-secondary-bg text-secondary-text mb-8 rounded-lg border p-6 text-center text-sm">
