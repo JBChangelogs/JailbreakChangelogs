@@ -93,7 +93,7 @@ function ChangeChip({
       ? `${sign}${formatValue(Math.abs(earned))}`
       : earned !== 0 && Math.abs(percent) < 0.01
         ? "<0.01%"
-        : `${sign}${Math.abs(percent)}%`;
+        : `${sign}${Number(Math.abs(percent).toFixed(2))}%`;
   const places = Math.abs(rankChange ?? 0);
   const moved = places
     ? `${rankChange! > 0 ? "Up" : "Down"} ${places} ${places === 1 ? "place" : "places"}, `
@@ -203,21 +203,13 @@ function LeaderboardRow({
 
   return (
     <li className="border-border-card border-b last:border-b-0">
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => {
           setOpen(!open);
           setLoaded(true);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setOpen(!open);
-            setLoaded(true);
-          }
         }}
         className={`${COLUMNS} group hover:bg-tertiary-bg focus-visible:outline-border-focus w-full cursor-pointer px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 ${open ? "bg-tertiary-bg" : ""}`}
       >
@@ -289,7 +281,7 @@ function LeaderboardRow({
           icon="heroicons:chevron-down"
           className={`text-secondary-text group-hover:text-primary-text h-4 w-4 transition-transform duration-300 motion-reduce:transition-none sm:h-5 sm:w-5 ${open ? "rotate-180" : ""}`}
         />
-      </div>
+      </button>
 
       <div
         id={panelId}
@@ -330,7 +322,7 @@ export default function MoneyLeaderboardClient() {
 
   const userIds = leaderboard.map((user) => user.user_id);
 
-  const { data: userDataMap = {} } = useQuery({
+  const { data: userDataMap = {}, isSuccess: userDataReady } = useQuery({
     queryKey: ["moneyLeaderboardUserData", [...userIds].sort()],
     queryFn: async () => {
       const BATCH_SIZE = 500;
@@ -348,8 +340,9 @@ export default function MoneyLeaderboardClient() {
     enabled: userIds.length > 0,
   });
 
+  const lookupTerm = debouncedSearchTerm.trim().replace(/^@/, "");
   const filteredLeaderboard = (() => {
-    const query = debouncedSearchTerm.trim().toLowerCase();
+    const query = lookupTerm.toLowerCase();
     if (!query) return leaderboard;
     return leaderboard.filter((user) => {
       const userData = userDataMap[user.user_id];
@@ -361,7 +354,6 @@ export default function MoneyLeaderboardClient() {
     });
   })();
 
-  const lookupTerm = debouncedSearchTerm.trim().replace(/^@/, "");
   const exactInBoard = leaderboard.some(
     (user) =>
       user.user_id === lookupTerm ||
@@ -379,8 +371,9 @@ export default function MoneyLeaderboardClient() {
       return { entry, userData: userData?.[entry.user_id] };
     },
     enabled:
-      /^[A-Za-z0-9_]{3,20}$|^\d+$/.test(lookupTerm) &&
+      /^[A-Za-z0-9_]{3,20}$/.test(lookupTerm) &&
       !isPending &&
+      userDataReady &&
       !exactInBoard,
     staleTime: 60_000,
     retry: false,
@@ -421,7 +414,20 @@ export default function MoneyLeaderboardClient() {
     );
   }
 
-  if (isError || leaderboard.length === 0) {
+  if (!isError && leaderboard.length === 0) {
+    return (
+      <div className="border-border-card bg-secondary-bg mt-6 rounded-xl border p-6 text-center">
+        <h2 className="text-primary-text mb-2 text-lg font-semibold">
+          No ranked players yet
+        </h2>
+        <p className="text-secondary-text">
+          Players show up here after their inventory is scanned.
+        </p>
+      </div>
+    );
+  }
+
+  if (isError) {
     return (
       <div className="border-border-card bg-secondary-bg mt-6 rounded-xl border p-6 text-center">
         <Icon
@@ -458,7 +464,10 @@ export default function MoneyLeaderboardClient() {
           {searchTerm && (
             <button
               type="button"
-              onClick={() => setSearchTerm("")}
+              onClick={() => {
+                setSearchTerm("");
+                setVisible(PAGE_SIZE);
+              }}
               className="text-secondary-text hover:text-primary-text absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 cursor-pointer"
               aria-label="Clear search"
             >
