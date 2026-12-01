@@ -97,7 +97,7 @@ test.each([
       excluded_users: excluded,
     };
     const tree = exports.Standings({
-      status: "running",
+      status: "ended",
       data: {
         daily,
         standings: [standing],
@@ -108,6 +108,30 @@ test.each([
       if (!value || typeof value !== "object" || !("props" in value)) return [];
       const node = value as ChartNode;
       return [node, ...nodes(node.props.children)];
+    }
+    for (const [status, hidden] of [
+      ["running", true],
+      ["running", undefined],
+      ["ended", true],
+    ] as const) {
+      const hiddenTree = nodes(
+        exports.Standings({
+          status,
+          data: { daily, standings: [standing], hidden },
+        }),
+      );
+      expect(
+        hiddenTree.some(
+          (node) =>
+            node.props.children ===
+            "Standings are revealed when the competition ends",
+        ),
+      ).toBe(true);
+      expect(
+        hiddenTree.some(
+          (node) => node.type === "table" || node.type === "LineChart",
+        ),
+      ).toBe(false);
     }
     const chart = nodes(tree);
     const cells = chart.filter((node) => node.type === "td");
@@ -146,7 +170,7 @@ test.each([
         (node) =>
           node.type === "p" &&
           String(node.props.children).includes(
-            "Your score is the average number of people using your theme",
+            "Your score is the average number of people using your theme over the last 7 days",
           ),
       ),
     ).toBe(true);
@@ -185,7 +209,7 @@ test.each([
   },
 );
 
-test("submissions show newest entries first without changing cached order, including appended live entries", () => {
+test("submissions preserve API order, including appended live entries", () => {
   const initial = {
     id: 7,
     title: "Competition",
@@ -233,14 +257,14 @@ test("submissions show newest entries first without changing cached order, inclu
   );
   const render = () =>
     submissions(exports.default({ initial, standings: Promise.resolve(null) }));
-  expect(render()).toEqual(["NEWEST01", "MIDDLE01", "OLDEST01"]);
+  expect(render()).toEqual(["OLDEST01", "NEWEST01", "MIDDLE01"]);
   expect(initial.items.map(({ theme }) => theme.share_code)).toEqual([
     "OLDEST01",
     "NEWEST01",
     "MIDDLE01",
   ]);
   initial.items.push({ entered_at: 40, theme: { share_code: "LIVE0001" } });
-  expect(render()).toEqual(["LIVE0001", "NEWEST01", "MIDDLE01", "OLDEST01"]);
+  expect(render()).toEqual(["OLDEST01", "NEWEST01", "MIDDLE01", "LIVE0001"]);
 });
 
 test("submit and withdraw keep their labels and colors until competition data refreshes", async () => {

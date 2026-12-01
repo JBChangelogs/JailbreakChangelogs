@@ -461,7 +461,7 @@ export const competitionStatus = (
 export interface CompetitionStanding {
   theme: MarketplaceTheme;
   entered_at: number;
-  /** Average eligible users since entry; absent for legacy finalized results. */
+  /** Absent for legacy finalized results. */
   score?: number;
   excluded_users?: number;
   /** Total time users had the theme applied, in days. */
@@ -484,6 +484,7 @@ export interface ThemeCompetition {
 }
 
 export interface CompetitionStandings {
+  hidden?: boolean;
   competition: ThemeCompetition;
   interval: number;
   standings: CompetitionStanding[];

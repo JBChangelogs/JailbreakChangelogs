@@ -4,144 +4,10 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/IconWrapper";
-import { DEFAULT_THEME_ICON } from "@/components/Settings/ThemeIconPicker";
-import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
-import { UserAvatar } from "@/utils/ui/avatar";
 import {
   competitionStatus,
   fetchCurrentCompetition,
-  fetchCompetitionStandings,
 } from "@/utils/api/userThemes";
-
-const MEDALS: Record<number, string> = {
-  1: "45 100% 50%",
-  2: "0 0% 75%",
-  3: "30 100% 50%",
-};
-
-function TopThemes({ id }: { id: number }) {
-  const { data, isPending, error, refetch } = useQuery({
-    queryKey: ["theme-competition", id, "standings"],
-    queryFn: () => fetchCompetitionStandings(id),
-    refetchInterval: 60_000,
-    retry: false,
-  });
-
-  if (isPending)
-    return (
-      <p role="status" className="text-secondary-text text-sm">
-        Loading standings…
-      </p>
-    );
-  if (error)
-    return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p role="status" className="text-secondary-text text-sm">
-          Standings are unavailable right now.
-        </p>
-        <Button size="sm" variant="secondary" onClick={() => void refetch()}>
-          Try again
-        </Button>
-      </div>
-    );
-  if (!data?.standings.length)
-    return (
-      <p className="text-secondary-text text-sm">
-        No entries yet. Be the first to submit a theme!
-      </p>
-    );
-
-  return (
-    <div className="space-y-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold">Top themes</h3>
-        <Link
-          href={`/themes/competitions/${id}#standings`}
-          className="text-link hover:text-link-hover text-sm font-medium hover:underline"
-        >
-          See full standings
-        </Link>
-      </div>
-      <ol className="grid gap-3 lg:grid-cols-3">
-        {data.standings
-          .slice(0, 3)
-          .map(({ theme, rank, score, user_days, current_users }) => {
-            const medal = MEDALS[rank];
-            const author =
-              theme.user?.global_name && theme.user.global_name !== "None"
-                ? theme.user.global_name
-                : (theme.user?.username ?? "Unknown author");
-            return (
-              <li key={theme.share_code}>
-                <div className="border-border-card bg-tertiary-bg hover:border-border-focus relative isolate h-full min-w-0 rounded-lg border p-3 transition-colors">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${medal ? "text-black" : "text-primary-text"}`}
-                      style={
-                        medal ? { background: `hsl(${medal})` } : undefined
-                      }
-                    >
-                      #{rank}
-                    </span>
-                    <Link
-                      href={`/themes/${theme.share_code}`}
-                      className="focus-visible:after:ring-button-info flex min-w-0 items-center gap-2 font-medium after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2"
-                    >
-                      <Icon
-                        icon={theme.icon ?? DEFAULT_THEME_ICON}
-                        className="size-5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{theme.label}</span>
-                    </Link>
-                  </div>
-                  <div className="text-secondary-text mt-2 flex min-w-0 items-center gap-2 text-xs">
-                    {theme.user?.id && (
-                      <UserAvatar
-                        userId={theme.user.id}
-                        avatarUrl={theme.user.avatar_url ?? null}
-                        username={theme.user.username}
-                        premiumType={theme.user.premiumtype}
-                        settings={theme.user.settings}
-                        size={6}
-                        showBadge={false}
-                      />
-                    )}
-                    <p className="min-w-0 truncate">
-                      Created by{" "}
-                      {theme.user?.id ? (
-                        <UserProfilePopover user={theme.user}>
-                          <Link
-                            href={`/users/${theme.user.id}`}
-                            prefetch={false}
-                            className="text-link hover:text-link-hover relative z-10 transition-colors"
-                          >
-                            {author}
-                          </Link>
-                        </UserProfilePopover>
-                      ) : (
-                        author
-                      )}
-                    </p>
-                  </div>
-                  <p className="text-secondary-text mt-1 text-xs tabular-nums">
-                    {score != null
-                      ? `${score.toLocaleString(undefined, { maximumFractionDigits: 2 })} avg users`
-                      : `${user_days.toLocaleString()} points`}{" "}
-                    · {current_users.toLocaleString()} users today
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-      </ol>
-      <p className="text-secondary-text text-xs">
-        Ranked by average users since entry. Your own usage and alt accounts
-        don&apos;t count. Highest score wins.
-      </p>
-    </div>
-  );
-}
 
 export default function CompetitionCard() {
   const { data: competition } = useQuery({
@@ -219,7 +85,11 @@ export default function CompetitionCard() {
           </Button>
         </div>
       </div>
-      {status === "running" && <TopThemes id={competition.id} />}
+      {status === "running" && (
+        <p className="text-secondary-text text-sm">
+          Standings are revealed when the competition ends
+        </p>
+      )}
     </section>
   );
 }

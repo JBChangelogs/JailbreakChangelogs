@@ -579,6 +579,14 @@ function Standings({
         (flag.flag === "is_owner" || flag.flag === "website_moderator") &&
         flag.enabled === true,
     ) && data.standings.some((s) => s.excluded_users != null);
+  if (data.hidden || status !== "ended")
+    return (
+      <section id="standings" className="scroll-mt-24">
+        <p className="text-secondary-text text-sm">
+          Standings are revealed when the competition ends
+        </p>
+      </section>
+    );
   if (data.standings.length === 0) return null;
   // Limit the chart to the six available series colors.
   const top = data.standings.slice(0, 6);
@@ -771,9 +779,11 @@ function Standings({
         </table>
       </div>
       <p className="text-secondary-text text-xs">
-        Your score is the average number of people using your theme since you
-        entered it, counting how long each person actually had it applied. Your
-        own usage and alt accounts don&apos;t count. Highest score wins.
+        Your score is the average number of people using your theme over the
+        last 7 days, or since you entered it if later, counting how long each
+        person actually had it applied. Only people who applied it after entry
+        count. Your own usage and alt accounts don&apos;t count. Highest score
+        wins.
       </p>
     </section>
   );
@@ -894,6 +904,7 @@ export default function CompetitionDetails({
         if (change_.competition.id !== id) return;
         const next = change_.competition;
         update((c) => ({ ...c, ...next, items: c.items }));
+        void queryClient.invalidateQueries({ queryKey: key, exact: true });
       } else {
         if (!change_.competitionIds.includes(id)) return;
         const change = change_.event;
@@ -1028,12 +1039,9 @@ export default function CompetitionDetails({
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                {competition.items
-                  .slice()
-                  .sort((a, b) => b.entered_at - a.entered_at)
-                  .map(({ theme }) => (
-                    <EntryCard key={theme.share_code} theme={theme} />
-                  ))}
+                {competition.items.map(({ theme }) => (
+                  <EntryCard key={theme.share_code} theme={theme} />
+                ))}
               </div>
             )}
           </section>
