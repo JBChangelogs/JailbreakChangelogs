@@ -9,6 +9,9 @@ const pageMetadata: Metadata = {
   },
   description:
     "Browse and create trade offers. Find the best deals and connect with other traders.",
+  alternates: {
+    canonical: "/trading",
+  },
   openGraph: {
     title: "View Trade Ads | Jailbreak Changelogs",
     description:

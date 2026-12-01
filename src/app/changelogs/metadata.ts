@@ -5,6 +5,9 @@ export const defaultMetadata: Metadata = {
   title: "Changelogs",
   description:
     "Track every update, feature release, and game modification in Jailbreak's history. Browse through our comprehensive collection of Roblox Jailbreak changelogs.",
+  alternates: {
+    canonical: "/changelogs",
+  },
   openGraph: {
     title: "Jailbreak Changelogs & Update History",
     description:

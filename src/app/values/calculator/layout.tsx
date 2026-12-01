@@ -5,6 +5,9 @@ export const pageMetadata: Metadata = {
   title: "Value Calculator",
   description: "Calculate the value of your Roblox Jailbreak items and trades",
   metadataBase: new URL("https://jailbreakchangelogs.com"),
+  alternates: {
+    canonical: "/values/calculator",
+  },
   openGraph: {
     title: "Value Calculator",
     description:

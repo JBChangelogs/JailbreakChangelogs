@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import LegalLayout, { LegalSection } from "@/components/Layout/LegalLayout";
 import { credits, lastUpdated } from "@/lib/icon-credits.generated.json";
+
+export const metadata: Metadata = {
+  title: "Icon credits",
+  robots: { index: false },
+  alternates: {
+    canonical: "/icon-credits",
+  },
+};
 
 export default function IconCreditsPage() {
   return (

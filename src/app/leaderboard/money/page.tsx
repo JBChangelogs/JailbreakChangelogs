@@ -7,6 +7,9 @@ const pageMetadata: Metadata = {
   title: "Money Leaderboard",
   description:
     "The richest Roblox Jailbreak players by cash, with how much each one gained or lost since their last scan.",
+  alternates: {
+    canonical: "/leaderboard/money",
+  },
 };
 
 export const metadata = withDiscordEmbed(pageMetadata, "/leaderboard/money");
