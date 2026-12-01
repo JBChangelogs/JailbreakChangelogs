@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useOptimizedRealTimeRelativeDate } from "@/hooks/useSharedTimer";
 import { useQuery } from "@tanstack/react-query";
 import {
   fetchMoneyLeaderboard,
@@ -302,12 +303,20 @@ export default function MoneyLeaderboardClient() {
     data: leaderboard = EMPTY_LEADERBOARD,
     isPending,
     isError,
+    isFetching,
+    dataUpdatedAt,
   } = useQuery({
     queryKey: ["moneyLeaderboard"],
     queryFn: fetchMoneyLeaderboard,
     staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: true,
     refetchOnWindowFocus: false,
   });
+  const lastUpdated = useOptimizedRealTimeRelativeDate(
+    dataUpdatedAt,
+    "money-leaderboard-updated",
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -316,6 +325,8 @@ export default function MoneyLeaderboardClient() {
     queryKey: ["moneyLeaderboardCount"],
     queryFn: fetchMoneyLeaderboardCount,
     staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: true,
     refetchOnWindowFocus: false,
   });
   const totalPlayers = playerCount ?? leaderboard.length;
@@ -475,13 +486,22 @@ export default function MoneyLeaderboardClient() {
             </button>
           )}
         </div>
-        <p className="text-secondary-text text-sm tabular-nums">
-          {exactResult && filteredLeaderboard.length === 0
-            ? `Rank ${exactResult.entry.rank.toLocaleString()} of ${totalPlayers.toLocaleString()}`
-            : searchTerm
-              ? `${filteredLeaderboard.length.toLocaleString()} in the top ${leaderboard.length.toLocaleString()}`
-              : `${totalPlayers.toLocaleString()} players`}
-        </p>
+        <div className="text-secondary-text text-sm tabular-nums sm:text-right">
+          <p>
+            {exactResult && filteredLeaderboard.length === 0
+              ? `Rank ${exactResult.entry.rank.toLocaleString()} of ${totalPlayers.toLocaleString()}`
+              : searchTerm
+                ? `${filteredLeaderboard.length.toLocaleString()} in the top ${leaderboard.length.toLocaleString()}`
+                : `${totalPlayers.toLocaleString()} players`}
+          </p>
+          <p className="text-tertiary-text text-xs">
+            {isFetching
+              ? "Updating…"
+              : lastUpdated
+                ? `Updated ${lastUpdated}`
+                : ""}
+          </p>
+        </div>
       </div>
 
       <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">
