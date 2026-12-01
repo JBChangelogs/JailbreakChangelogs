@@ -107,7 +107,8 @@ const formatNumber = (num: number) => {
   return num.toLocaleString("en-US");
 };
 
-const formatMoney = (money: number) => {
+const formatMoney = (money: number | null) => {
+  if (money == null) return "Unknown";
   if (money >= 1000000000) {
     const value = Math.floor(money / 100000000) / 10;
     return `$${value % 1 === 0 ? value.toFixed(0) : value.toFixed(1)}B`;
@@ -378,7 +379,9 @@ export default function UserStatsSection({
               </p>
             </TooltipTrigger>
             <TooltipContent side="top">
-              Money: ${currentData.money.toLocaleString("en-US")}
+              {currentData.money == null
+                ? "Money has not been recorded."
+                : `Money: $${currentData.money.toLocaleString("en-US")}`}
             </TooltipContent>
           </Tooltip>
         </div>

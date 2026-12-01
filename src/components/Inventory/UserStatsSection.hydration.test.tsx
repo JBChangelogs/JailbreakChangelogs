@@ -96,7 +96,7 @@ test("inventory stats initially match across timezones and number locales", () =
       data: [],
       duplicates: [],
       item_count: 0,
-      money: 0,
+      money: 0 as number | null,
       level: 1,
       xp: 0,
       gamepasses: [],
@@ -154,6 +154,18 @@ test("inventory stats initially match across timezones and number locales", () =
     expect(
       renderToStaticMarkup(React.createElement(exports.default, props)),
     ).not.toContain("Not checked yet");
+    props.currentData.money = null;
+    expect(
+      renderToStaticMarkup(React.createElement(exports.default, props)),
+    ).toContain("Unknown");
+    props.currentData.money = 0;
+    expect(
+      renderToStaticMarkup(React.createElement(exports.default, props)),
+    ).toContain("$0");
+    props.currentData.money = 2500;
+    expect(
+      renderToStaticMarkup(React.createElement(exports.default, props)),
+    ).toContain("$2.5K");
     expect(server).toContain("1,234");
     expect(server).toContain("Last scanned by:");
     expect(server).toContain("https://www.roblox.com/users/456/profile");

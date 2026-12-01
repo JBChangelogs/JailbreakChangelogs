@@ -37,7 +37,7 @@ export interface InventoryData {
   item_count: number;
   dupe_count?: number;
   level: number;
-  money: number;
+  money: number | null;
   xp: number;
   gamepasses: string[];
   has_season_pass: boolean;
