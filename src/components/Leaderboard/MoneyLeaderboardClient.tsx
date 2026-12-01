@@ -64,10 +64,12 @@ function ChangeChip({
   earned,
   percent,
   rankChange,
+  comparisonLabel = "since last scan",
 }: {
   earned: number | null;
   percent: number | null;
   rankChange: number | null;
+  comparisonLabel?: string;
 }) {
   if (earned === null) {
     return (
@@ -101,8 +103,8 @@ function ChangeChip({
     : "";
   const full =
     earned === 0
-      ? `${moved}no change since last scan`
-      : `${moved}${sign}$${Math.abs(earned).toLocaleString()} since last scan`;
+      ? `${moved}no change ${comparisonLabel}`
+      : `${moved}${sign}$${Math.abs(earned).toLocaleString()} ${comparisonLabel}`;
 
   return (
     <Tooltip>
@@ -330,6 +332,28 @@ export default function MoneyLeaderboardClient() {
     refetchOnWindowFocus: false,
   });
   const totalPlayers = playerCount ?? leaderboard.length;
+  const totalCash = leaderboard.reduce((total, user) => total + user.money, 0);
+  const [cashSnapshot, setCashSnapshot] = useState<{
+    updatedAt: number;
+    total: number;
+    previousTotal: number | null;
+  } | null>(null);
+  if (
+    !isPending &&
+    !isError &&
+    dataUpdatedAt > 0 &&
+    cashSnapshot?.updatedAt !== dataUpdatedAt
+  ) {
+    setCashSnapshot({
+      updatedAt: dataUpdatedAt,
+      total: totalCash,
+      previousTotal: cashSnapshot?.total ?? null,
+    });
+  }
+  const cashChange =
+    cashSnapshot?.previousTotal == null
+      ? null
+      : cashSnapshot.total - cashSnapshot.previousTotal;
 
   const userIds = leaderboard.map((user) => user.user_id);
 
@@ -486,21 +510,52 @@ export default function MoneyLeaderboardClient() {
             </button>
           )}
         </div>
-        <div className="text-secondary-text text-sm tabular-nums sm:text-right">
-          <p>
-            {exactResult && filteredLeaderboard.length === 0
-              ? `Rank ${exactResult.entry.rank.toLocaleString()} of ${totalPlayers.toLocaleString()}`
-              : searchTerm
-                ? `${filteredLeaderboard.length.toLocaleString()} in the top ${leaderboard.length.toLocaleString()}`
-                : `${totalPlayers.toLocaleString()} players`}
-          </p>
-          <p className="text-tertiary-text text-xs">
-            {isFetching
-              ? "Updating…"
-              : lastUpdated
-                ? `Updated ${lastUpdated}`
-                : ""}
-          </p>
+        <div className="text-secondary-text text-sm tabular-nums">
+          <dl className="flex flex-wrap items-baseline gap-x-2">
+            <dt>{`Top ${leaderboard.length.toLocaleString()} total cash:`}</dt>
+            <dd className="text-primary-text flex items-baseline gap-2 font-semibold">
+              {`$${totalCash.toLocaleString()}`}
+              {cashChange !== null && cashChange !== 0 && cashSnapshot && (
+                <ChangeChip
+                  earned={cashChange}
+                  percent={
+                    cashSnapshot.previousTotal
+                      ? (cashChange / cashSnapshot.previousTotal) * 100
+                      : null
+                  }
+                  rankChange={null}
+                  comparisonLabel="since previous refresh"
+                />
+              )}
+            </dd>
+          </dl>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+            <p>
+              {exactResult && filteredLeaderboard.length === 0
+                ? `Rank ${exactResult.entry.rank.toLocaleString()} of ${totalPlayers.toLocaleString()}`
+                : searchTerm
+                  ? `${filteredLeaderboard.length.toLocaleString()} in the top ${leaderboard.length.toLocaleString()}`
+                  : `${totalPlayers.toLocaleString()} players`}
+            </p>
+            <p className="text-tertiary-text flex items-baseline gap-x-2">
+              {(isFetching || lastUpdated) && <span aria-hidden="true">·</span>}
+              <span className="grid">
+                <span
+                  aria-hidden="true"
+                  className="invisible col-start-1 row-start-1"
+                >
+                  Updated 59 seconds ago
+                </span>
+                <span className="col-start-1 row-start-1">
+                  {isFetching
+                    ? "Updating…"
+                    : lastUpdated
+                      ? `Updated ${lastUpdated}`
+                      : ""}
+                </span>
+              </span>
+            </p>
+          </div>
         </div>
       </div>
 
