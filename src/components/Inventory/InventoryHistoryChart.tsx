@@ -9,7 +9,7 @@ import MetricHistoryChart, {
 import { formatValue } from "@/components/charts/chartParts";
 import type { MoneyHistory, UserNetworthData } from "@/utils/api/api";
 
-const RANGES: RangeOption[] = [
+export const RANGES: RangeOption[] = [
   { value: "7", label: "Last 7 days", short: "7d", days: 7 },
   { value: "30", label: "Last 30 days", short: "30d", days: 30 },
   { value: "90", label: "Last 90 days", short: "90d", days: 90 },

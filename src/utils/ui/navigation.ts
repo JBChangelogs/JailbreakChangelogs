@@ -16,6 +16,7 @@ const sectionPaths = {
   trading: ["/values", "/item", "/items", "/trading"],
   community: [
     "/users",
+    "/leaderboard/money",
     "/servers",
     "/contributors",
     "/testimonials",

@@ -157,6 +157,12 @@ export const navigationSections: NavigationSection[] = [
         prefetch: false,
       },
       {
+        href: "/leaderboard/money",
+        icon: "material-symbols:leaderboard-rounded",
+        title: "Money Leaderboard",
+        description: "See the richest players and how much they've earned",
+      },
+      {
         href: "/servers",
         icon: "material-symbols:groups-rounded",
         title: "Private Servers",

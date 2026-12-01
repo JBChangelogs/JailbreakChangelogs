@@ -66,177 +66,186 @@ export default function Breadcrumb({
   const pathSegments = pathname.split("/").filter(Boolean);
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: "Home", href: "/", isHome: true },
-    ...pathSegments.map((segment, index) => {
-      if (index === pathSegments.length - 1 && currentLabel) {
-        return { label: currentLabel, href: pathname };
-      }
+    ...pathSegments
+      .map((segment, index) => {
+        if (index === pathSegments.length - 1 && currentLabel) {
+          return { label: currentLabel, href: pathname };
+        }
 
-      // Special handling for user profile pages
-      if (index === 1 && isUserProfilePage && username) {
-        return {
-          label: username,
-          href: `/${pathSegments.slice(0, index + 1).join("/")}`,
-        };
-      }
-
-      // Special handling for changelog pages
-      if (
-        index === 1 &&
-        pathSegments[0] === "changelogs" &&
-        pathSegments.length === 2
-      ) {
-        return {
-          label: `Changelog ${segment}`,
-          href: `/${pathSegments.slice(0, index + 1).join("/")}`,
-        };
-      }
-
-      // Special handling for season pages
-      if (
-        index === 1 &&
-        pathSegments[0] === "seasons" &&
-        pathSegments.length === 2
-      ) {
-        // Special case for will-i-make-it page
-        if (segment === "will-i-make-it") {
+        // Special handling for user profile pages
+        if (index === 1 && isUserProfilePage && username) {
           return {
-            label: "Will I Make It?",
+            label: username,
             href: `/${pathSegments.slice(0, index + 1).join("/")}`,
           };
         }
-        return {
-          label: `Season ${segment.charAt(0).toUpperCase() + segment.slice(1)}`,
-          href: `/${pathSegments.slice(0, index + 1).join("/")}`,
-        };
-      }
 
-      // Special handling for item pages
-      if (pathSegments[0] === "item") {
-        if (index === 0) {
+        // Special handling for changelog pages
+        if (
+          index === 1 &&
+          pathSegments[0] === "changelogs" &&
+          pathSegments.length === 2
+        ) {
           return {
-            label: "Values",
-            href: "/values",
-          };
-        }
-        if (index === 1) {
-          const itemType = decodeURIComponent(segment).replace(/-/g, " ");
-          const filterSort =
-            itemTypeToFilterSort[itemType.toLowerCase()] || "name-all-items";
-          return {
-            label: itemType
-              .split(" ")
-              .map(
-                (word) =>
-                  word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
-              )
-              .join(" "),
-            href: `/values?filterSort=${filterSort}&valueSort=cash-desc`,
-          };
-        }
-        if (index === 2) {
-          return {
-            label: decodeURIComponent(segment).replace(/-/g, " "),
-            href: "#",
-          };
-        }
-      }
-
-      // Special handling for trading routes
-      if (pathSegments[0] === "trading") {
-        if (index === 0) {
-          return {
-            label: "Trading",
-            href: "/trading",
-          };
-        }
-        if (index === 1 && segment === "ad") {
-          return {
-            label: "Ad",
-            href: "/trading",
-          };
-        }
-        if (index === 2) {
-          return {
-            label: segment,
+            label: `Changelog ${segment}`,
             href: `/${pathSegments.slice(0, index + 1).join("/")}`,
           };
         }
-      }
 
-      // Special handling for inventories route
-      if (pathSegments[0] === "inventories") {
-        if (index === 0) {
-          return {
-            label: "Inventory Checker",
-            href: "/inventories",
-          };
-        }
-        if (index === 1) {
-          // Special handling for networth segment
-          if (segment === "networth") {
+        // Special handling for season pages
+        if (
+          index === 1 &&
+          pathSegments[0] === "seasons" &&
+          pathSegments.length === 2
+        ) {
+          // Special case for will-i-make-it page
+          if (segment === "will-i-make-it") {
             return {
-              label: "Networth",
+              label: "Will I Make It?",
               href: `/${pathSegments.slice(0, index + 1).join("/")}`,
             };
           }
           return {
-            label: segment,
+            label: `Season ${segment.charAt(0).toUpperCase() + segment.slice(1)}`,
             href: `/${pathSegments.slice(0, index + 1).join("/")}`,
           };
         }
-      }
 
-      // Special handling for inventory-checker route (legacy)
-      if (pathSegments[0] === "inventory-checker") {
-        if (index === 0) {
-          return {
-            label: "Inventory Checker",
-            href: "/inventories",
-          };
+        // Special handling for item pages
+        if (pathSegments[0] === "item") {
+          if (index === 0) {
+            return {
+              label: "Values",
+              href: "/values",
+            };
+          }
+          if (index === 1) {
+            const itemType = decodeURIComponent(segment).replace(/-/g, " ");
+            const filterSort =
+              itemTypeToFilterSort[itemType.toLowerCase()] || "name-all-items";
+            return {
+              label: itemType
+                .split(" ")
+                .map(
+                  (word) =>
+                    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+                )
+                .join(" "),
+              href: `/values?filterSort=${filterSort}&valueSort=cash-desc`,
+            };
+          }
+          if (index === 2) {
+            return {
+              label: decodeURIComponent(segment).replace(/-/g, " "),
+              href: "#",
+            };
+          }
         }
-      }
 
-      // Special handling for OG route
-      if (pathSegments[0] === "og") {
-        if (index === 0) {
-          return {
-            label: "OG Finder",
-            href: "/og",
-          };
+        // Special handling for trading routes
+        if (pathSegments[0] === "trading") {
+          if (index === 0) {
+            return {
+              label: "Trading",
+              href: "/trading",
+            };
+          }
+          if (index === 1 && segment === "ad") {
+            return {
+              label: "Ad",
+              href: "/trading",
+            };
+          }
+          if (index === 2) {
+            return {
+              label: segment,
+              href: `/${pathSegments.slice(0, index + 1).join("/")}`,
+            };
+          }
         }
-        if (index === 1) {
-          return {
-            label: segment,
-            href: `/${pathSegments.slice(0, index + 1).join("/")}`,
-          };
-        }
-      }
 
-      // Special handling for supporting route
-      if (pathSegments[0] === "supporting") {
-        if (index === 0) {
-          return {
-            label: "Supporting",
-            href: "/supporting",
-          };
+        // Special handling for inventories route
+        if (pathSegments[0] === "inventories") {
+          if (index === 0) {
+            return {
+              label: "Inventory Checker",
+              href: "/inventories",
+            };
+          }
+          if (index === 1) {
+            // Special handling for networth segment
+            if (segment === "networth") {
+              return {
+                label: "Networth",
+                href: `/${pathSegments.slice(0, index + 1).join("/")}`,
+              };
+            }
+            return {
+              label: segment,
+              href: `/${pathSegments.slice(0, index + 1).join("/")}`,
+            };
+          }
         }
-      }
 
-      // Special handling for settings route
-      if (pathSegments[0] === "settings") {
-        if (index === 0) {
-          return {
-            label: "Settings",
-            href: "/settings",
-          };
+        // Special handling for inventory-checker route (legacy)
+        if (pathSegments[0] === "inventory-checker") {
+          if (index === 0) {
+            return {
+              label: "Inventory Checker",
+              href: "/inventories",
+            };
+          }
         }
-      }
 
-      return {
-        label: segment.charAt(0).toUpperCase() + segment.slice(1),
-        href: `/${pathSegments.slice(0, index + 1).join("/")}`,
-      };
-    }),
+        // Special handling for OG route
+        if (pathSegments[0] === "og") {
+          if (index === 0) {
+            return {
+              label: "OG Finder",
+              href: "/og",
+            };
+          }
+          if (index === 1) {
+            return {
+              label: segment,
+              href: `/${pathSegments.slice(0, index + 1).join("/")}`,
+            };
+          }
+        }
+
+        // Special handling for supporting route
+        if (pathSegments[0] === "supporting") {
+          if (index === 0) {
+            return {
+              label: "Supporting",
+              href: "/supporting",
+            };
+          }
+        }
+
+        if (pathSegments[0] === "leaderboard") {
+          if (index === 0) return null;
+          if (index === 1 && segment === "money") {
+            return { label: "Money Leaderboard", href: pathname };
+          }
+        }
+
+        // Special handling for settings route
+        if (pathSegments[0] === "settings") {
+          if (index === 0) {
+            return {
+              label: "Settings",
+              href: "/settings",
+            };
+          }
+        }
+
+        return {
+          label: segment.charAt(0).toUpperCase() + segment.slice(1),
+          href: `/${pathSegments.slice(0, index + 1).join("/")}`,
+        };
+      })
+      .filter((item): item is BreadcrumbItem => item !== null),
   ];
 
   if (loading) {
