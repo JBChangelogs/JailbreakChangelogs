@@ -136,7 +136,8 @@ function SurveyForm({
           {survey.questions.map((question) => (
             <fieldset key={question.id} disabled={busy} className="space-y-1.5">
               <legend className="text-primary-text text-sm font-medium">
-                {question.prompt}{" "}
+                {question.prompt}
+                {"\u00A0"}
                 {question.required ? (
                   <>
                     <span className="text-status-error" aria-hidden="true">

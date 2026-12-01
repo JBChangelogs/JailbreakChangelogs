@@ -4,6 +4,7 @@ const nextConfig = {
     NEXT_PUBLIC_BUILD_TIME: Date.now().toString(),
   },
   output: "standalone",
+  expireTime: 300,
   // The railway SDK dynamically imports tsx/esbuild (IaC tooling), which
   // breaks when bundled — load it from node_modules at runtime instead.
   serverExternalPackages: ["railway"],
@@ -188,6 +189,10 @@ const nextConfig = {
           {
             key: "X-Built-By",
             value: "JailbreakChangelogs",
+          },
+          {
+            key: "Expires",
+            value: "Thu, 01 Jan 1970 00:00:00 GMT",
           },
         ],
       },

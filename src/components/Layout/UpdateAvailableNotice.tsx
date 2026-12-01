@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/IconWrapper";
+import { trackEvent } from "@/utils/analytics/rybbit";
 
 const BUILD_TIME = Number(process.env.NEXT_PUBLIC_BUILD_TIME) || 0;
 const CHECK_INTERVAL_MS = 5 * 60_000;
@@ -35,6 +36,10 @@ export function useUpdateAvailable() {
     };
   }, []);
 
+  useEffect(() => {
+    if (available) trackEvent("Update Banner Shown");
+  }, [available]);
+
   return available;
 }
 
@@ -49,7 +54,13 @@ export default function UpdateAvailableNotice() {
           />
           A new version of the site is available
         </span>
-        <Button size="xs" onClick={() => window.location.reload()}>
+        <Button
+          size="xs"
+          onClick={() => {
+            trackEvent("Update Banner Reload");
+            window.location.reload();
+          }}
+        >
           Reload
         </Button>
       </div>
