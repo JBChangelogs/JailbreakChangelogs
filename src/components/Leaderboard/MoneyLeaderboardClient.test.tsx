@@ -55,6 +55,8 @@ test("money leaderboard displays total cash, successful fetch age and active ref
           return { useDebounce: (value: unknown) => value };
         if (name === "@/components/charts/chartParts")
           return { formatValue: (value: number) => value.toLocaleString() };
+        if (name === "@/components/Home/CountUpNumber")
+          return { default: "count-up-number" };
         if (name === "@/hooks/useSharedTimer")
           return {
             useOptimizedRealTimeRelativeDate: (timestamp: number) => {
@@ -96,15 +98,21 @@ test("money leaderboard displays total cash, successful fetch age and active ref
   expect(render()).toContain("Updated 20 seconds ago");
   expect(render()).toContain("1,042 players");
   expect(render()).toContain("Top 1,000 total cash");
-  expect(render()).toContain("$500,500,000");
+  expect(render()).toContain(
+    '"type":"count-up-number","props":{"value":500500000}',
+  );
   expect(render()).not.toContain("since previous refresh");
   expect(render().match(/"user":\{/g)).toHaveLength(100);
   searchTerm = "999";
   expect(render()).toContain("1 in the top 1,000");
-  expect(render()).toContain("$500,500,000");
+  expect(render()).toContain(
+    '"type":"count-up-number","props":{"value":500500000}',
+  );
   searchTerm = "no_matches";
   expect(render()).toContain("0 in the top 1,000");
-  expect(render()).toContain("$500,500,000");
+  expect(render()).toContain(
+    '"type":"count-up-number","props":{"value":500500000}',
+  );
   searchTerm = "";
   isFetching = true;
   expect(render()).toContain("Updating…");
@@ -124,6 +132,7 @@ test("money leaderboard displays total cash, successful fetch age and active ref
     return render();
   };
   expect(poll(1100)).toContain("+10%");
+  expect(render()).toContain('"type":"count-up-number","props":{"value":1100}');
   expect(render()).toContain("text-button-success");
   expect(render()).toContain("+$100 since previous refresh");
   searchTerm = "123";
@@ -132,9 +141,10 @@ test("money leaderboard displays total cash, successful fetch age and active ref
   isFetching = true;
   expect(render()).toContain("+10%");
   isFetching = false;
-  expect(poll(1100)).not.toContain("since previous refresh");
-  expect(render()).not.toContain('"0%"');
+  expect(poll(1100)).toContain("no change since previous refresh");
+  expect(render()).toContain('"0%"');
   expect(poll(1050)).toContain("−4.55%");
+  expect(render()).toContain('"type":"count-up-number","props":{"value":1050}');
   expect(render()).toContain("text-button-danger");
   expect(render()).toContain("−$50 since previous refresh");
   poll(1_000_000);
@@ -147,7 +157,7 @@ test("money leaderboard displays total cash, successful fetch age and active ref
   cashSnapshot = null;
   leaderboard = [{ user_id: "123", rank: 1, money: 0 }];
   expect(render()).toContain("Top 1 total cash");
-  expect(render()).toContain('"$0"');
+  expect(render()).toContain('"type":"count-up-number","props":{"value":0}');
   isPending = true;
   expect(render()).not.toContain("total cash");
   isPending = false;

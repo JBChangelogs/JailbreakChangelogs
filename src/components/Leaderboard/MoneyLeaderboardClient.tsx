@@ -28,6 +28,7 @@ import MetricHistoryChart, {
 } from "@/components/charts/MetricHistoryChart";
 import { formatValue } from "@/components/charts/chartParts";
 import { RANGES } from "@/components/Inventory/InventoryHistoryChart";
+import CountUpNumber from "@/components/Home/CountUpNumber";
 
 type UserData = Record<string, { displayName?: string; name?: string }>;
 
@@ -514,8 +515,10 @@ export default function MoneyLeaderboardClient() {
           <dl className="flex flex-wrap items-baseline gap-x-2">
             <dt>{`Top ${leaderboard.length.toLocaleString()} total cash:`}</dt>
             <dd className="text-primary-text flex items-baseline gap-2 font-semibold">
-              {`$${totalCash.toLocaleString()}`}
-              {cashChange !== null && cashChange !== 0 && cashSnapshot && (
+              <span>
+                $<CountUpNumber value={totalCash} />
+              </span>
+              {cashChange !== null && cashSnapshot && (
                 <ChangeChip
                   earned={cashChange}
                   percent={
