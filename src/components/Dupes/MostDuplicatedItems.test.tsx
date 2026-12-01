@@ -22,7 +22,7 @@ test("leaderboard keeps 26 item links and scales counts against the largest", ()
   }));
   const html = render(items);
   expect(html.match(/<li\b/g)).toHaveLength(26);
-  expect(html).toContain('href="/item/Vehicle/Item%200"');
+  expect(html).toContain('href="/item/Vehicle/Item%200?tab=dupes"');
   expect(html).not.toContain("Item 26");
   expect(html).toContain("Item 25");
   expect(html).toContain("Top 26 items");

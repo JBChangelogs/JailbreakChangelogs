@@ -58,7 +58,7 @@ export default function MostDuplicatedItems() {
                 className="border-border-card border-b py-1 last:border-b-0 xl:[&:nth-last-child(2)]:border-b-0"
               >
                 <Link
-                  href={`/item/${encodeURIComponent(item.type)}/${encodeURIComponent(item.name)}`}
+                  href={`/item/${encodeURIComponent(item.type)}/${encodeURIComponent(item.name)}?tab=dupes`}
                   prefetch={false}
                   className="group hover:bg-tertiary-bg focus-visible:outline-border-focus -mx-2 flex items-center gap-3 rounded-md px-2 py-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 sm:gap-4"
                 >
