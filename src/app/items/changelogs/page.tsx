@@ -1,6 +1,6 @@
 "use client";
 
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
 import NitroRailFallbackAd from "@/components/Ads/NitroRailFallbackAd";
 
@@ -311,46 +311,11 @@ export default function ValuesChangelogPage() {
                                     </div>
 
                                     {/* Row 2: old → new + votes */}
-                                    <div className="flex flex-wrap items-center gap-3">
-                                      <div className="flex flex-wrap items-center gap-x-1.5">
-                                        <Icon
-                                          icon="mdi:minus-circle"
-                                          className="text-button-danger h-3.5 w-3.5 shrink-0"
-                                          inline
-                                        />
-                                        <span className="text-button-danger shrink-0 text-xs font-semibold tracking-wide whitespace-nowrap uppercase">
-                                          {`Old ${fieldLabel(entry.field).toUpperCase()}`}
-                                        </span>
-                                        <span className="text-secondary-text text-sm font-bold break-all line-through">
-                                          {
-                                            <SuggestionValue
-                                              value={entry.current_value}
-                                            />
-                                          }
-                                        </span>
-                                      </div>
-                                      <Icon
-                                        icon="material-symbols:arrow-forward-rounded"
-                                        className="text-tertiary-text hidden h-3.5 w-3.5 shrink-0 sm:block"
-                                        inline
+                                    <div className="flex flex-wrap items-end gap-3">
+                                      <SuggestionValueChange
+                                        current={entry.current_value}
+                                        suggested={entry.suggested_value}
                                       />
-                                      <div className="flex flex-wrap items-center gap-x-1.5">
-                                        <Icon
-                                          icon="mdi:plus-circle"
-                                          className="text-button-success h-3.5 w-3.5 shrink-0"
-                                          inline
-                                        />
-                                        <span className="text-button-success shrink-0 text-xs font-semibold tracking-wide whitespace-nowrap uppercase">
-                                          {`New ${fieldLabel(entry.field).toUpperCase()}`}
-                                        </span>
-                                        <span className="text-primary-text text-sm font-bold break-all">
-                                          {
-                                            <SuggestionValue
-                                              value={entry.suggested_value}
-                                            />
-                                          }
-                                        </span>
-                                      </div>
 
                                       {/* Votes */}
                                       <div className="border-border-card ml-auto flex items-stretch overflow-hidden rounded-lg border">

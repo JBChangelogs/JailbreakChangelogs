@@ -11,10 +11,14 @@ function elements(value: unknown): Element[] {
   return [element, ...elements(element.props.children)];
 }
 
-for (const component of ["ItemSuggestionsTab", "ItemChangelogsTab"]) {
-  test(`${component} refreshes an open voters modal from query data`, () => {
+for (const [variant, queryKey] of [
+  ["suggestions", "item-value-suggestions"],
+  ["changes", "item-value-changelogs"],
+] as const) {
+  test(`ItemSuggestionsTab (${variant}) refreshes an open voters modal from query data`, () => {
     const states: unknown[] = [];
     let stateIndex = 0;
+    let usedQueryKey: unknown;
     const entry = {
       id: 7,
       field: "cash_value",
@@ -40,7 +44,10 @@ for (const component of ["ItemSuggestionsTab", "ItemChangelogsTab"]) {
     });
     runInNewContext(
       transpileModule(
-        readFileSync(new URL(`./${component}.tsx`, import.meta.url), "utf8"),
+        readFileSync(
+          new URL("./ItemSuggestionsTab.tsx", import.meta.url),
+          "utf8",
+        ),
         {
           compilerOptions: {
             module: ModuleKind.CommonJS,
@@ -70,44 +77,47 @@ for (const component of ["ItemSuggestionsTab", "ItemChangelogsTab"]) {
               useEffect: () => {},
             };
           if (name === "@tanstack/react-query")
-            return { useQuery: () => ({ data, isPending: false }) };
+            return {
+              useQuery: (options: { queryKey: unknown[] }) => {
+                usedQueryKey = options.queryKey[0];
+                return { data, isPending: false };
+              },
+            };
           if (name === "@/services/logger") return { createLogger: () => ({}) };
           if (name === "@/components/Items/Suggestions/shared")
             return { fieldLabel: (field: string) => field, statusColors: {} };
+          if (name === "@/components/Items/Suggestions/VotersModal")
+            return { VotersModal: "VotersModal" };
           if (name === "@/utils/helpers/timestamp")
-            return {
-              formatMessageDate: () => "date",
-              formatShortDateTime: () => "date",
-            };
-          if (name === "@/utils/trading/values")
-            return { formatFullValue: (value: string) => value };
-          if (name === "@/components/ui/tabs")
-            return {
-              Tabs: "Tabs",
-              TabsTrigger: "TabsTrigger",
-              TabsList: "TabsList",
-              TabsContent: "TabsContent",
-            };
+            return { formatMessageDate: () => "date" };
           return { default: name };
         },
       },
     );
     const render = () => {
       stateIndex = 0;
-      return exports.default({ itemId: 1 });
+      return exports.default({ itemId: 1, variant });
     };
+    const modal = () =>
+      elements(render()).find((element) => element.type === "VotersModal")!
+        .props as {
+        open: boolean;
+        tab: string;
+        voters: {
+          down: { user: { id: string } }[];
+          downCount: number;
+        } | null;
+      };
     const open = elements(render()).find(
       (element) => element.props["aria-label"] === "View downvoters",
     )!.props.onClick as (event: unknown) => void;
+    expect(usedQueryKey).toBe(queryKey);
     open({ stopPropagation: () => {}, preventDefault: () => {} });
-    const initialModal = elements(render()).find(
-      (element) => element.props.open === true,
-    )!;
-    expect(
-      elements(initialModal).some(
-        (element) => element.props.href === "/users/old-voter",
-      ),
-    ).toBe(true);
+    const initial = modal();
+    expect(initial.open).toBe(true);
+    expect(initial.voters?.down.map((vote) => vote.user.id)).toEqual([
+      "old-voter",
+    ]);
     data = {
       ...data,
       items: [
@@ -121,28 +131,12 @@ for (const component of ["ItemSuggestionsTab", "ItemChangelogsTab"]) {
         },
       ],
     };
-    const refreshedModal = elements(render()).find(
-      (element) => element.props.open === true,
-    )!;
-    const descendants = elements(refreshedModal);
-    expect(
-      descendants.some((element) => element.props.href === "/users/old-voter"),
-    ).toBe(false);
-    expect(
-      descendants.some((element) => element.props.href === "/users/new-voter"),
-    ).toBe(true);
-    expect(
-      descendants.find((element) => element.type === "Tabs")?.props.value,
-    ).toBe("down");
-    const downTab = descendants.find(
-      (element) =>
-        element.type === "TabsTrigger" && element.props.value === "down",
-    )!;
-    const count = elements(downTab).find(
-      (element) =>
-        typeof element.props.className === "string" &&
-        element.props.className.includes("opacity-80"),
-    );
-    expect(count?.props.children).toEqual(["(", 2, ")"]);
+    const refreshed = modal();
+    expect(refreshed.open).toBe(true);
+    expect(refreshed.tab).toBe("down");
+    expect(refreshed.voters?.down.map((vote) => vote.user.id)).toEqual([
+      "new-voter",
+    ]);
+    expect(refreshed.voters?.downCount).toBe(2);
   });
 }
