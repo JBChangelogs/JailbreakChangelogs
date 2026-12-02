@@ -426,7 +426,7 @@ export default function ItemSuggestionsTab({
                 aria-label={`View suggestion #${suggestion.id}`}
               />
               {/* Votes */}
-              <div className="border-border-card relative z-10 flex flex-col border-b">
+              <div className="border-border-card bg-secondary-bg relative z-10 flex flex-col border-b">
                 <div className="flex items-stretch">
                   <button
                     type="button"

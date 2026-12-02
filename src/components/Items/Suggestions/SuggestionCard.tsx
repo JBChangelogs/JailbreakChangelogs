@@ -118,7 +118,7 @@ export function SuggestionCard({
           suggestion.votes.upvotes.length > 0 ||
           suggestion.votes.downvotes.length > 0;
         return (
-          <div className="border-border-card relative z-10 flex flex-col border-t">
+          <div className="border-border-card bg-secondary-bg relative z-10 flex flex-col border-t">
             <div className="flex items-stretch">
               <Tooltip>
                 <TooltipTrigger asChild>
