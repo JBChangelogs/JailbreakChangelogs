@@ -305,7 +305,7 @@ function VotesPanel({
 
 function SuggesterPanel({ stats }: { stats: SuggesterStats }) {
   const rate = Math.round(stats.acceptance_rate);
-  const good = rate >= 50;
+  const good = stats.acceptance_rate >= 50;
   return (
     <section className="border-border-card bg-secondary-bg rounded-xl border p-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -1014,6 +1014,10 @@ export default function ValueSuggestionDetailPage() {
   }
 
   const categoryIcon = item ? getCategoryIcon(item.type) : null;
+  const voteCooldown =
+    voteRateLimitSeconds >= 60
+      ? `${Math.floor(voteRateLimitSeconds / 60)}m ${voteRateLimitSeconds % 60}s`
+      : `${voteRateLimitSeconds}s`;
   const voteButtons = suggestion ? (
     <VoteButtons
       userVote={userVote}
@@ -1185,6 +1189,11 @@ export default function ValueSuggestionDetailPage() {
                       </span>
                     </p>
                   </div>
+                  {voteRateLimit && voteRateLimitSeconds > 0 && (
+                    <span className="text-xs text-yellow-400 tabular-nums">
+                      {voteCooldown}
+                    </span>
+                  )}
                   {voteButtons}
                   <Button
                     variant="ghost"
@@ -1304,7 +1313,9 @@ export default function ValueSuggestionDetailPage() {
                         current={suggestion.current_value}
                         suggested={suggestion.suggested_value}
                       />
-                      <div className="sm:ml-auto">{voteButtons}</div>
+                      <div className="sm:ml-auto" inert={headerScrolledPast}>
+                        {voteButtons}
+                      </div>
                     </div>
                     {voteRateLimit && voteRateLimitSeconds > 0 && (
                       <p className="flex items-center gap-1.5 text-xs text-yellow-400">
@@ -1313,10 +1324,7 @@ export default function ValueSuggestionDetailPage() {
                           className="h-3.5 w-3.5 shrink-0"
                           inline
                         />
-                        Voting paused, try again in{" "}
-                        {voteRateLimitSeconds >= 60
-                          ? `${Math.floor(voteRateLimitSeconds / 60)}m ${voteRateLimitSeconds % 60}s`
-                          : `${voteRateLimitSeconds}s`}
+                        Voting paused, try again in {voteCooldown}
                       </p>
                     )}
                   </div>
@@ -1658,6 +1666,13 @@ export default function ValueSuggestionDetailPage() {
                         </TabsTrigger>
                       )}
                     </TabsList>
+                    <TabsContent
+                      value="discussion"
+                      forceMount
+                      className="mt-4 data-[state=inactive]:hidden"
+                    >
+                      {comments}
+                    </TabsContent>
                     <div className="relative overflow-x-clip">
                       <AnimatePresence
                         mode="popLayout"
@@ -1673,9 +1688,6 @@ export default function ValueSuggestionDetailPage() {
                           exit="exit"
                           transition={tabSlideTransition}
                         >
-                          <TabsContent value="discussion" className="mt-4">
-                            {comments}
-                          </TabsContent>
                           {hasCommonTrades && (
                             <TabsContent value="common-trades" className="mt-4">
                               <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">

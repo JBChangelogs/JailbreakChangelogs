@@ -1,6 +1,7 @@
 "use client";
 
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
+import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,10 +39,21 @@ export function VotersModal({
   onTabChange,
   voters: activeVoters,
 }: VotersModalProps) {
+  const openerRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open) openerRef.current = document.activeElement as HTMLElement | null;
+  }, [open]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showClose
+        onCloseAutoFocus={(event) => {
+          const opener = openerRef.current;
+          if (!opener?.isConnected) return;
+          event.preventDefault();
+          opener.focus();
+        }}
         className="bg-secondary-bg max-w-md rounded-lg p-0 backdrop-blur-none"
         aria-describedby={undefined}
       >
