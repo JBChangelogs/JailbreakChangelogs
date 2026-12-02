@@ -2,7 +2,7 @@
 
 import {
   SuggestionValue,
-  type SuggestionFieldValue,
+  SuggestionValueChange,
 } from "@/components/Items/TrendChips";
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
 import {
@@ -55,11 +55,17 @@ import {
 import Image from "next/image";
 import DriftPreview from "@/components/Items/DriftPreview";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
-import { SUGGESTION_CHART_METRICS } from "@/components/Items/Suggestions/shared";
+import {
+  SUGGESTION_CHART_METRICS,
+  badgeBase,
+  fieldLabel,
+  statusColors,
+} from "@/components/Items/Suggestions/shared";
 import { itemHistoryStaleTime } from "@/components/Items/ChartUpdateNotice";
 import Link from "next/link";
 import type { Item } from "@/types/index";
 import NitroRailAd from "@/components/Ads/NitroRailAd";
+import ItemTradesTab from "@/components/Items/ItemTradesTab";
 import NitroInlineVideoPlayer from "@/components/Ads/NitroInlineVideoPlayer";
 import dynamic from "next/dynamic";
 
@@ -72,6 +78,9 @@ import {
 } from "@/components/Items/Suggestions/CommonTrades";
 import { RejectionInfo } from "@/components/Items/Suggestions/RejectionInfo";
 import { ReportSuggestionModal } from "@/components/Items/Suggestions/ReportSuggestionModal";
+import { VotersModal } from "@/components/Items/Suggestions/VotersModal";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useScrolledPastHeader } from "@/hooks/useScrolledPastHeader";
 import type {
   CommonTrade,
   SuggestionLimits,
@@ -154,25 +163,6 @@ interface Suggestion {
   };
 }
 
-const fieldLabel = (field: string) =>
-  field
-    .split("_")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-
-const statusColors: Record<string, string> = {
-  pending: "bg-status-warning/20 text-primary-text border-status-warning/30",
-  approved: "bg-status-success/20 text-primary-text border-status-success/30",
-  accepted: "bg-status-success/20 text-primary-text border-status-success/30",
-  rejected: "bg-status-error/20 text-primary-text border-status-error/30",
-};
-
-const badgeBase =
-  "inline-flex h-6 items-center rounded-md border px-2.5 text-xs leading-none font-medium backdrop-blur-xl";
-
-const voterListClassName =
-  "max-h-96 space-y-2 overflow-y-auto scrollbar-thin pr-1";
-
 const MIN_COMMON_TRADES = 2;
 
 const toCommonTradeDrafts = (
@@ -207,89 +197,153 @@ const toCommonTradeDrafts = (
   }));
 };
 
-function VoterCard({ v }: { v: { created_at: number; user: SuggestionUser } }) {
+type Voter = { created_at: number; user: SuggestionUser };
+
+function VotesPanel({
+  upvoters,
+  downvoters,
+  voteCounts,
+  onShowVoters,
+}: {
+  upvoters: Voter[];
+  downvoters: Voter[];
+  voteCounts: { up: number; down: number };
+  onShowVoters: (tab: "up" | "down") => void;
+}) {
+  const total = voteCounts.up + voteCounts.down;
+  const upShare = total ? Math.round((voteCounts.up / total) * 100) : 0;
+  const recent = [...upvoters, ...downvoters]
+    .sort((a, b) => b.created_at - a.created_at)
+    .slice(0, 6);
+
   return (
-    <div className="border-border-card bg-tertiary-bg flex items-center gap-3 rounded-lg border px-4 py-3">
-      <div className="relative h-10 w-10 shrink-0">
-        <UserAvatar
-          userId={v.user.id}
-          avatarUrl={null}
-          username={v.user.roblox_username ?? v.user.username ?? ""}
-          forceAvatarUrl={v.user.roblox_avatar ?? undefined}
-          premiumType={v.user.premiumtype ?? 0}
-          size={10}
-          showBadge={false}
-          bgClassName="bg-quaternary-bg"
-        />
+    <section className="border-border-card bg-secondary-bg rounded-xl border p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-primary-text text-sm font-semibold">Votes</h2>
+        {total > 0 && (
+          <span className="text-secondary-text text-xs tabular-nums">
+            {upShare}% upvoted
+          </span>
+        )}
       </div>
-      <div className="min-w-0 flex-1">
-        <UserProfilePopover user={v.user}>
-          <Link
-            href={`/users/${v.user.id}`}
-            prefetch={false}
-            className="text-primary-text hover:text-link block truncate text-sm font-medium transition-colors"
+      {total > 0 ? (
+        <>
+          <div
+            className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full"
+            role="img"
+            aria-label={`${voteCounts.up} upvotes, ${voteCounts.down} downvotes`}
           >
-            {v.user.roblox_display_name ||
-              v.user.roblox_username ||
-              `User #${v.user.id}`}
-          </Link>
-        </UserProfilePopover>
-        <p className="text-tertiary-text mt-0.5 text-xs">
-          {formatMessageDate(v.created_at)}
-        </p>
-      </div>
-    </div>
+            {voteCounts.up > 0 && (
+              <div
+                className="bg-button-success"
+                style={{ flexGrow: voteCounts.up }}
+              />
+            )}
+            {voteCounts.down > 0 && (
+              <div
+                className="bg-button-danger"
+                style={{ flexGrow: voteCounts.down }}
+              />
+            )}
+          </div>
+          <div className="mt-2 flex justify-between text-xs font-medium tabular-nums">
+            <button
+              type="button"
+              onClick={() => onShowVoters("up")}
+              className="text-button-success cursor-pointer hover:underline"
+            >
+              {voteCounts.up} {voteCounts.up === 1 ? "upvote" : "upvotes"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onShowVoters("down")}
+              className="text-button-danger cursor-pointer hover:underline"
+            >
+              {voteCounts.down}{" "}
+              {voteCounts.down === 1 ? "downvote" : "downvotes"}
+            </button>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <div className="flex -space-x-2" aria-hidden="true">
+              {recent.map((v) => (
+                <span
+                  key={v.user.id + v.created_at}
+                  className="ring-secondary-bg rounded-full ring-2"
+                >
+                  <UserAvatar
+                    userId={v.user.id}
+                    avatarUrl={null}
+                    username={v.user.roblox_username ?? v.user.username ?? ""}
+                    forceAvatarUrl={v.user.roblox_avatar ?? undefined}
+                    premiumType={v.user.premiumtype ?? 0}
+                    size={7}
+                    showBadge={false}
+                    bgClassName="bg-tertiary-bg"
+                  />
+                </span>
+              ))}
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onShowVoters("up")}
+            >
+              See who voted
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p className="text-secondary-text mt-2 text-sm">No votes yet.</p>
+      )}
+      <p className="text-secondary-text mt-4 text-xs">
+        A high upvote count doesn&apos;t guarantee a suggestion will be
+        accepted.
+      </p>
+    </section>
   );
 }
 
-function ValueChangeCard({
-  field,
-  currentValue,
-  suggestedValue,
-}: {
-  field: string;
-  currentValue: SuggestionFieldValue;
-  suggestedValue: SuggestionFieldValue;
-}) {
+function SuggesterPanel({ stats }: { stats: SuggesterStats }) {
+  const rate = Math.round(stats.acceptance_rate);
+  const good = stats.acceptance_rate >= 50;
   return (
-    <div className="border-border-card bg-secondary-bg rounded-xl border">
-      <div className="border-border-card border-b px-5 py-3.5">
-        <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
-          <Icon
-            icon="material-symbols:swap-vert-rounded"
-            className="text-secondary-text h-4 w-4"
-            inline
-          />
-          {fieldLabel(field)} Suggestion
+    <section className="border-border-card bg-secondary-bg rounded-xl border p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-primary-text text-sm font-semibold">
+          Suggester&apos;s track record
         </h2>
+        <span
+          className={`text-sm font-semibold tabular-nums ${good ? "text-button-success" : "text-button-danger"}`}
+        >
+          {rate}% accepted
+        </span>
       </div>
-      <div className="grid grid-cols-2 gap-2 p-5">
-        <div className="min-w-0 p-3">
-          <div className="text-button-danger mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase">
-            <Icon icon="mdi:minus-circle" className="h-3.5 w-3.5" inline />
-            {`Old ${fieldLabel(field).toUpperCase()}`}
-          </div>
-          <div
-            className="text-secondary-text text-lg font-bold line-through"
-            style={{ wordBreak: "normal", overflowWrap: "anywhere" }}
-          >
-            {<SuggestionValue value={currentValue} />}
-          </div>
-        </div>
-        <div className="min-w-0 p-3">
-          <div className="text-button-success mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase">
-            <Icon icon="mdi:plus-circle" className="h-3.5 w-3.5" inline />
-            {`New ${fieldLabel(field).toUpperCase()}`}
-          </div>
-          <div
-            className="text-primary-text text-lg font-bold"
-            style={{ wordBreak: "normal", overflowWrap: "anywhere" }}
-          >
-            {<SuggestionValue value={suggestedValue} />}
-          </div>
-        </div>
+      <div className="bg-quaternary-bg mt-3 h-2 overflow-hidden rounded-full">
+        <div
+          className={`h-full rounded-full ${good ? "bg-button-success" : "bg-button-danger"}`}
+          style={{ width: `${Math.min(100, Math.max(0, rate))}%` }}
+        />
       </div>
-    </div>
+      <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
+        {(
+          [
+            ["Submitted", stats.total_submitted, "text-primary-text"],
+            ["Accepted", stats.total_accepted, "text-button-success"],
+            ["Rejected", stats.total_rejected, "text-button-danger"],
+          ] as const
+        ).map(([label, value, color]) => (
+          <div
+            key={label}
+            className="bg-tertiary-bg flex flex-col-reverse rounded-lg py-2.5"
+          >
+            <dt className="text-secondary-text text-xs">{label}</dt>
+            <dd className={`text-lg font-semibold tabular-nums ${color}`}>
+              {value.toLocaleString()}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -368,22 +422,6 @@ function VoteButtons({
           {userVote === "downvote" ? "Remove downvote" : "Downvote"}
         </TooltipContent>
       </Tooltip>
-    </div>
-  );
-}
-
-function VoteRateLimitBanner({ seconds }: { seconds: number }) {
-  return (
-    <div className="border-border-card bg-tertiary-bg flex items-center justify-center gap-1.5 border-b px-3 py-1.5 text-xs text-yellow-400">
-      <Icon
-        icon="material-symbols:hourglass-empty-rounded"
-        className="h-3.5 w-3.5 shrink-0"
-        inline
-      />
-      Too fast — wait{" "}
-      {seconds >= 60
-        ? `${Math.floor(seconds / 60)}m ${seconds % 60}s`
-        : `${seconds}s`}
     </div>
   );
 }
@@ -921,26 +959,42 @@ export default function ValueSuggestionDetailPage() {
   const historyLoading = historyQuery.isLoading;
 
   const [suggestionTabParam, setActiveSuggestionTab] = useQueryState("tab", {
-    defaultValue: "details",
+    defaultValue: "discussion",
     history: "push",
     shallow: true,
   });
-  const activeSuggestionTab =
-    suggestionTabParam === "discussion" ||
-    (suggestionTabParam === "history" && hasHistoryChart)
-      ? suggestionTabParam
-      : "details";
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const hasCommonTrades = isValueSuggestion && !!item;
+  const suggestionTabs = [
+    "discussion",
+    ...(hasCommonTrades ? ["common-trades"] : []),
+    ...(item ? ["trades"] : []),
+    ...(isDesktop ? [] : ["votes"]),
+    ...(!isDesktop && hasHistoryChart ? ["history"] : []),
+  ];
+  const activeSuggestionTab = suggestionTabs.includes(suggestionTabParam)
+    ? suggestionTabParam
+    : "discussion";
   const [suggestionTabDirection, setSuggestionTabDirection] = useState(0);
+  const [votersOpen, setVotersOpen] = useState(false);
+  const [votersTab, setVotersTab] = useState<"up" | "down">("up");
   const handleSuggestionTabChange = (newValue: string) => {
-    const order = hasHistoryChart
-      ? ["details", "history", "discussion"]
-      : ["details", "discussion"];
-    const newIdx = order.indexOf(newValue);
-    const oldIdx = order.indexOf(activeSuggestionTab);
-    setSuggestionTabDirection(newIdx > oldIdx ? 1 : -1);
+    setSuggestionTabDirection(
+      suggestionTabs.indexOf(newValue) >
+        suggestionTabs.indexOf(activeSuggestionTab)
+        ? 1
+        : -1,
+    );
     void setActiveSuggestionTab(newValue);
   };
 
+  const showSuggestion =
+    !loading && !(suggestion?.is_vt === 1 && isAuthLoading) && !!suggestion;
+  const headerRef = useRef<HTMLElement | null>(null);
+  const headerScrolledPast = useScrolledPastHeader(
+    headerRef,
+    showSuggestion ? suggestion.id : null,
+  );
   const status = (suggestionQuery.error as (Error & { status?: number }) | null)
     ?.status;
   const canSeeValueTeam =
@@ -960,6 +1014,60 @@ export default function ValueSuggestionDetailPage() {
   }
 
   const categoryIcon = item ? getCategoryIcon(item.type) : null;
+  const voteCooldown =
+    voteRateLimitSeconds >= 60
+      ? `${Math.floor(voteRateLimitSeconds / 60)}m ${voteRateLimitSeconds % 60}s`
+      : `${voteRateLimitSeconds}s`;
+  const voteButtons = suggestion ? (
+    <VoteButtons
+      userVote={userVote}
+      voteCounts={voteCounts}
+      votingType={votingType}
+      disabled={voteLoading || !!voteRateLimit || !!ban}
+      onVote={handleVote}
+    />
+  ) : null;
+
+  const comments = suggestion ? (
+    <ChangelogComments
+      changelogId={suggestion.id}
+      changelogTitle={`Item Suggestion #${suggestion.id}`}
+      type="vsuggestion"
+      suggestion={{
+        suggester: suggestion.user.id,
+        upvoterIds: suggestion.votes.upvotes.map((v) => v.user.id),
+        downvoterIds: suggestion.votes.downvotes.map((v) => v.user.id),
+      }}
+    />
+  ) : null;
+
+  const votesPanel = suggestion ? (
+    <VotesPanel
+      upvoters={suggestion.votes.upvotes}
+      downvoters={suggestion.votes.downvotes}
+      voteCounts={voteCounts}
+      onShowVoters={(tab) => {
+        setVotersTab(tab);
+        setVotersOpen(true);
+      }}
+    />
+  ) : null;
+
+  const suggesterPanel = suggesterStats ? (
+    <SuggesterPanel stats={suggesterStats} />
+  ) : null;
+
+  const historyPanel =
+    suggestion && hasHistoryChart ? (
+      <section className="border-border-card bg-secondary-bg rounded-xl border p-4">
+        <SuggestionHistoryChart
+          itemId={suggestion.item_id}
+          defaultMetric={defaultChartMetric}
+          historyData={itemHistory}
+          loading={historyLoading}
+        />
+      </section>
+    ) : null;
 
   return (
     <>
@@ -976,120 +1084,30 @@ export default function ValueSuggestionDetailPage() {
         <div className="container mx-auto px-4 pb-10 sm:px-6">
           <Breadcrumb />
 
-          <p className="bg-button-info/10 border-button-info text-primary-text mb-5 rounded-lg border p-4 text-sm shadow-sm">
-            Please note that a high upvote count does not guarantee a suggestion
-            will be accepted.
-          </p>
-
           {ban && <BanBanner ban={ban} className="mb-5" />}
 
           {(loading || (suggestion?.is_vt === 1 && isAuthLoading)) && (
             <div className="animate-pulse space-y-5">
-              {/* Hero */}
-              <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">
-                <div className="flex flex-col gap-5 p-5 sm:flex-row lg:gap-6 lg:p-6">
-                  <div
-                    className="bg-quaternary-bg/70 w-full shrink-0 self-start overflow-hidden rounded-lg sm:w-56 lg:w-80"
-                    style={{ aspectRatio: "16/9" }}
-                  />
-                  <div className="flex flex-1 flex-col gap-4">
-                    <div className="bg-quaternary-bg/70 h-7 w-48 rounded" />
-                    <div className="flex flex-wrap gap-1.5">
-                      <div className="bg-quaternary-bg/70 h-6 w-16 rounded-md" />
-                      <div className="bg-quaternary-bg/70 h-6 w-20 rounded-md" />
-                      <div className="bg-quaternary-bg/70 h-6 w-16 rounded-md" />
-                    </div>
-                    <div className="bg-quaternary-bg/70 h-20 w-full rounded-xl" />
+              <div className="border-border-card bg-secondary-bg flex flex-col gap-5 rounded-xl border p-5 sm:flex-row lg:p-6">
+                <div className="bg-quaternary-bg/70 aspect-video w-full shrink-0 rounded-lg sm:w-48 lg:w-64" />
+                <div className="flex flex-1 flex-col gap-3">
+                  <div className="bg-quaternary-bg/70 h-3 w-28 rounded" />
+                  <div className="bg-quaternary-bg/70 h-7 w-48 rounded" />
+                  <div className="flex gap-1.5">
+                    <div className="bg-quaternary-bg/70 h-6 w-16 rounded-md" />
+                    <div className="bg-quaternary-bg/70 h-6 w-16 rounded-md" />
                   </div>
-                </div>
-                <div className="border-border-card flex flex-col gap-4 border-t px-5 py-4 md:flex-row md:items-center md:justify-between lg:px-6">
-                  <div className="flex items-center gap-2">
-                    <div className="bg-quaternary-bg/70 h-9 w-9 rounded-full" />
-                    <div className="space-y-2">
-                      <div className="bg-quaternary-bg/70 h-3 w-24 rounded" />
-                      <div className="bg-quaternary-bg/70 h-3 w-48 max-w-full rounded" />
-                    </div>
-                  </div>
-                  <div className="bg-quaternary-bg/70 h-8 w-64 max-w-full rounded" />
+                  <div className="bg-quaternary-bg/70 mt-2 h-12 w-full max-w-md rounded-lg" />
                 </div>
               </div>
-
-              {/* Reason */}
-              <div className="border-border-card bg-secondary-bg rounded-xl border">
-                <div className="border-border-card border-b px-5 py-3.5">
-                  <div className="bg-quaternary-bg/70 h-4 w-16 rounded" />
-                </div>
-                <div className="space-y-2 p-5">
-                  <div className="bg-quaternary-bg/70 h-3 w-full rounded" />
-                  <div className="bg-quaternary-bg/70 h-3 w-full rounded" />
-                  <div className="bg-quaternary-bg/70 h-3 w-5/6 rounded" />
-                  <div className="bg-quaternary-bg/70 h-3 w-full rounded" />
-                  <div className="bg-quaternary-bg/70 h-3 w-3/4 rounded" />
-                </div>
-              </div>
-
-              {/* Mobile: stacked value + votes cards */}
-              <div className="space-y-5 lg:hidden">
-                <div className="border-border-card bg-secondary-bg rounded-xl border">
-                  <div className="border-border-card border-b px-5 py-3.5">
-                    <div className="bg-quaternary-bg/70 h-4 w-32 rounded" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 p-5">
-                    <div className="p-3">
-                      <div className="bg-quaternary-bg/70 mb-2 h-3 w-8 rounded" />
-                      <div className="bg-quaternary-bg/70 h-6 w-20 rounded" />
-                    </div>
-                    <div className="p-3">
-                      <div className="bg-quaternary-bg/70 mb-2 h-3 w-8 rounded" />
-                      <div className="bg-quaternary-bg/70 h-6 w-20 rounded" />
-                    </div>
-                  </div>
-                </div>
-                <div className="border-border-card bg-secondary-bg rounded-xl border">
-                  <div className="border-border-card flex items-center justify-between border-b px-5 py-3">
-                    <div className="bg-quaternary-bg/70 h-4 w-12 rounded" />
-                    <div className="flex gap-2">
-                      <div className="bg-quaternary-bg/70 h-7 w-16 rounded-md" />
-                      <div className="bg-quaternary-bg/70 h-7 w-16 rounded-md" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Desktop: 5-col grid */}
-              <div className="hidden lg:grid lg:grid-cols-5 lg:gap-5">
-                <div className="border-border-card bg-secondary-bg min-w-0 space-y-3 rounded-xl border p-5 lg:col-span-3">
-                  <div className="bg-quaternary-bg/70 h-4 w-24 rounded" />
+              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+                <div className="border-border-card bg-secondary-bg space-y-2 rounded-xl border p-5">
+                  <div className="bg-quaternary-bg/70 mb-4 h-4 w-40 rounded" />
                   <div className="bg-quaternary-bg/70 h-3 w-full rounded" />
                   <div className="bg-quaternary-bg/70 h-3 w-full rounded" />
                   <div className="bg-quaternary-bg/70 h-3 w-2/3 rounded" />
                 </div>
-                <div className="space-y-5 lg:col-span-2">
-                  <div className="border-border-card bg-secondary-bg rounded-xl border">
-                    <div className="border-border-card border-b px-5 py-3.5">
-                      <div className="bg-quaternary-bg/70 h-4 w-32 rounded" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 p-5">
-                      <div className="p-3">
-                        <div className="bg-quaternary-bg/70 mb-2 h-3 w-8 rounded" />
-                        <div className="bg-quaternary-bg/70 h-6 w-20 rounded" />
-                      </div>
-                      <div className="p-3">
-                        <div className="bg-quaternary-bg/70 mb-2 h-3 w-8 rounded" />
-                        <div className="bg-quaternary-bg/70 h-6 w-20 rounded" />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="border-border-card bg-secondary-bg rounded-xl border">
-                    <div className="border-border-card flex items-center justify-between border-b px-5 py-3">
-                      <div className="bg-quaternary-bg/70 h-4 w-12 rounded" />
-                      <div className="flex gap-2">
-                        <div className="bg-quaternary-bg/70 h-7 w-16 rounded-md" />
-                        <div className="bg-quaternary-bg/70 h-7 w-16 rounded-md" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <div className="border-border-card bg-secondary-bg hidden h-48 rounded-xl border lg:block" />
               </div>
             </div>
           )}
@@ -1138,69 +1156,119 @@ export default function ValueSuggestionDetailPage() {
             </div>
           )}
 
-          {!loading &&
-            !(suggestion?.is_vt === 1 && isAuthLoading) &&
-            suggestion && (
-              <div className="space-y-5">
-                {/* ── Hero ── */}
-                <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">
-                  <div className="flex flex-col gap-5 p-5 sm:flex-row lg:gap-6 lg:p-6">
-                    {/* Item image */}
-                    <div
-                      className="bg-secondary-bg relative w-full shrink-0 self-start overflow-hidden rounded-lg sm:w-56 lg:w-80"
-                      style={{ aspectRatio: "16/9" }}
-                    >
-                      {item && isVideoItem(item.name) ? (
-                        <video
-                          src={getVideoPath(item.type, item.name)}
-                          className="h-full w-full object-contain"
-                          muted
-                          loop
-                          autoPlay
-                        />
-                      ) : item && isDriftItem(item.type) ? (
-                        <DriftPreview key={item.name} name={item.name} />
-                      ) : (
-                        <Image
-                          placeholder={IMAGE_PLACEHOLDER}
-                          src={
-                            item
-                              ? getItemImagePath(item.type, item.name, true)
-                              : "/placeholder.png"
-                          }
-                          alt={item?.name ?? `Item #${suggestion.item_id}`}
-                          fill
-                          className="object-contain"
-                          onError={handleImageError}
-                        />
-                      )}
-                    </div>
+          {showSuggestion && (
+            <div className="sticky top-(--header-height) z-40 h-0">
+              {headerScrolledPast && (
+                <div className="border-border-card bg-secondary-bg/95 flex h-16 items-center gap-3 rounded-b-xl border px-4 shadow-lg backdrop-blur-md sm:px-5">
+                  <div className="bg-tertiary-bg relative hidden aspect-video h-10 shrink-0 overflow-hidden rounded-md sm:block">
+                    <Image
+                      placeholder={IMAGE_PLACEHOLDER}
+                      src={
+                        item
+                          ? getItemImagePath(item.type, item.name, true)
+                          : "/placeholder.png"
+                      }
+                      alt=""
+                      fill
+                      className="object-contain"
+                      onError={handleImageError}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-primary-text truncate text-sm font-semibold">
+                      {item?.name ?? `Item #${suggestion.item_id}`}
+                    </p>
+                    <p className="text-secondary-text truncate text-xs">
+                      {fieldLabel(suggestion.field)}:{" "}
+                      <span className="tabular-nums line-through">
+                        <SuggestionValue value={suggestion.current_value} />
+                      </span>
+                      {" → "}
+                      <span className="text-primary-text font-medium tabular-nums">
+                        <SuggestionValue value={suggestion.suggested_value} />
+                      </span>
+                    </p>
+                  </div>
+                  {voteRateLimit && voteRateLimitSeconds > 0 && (
+                    <span className="text-xs text-yellow-400 tabular-nums">
+                      {voteCooldown}
+                    </span>
+                  )}
+                  {voteButtons}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Back to suggestion header"
+                    onClick={() =>
+                      window.scrollTo({ top: 0, behavior: "smooth" })
+                    }
+                  >
+                    <Icon icon="heroicons:arrow-up" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
-                    {/* Info */}
-                    <div className="flex min-w-0 flex-1 flex-col gap-3">
-                      <div>
-                        <p className="text-secondary-text mb-1.5 text-xs font-semibold tracking-wide uppercase">
-                          Suggestion #{suggestion.id}
-                        </p>
+          {showSuggestion && (
+            <div className="space-y-5">
+              <section
+                ref={headerRef}
+                className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border"
+              >
+                <div className="flex flex-col gap-5 p-5 sm:flex-row lg:gap-6 lg:p-6">
+                  <div className="bg-tertiary-bg relative aspect-video w-full shrink-0 self-start overflow-hidden rounded-lg sm:w-48 lg:w-64">
+                    {item && isVideoItem(item.name) ? (
+                      <video
+                        src={getVideoPath(item.type, item.name)}
+                        className="h-full w-full object-contain"
+                        muted
+                        loop
+                        autoPlay
+                      />
+                    ) : item && isDriftItem(item.type) ? (
+                      <DriftPreview key={item.name} name={item.name} />
+                    ) : (
+                      <Image
+                        placeholder={IMAGE_PLACEHOLDER}
+                        src={
+                          item
+                            ? getItemImagePath(item.type, item.name, true)
+                            : "/placeholder.png"
+                        }
+                        alt={item?.name ?? `Item #${suggestion.item_id}`}
+                        fill
+                        className="object-contain"
+                        onError={handleImageError}
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex min-w-0 flex-1 flex-col gap-4">
+                    <div className="min-w-0">
+                      <p className="text-secondary-text text-xs font-medium">
+                        {fieldLabel(suggestion.field)} suggestion #
+                        {suggestion.id}
+                      </p>
+                      <h1 className="mt-0.5 text-2xl font-bold">
                         {item ? (
                           <Link
                             href={`/item/${encodeURIComponent(item.type)}/${encodeURIComponent(item.name)}?tab=suggestions`}
                             prefetch={false}
-                            className="text-primary-text hover:text-link text-2xl font-bold transition-colors"
+                            className="text-primary-text hover:text-link transition-colors"
                           >
                             {item.name}
                           </Link>
                         ) : (
-                          <span className="text-primary-text text-2xl font-bold">
+                          <span className="text-primary-text">
                             Item #{suggestion.item_id}
                           </span>
                         )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      </h1>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {item && (
                           <span
-                            className={`${badgeBase} bg-tertiary-bg/40 text-primary-text`}
+                            className={`${badgeBase} text-primary-text`}
                             style={{
                               borderColor: getCategoryColor(item.type),
                               backgroundColor: `${getCategoryColor(item.type)}22`,
@@ -1215,11 +1283,6 @@ export default function ValueSuggestionDetailPage() {
                             {item.type}
                           </span>
                         )}
-                        <span
-                          className={`${badgeBase} border-border-card bg-tertiary-bg text-primary-text`}
-                        >
-                          {fieldLabel(suggestion.field)}
-                        </span>
                         <span
                           className={`${badgeBase} capitalize ${statusColors[suggestion.status] ?? "border-border-card bg-tertiary-bg/40 text-secondary-text"}`}
                         >
@@ -1242,1008 +1305,565 @@ export default function ValueSuggestionDetailPage() {
                           </Tooltip>
                         )}
                       </div>
-
-                      <div className="border-border-card bg-tertiary-bg/45 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border px-4 py-3">
-                        <div className="grid min-w-0 flex-1 grid-cols-2 gap-4">
-                          <div className="min-w-0">
-                            <div className="text-button-danger mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase">
-                              <Icon
-                                icon="mdi:minus-circle"
-                                className="h-3.5 w-3.5"
-                                inline
-                              />
-                              {`Old ${fieldLabel(suggestion.field).toUpperCase()}`}
-                            </div>
-                            <div
-                              className="text-secondary-text text-lg font-bold line-through"
-                              style={{
-                                wordBreak: "normal",
-                                overflowWrap: "anywhere",
-                              }}
-                            >
-                              {
-                                <SuggestionValue
-                                  value={suggestion.current_value}
-                                />
-                              }
-                            </div>
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-button-success mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase">
-                              <Icon
-                                icon="mdi:plus-circle"
-                                className="h-3.5 w-3.5"
-                                inline
-                              />
-                              {`New ${fieldLabel(suggestion.field).toUpperCase()}`}
-                            </div>
-                            <div
-                              className="text-primary-text text-lg font-bold"
-                              style={{
-                                wordBreak: "normal",
-                                overflowWrap: "anywhere",
-                              }}
-                            >
-                              {
-                                <SuggestionValue
-                                  value={suggestion.suggested_value}
-                                />
-                              }
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="border-border-card border-l pl-4 max-lg:w-full max-lg:border-t max-lg:border-l-0 max-lg:pt-3 max-lg:pl-0">
-                          <VoteButtons
-                            userVote={userVote}
-                            voteCounts={voteCounts}
-                            votingType={votingType}
-                            disabled={voteLoading || !!voteRateLimit || !!ban}
-                            onVote={handleVote}
-                          />
-                        </div>
-                      </div>
-                      {voteRateLimit && voteRateLimitSeconds > 0 && (
-                        <p className="flex items-center gap-1.5 text-xs text-yellow-400">
-                          <Icon
-                            icon="material-symbols:hourglass-empty-rounded"
-                            className="h-3.5 w-3.5 shrink-0"
-                            inline
-                          />
-                          Voting temporarily paused — try again in{" "}
-                          {voteRateLimitSeconds >= 60
-                            ? `${Math.floor(voteRateLimitSeconds / 60)}m ${voteRateLimitSeconds % 60}s`
-                            : `${voteRateLimitSeconds}s`}
-                        </p>
-                      )}
                     </div>
-                  </div>
-                  <div className="border-border-card flex flex-col gap-4 border-t px-5 py-4 md:flex-row md:items-center md:justify-between lg:px-6">
-                    <div className="min-w-0">
-                      <p className="text-secondary-text mb-1.5 text-xs font-semibold tracking-wide uppercase">
-                        Suggested by
-                      </p>
-                      <div className="mt-1 flex items-start gap-2.5">
-                        <UserAvatar
-                          userId={suggestion.user.id}
-                          avatarUrl={null}
-                          username={
-                            suggestion.user.roblox_username ??
-                            suggestion.user.username ??
-                            ""
-                          }
-                          forceAvatarUrl={
-                            suggestion.user.roblox_avatar ?? undefined
-                          }
-                          premiumType={suggestion.user.premiumtype ?? 0}
-                          size={9}
-                          showBadge={false}
-                          bgClassName="bg-tertiary-bg"
+
+                    <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+                      <SuggestionValueChange
+                        size="lg"
+                        current={suggestion.current_value}
+                        suggested={suggestion.suggested_value}
+                      />
+                      <div className="sm:ml-auto" inert={headerScrolledPast}>
+                        {voteButtons}
+                      </div>
+                    </div>
+                    {voteRateLimit && voteRateLimitSeconds > 0 && (
+                      <p className="flex items-center gap-1.5 text-xs text-yellow-400">
+                        <Icon
+                          icon="material-symbols:hourglass-empty-rounded"
+                          className="h-3.5 w-3.5 shrink-0"
+                          inline
                         />
-                        <div className="min-w-0">
-                          <UserProfilePopover user={suggestion.user}>
-                            <Link
-                              href={`/users/${suggestion.user.id}`}
-                              prefetch={false}
-                              className="text-link hover:text-link-hover block text-sm font-medium transition-colors"
-                            >
-                              {suggestion.user.roblox_display_name ||
-                                suggestion.user.roblox_username ||
-                                `User #${suggestion.user.id}`}
-                            </Link>
-                          </UserProfilePopover>
-                          <p className="text-secondary-text mt-1 text-xs">
-                            Posted on {formatMessageDate(suggestion.created_at)}
-                            {suggestion.updated_at !== suggestion.created_at
-                              ? " (Updated)"
-                              : ""}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {suggestion.user.roblox_id && (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          asChild
-                          className="w-fit"
-                        >
-                          <Link
-                            href={`/inventories/${suggestion.user.roblox_id}`}
-                            prefetch={false}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Icon
-                              icon="material-symbols:inventory-2-outline-rounded"
-                              className="h-4 w-4"
-                              inline
-                            />
-                            Suggester&apos;s inventory
-                          </Link>
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        asChild
-                        className="text-secondary-text! hover:text-primary-text! w-fit"
-                      >
-                        <Link
-                          href="/items/suggestions?submit=true"
-                          prefetch={false}
-                        >
-                          <Icon
-                            icon="material-symbols:add-rounded"
-                            className="h-4 w-4"
-                            inline
-                          />
-                          New suggestion
-                        </Link>
-                      </Button>
-                      {user?.id !== suggestion.user.id && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => openReportModal(suggestion)}
-                        >
-                          <Icon
-                            icon="heroicons:flag"
-                            className="h-4 w-4"
-                            inline
-                          />
-                          Report
-                        </Button>
-                      )}
-                    </div>
+                        Voting paused, try again in {voteCooldown}
+                      </p>
+                    )}
                   </div>
                 </div>
-
-                {suggestion.status === "rejected" && (
-                  <RejectionInfo
-                    reason={suggestion.rejection_reason}
-                    proof={suggestion.rejection_proof}
-                  />
-                )}
-
-                {/* ── Content + Sidebar ── */}
-                <div className="space-y-5">
-                  {/* Reason — always first on every screen */}
-                  <div className="min-w-0 space-y-5">
-                    <div
-                      className={`grid items-start gap-5 ${
-                        showInlineVideoAd
-                          ? "2xl:grid-cols-[minmax(0,1fr)_24rem]"
-                          : ""
-                      }`}
+                <div className="border-border-card flex flex-col gap-4 border-t px-5 py-4 md:flex-row md:items-center md:justify-between lg:px-6">
+                  <div className="min-w-0">
+                    <p className="text-secondary-text mb-1.5 text-xs font-semibold tracking-wide uppercase">
+                      Suggested by
+                    </p>
+                    <div className="mt-1 flex items-start gap-2.5">
+                      <UserAvatar
+                        userId={suggestion.user.id}
+                        avatarUrl={null}
+                        username={
+                          suggestion.user.roblox_username ??
+                          suggestion.user.username ??
+                          ""
+                        }
+                        forceAvatarUrl={
+                          suggestion.user.roblox_avatar ?? undefined
+                        }
+                        premiumType={suggestion.user.premiumtype ?? 0}
+                        size={9}
+                        showBadge={false}
+                        bgClassName="bg-tertiary-bg"
+                      />
+                      <div className="min-w-0">
+                        <UserProfilePopover user={suggestion.user}>
+                          <Link
+                            href={`/users/${suggestion.user.id}`}
+                            prefetch={false}
+                            className="text-link hover:text-link-hover block text-sm font-medium transition-colors"
+                          >
+                            {suggestion.user.roblox_display_name ||
+                              suggestion.user.roblox_username ||
+                              `User #${suggestion.user.id}`}
+                          </Link>
+                        </UserProfilePopover>
+                        <p className="text-secondary-text mt-1 text-xs">
+                          Posted on {formatMessageDate(suggestion.created_at)}
+                          {suggestion.updated_at !== suggestion.created_at
+                            ? " (Updated)"
+                            : ""}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {suggestion.user.roblox_id && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        asChild
+                        className="w-fit"
+                      >
+                        <Link
+                          href={`/inventories/${suggestion.user.roblox_id}`}
+                          prefetch={false}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Icon
+                            icon="material-symbols:inventory-2-outline-rounded"
+                            className="h-4 w-4"
+                            inline
+                          />
+                          Suggester&apos;s inventory
+                        </Link>
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      asChild
+                      className="text-secondary-text! hover:text-primary-text! w-fit"
                     >
-                      {/* Reason */}
-                      <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">
-                        <div className="border-border-card bg-tertiary-bg/30 flex items-center justify-between gap-4 border-b px-5 py-4">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="bg-icon-tile-bg text-icon-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
+                      <Link
+                        href="/items/suggestions?submit=true"
+                        prefetch={false}
+                      >
+                        <Icon
+                          icon="material-symbols:add-rounded"
+                          className="h-4 w-4"
+                          inline
+                        />
+                        New suggestion
+                      </Link>
+                    </Button>
+                    {user?.id !== suggestion.user.id && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => openReportModal(suggestion)}
+                      >
+                        <Icon
+                          icon="heroicons:flag"
+                          className="h-4 w-4"
+                          inline
+                        />
+                        Report
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </section>
+
+              {suggestion.status === "rejected" && (
+                <RejectionInfo
+                  reason={suggestion.rejection_reason}
+                  proof={suggestion.rejection_proof}
+                />
+              )}
+
+              <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+                <div className="min-w-0 space-y-5">
+                  <div className="space-y-5">
+                    <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">
+                      <div className="border-border-card bg-tertiary-bg/30 flex items-center justify-between gap-4 border-b px-5 py-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="bg-icon-tile-bg text-icon-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
+                            <Icon
+                              icon="material-symbols:format-quote-rounded"
+                              className="h-5 w-5"
+                              inline
+                            />
+                          </span>
+                          <h2 className="text-primary-text text-sm font-semibold">
+                            Reason for this suggestion
+                          </h2>
+                        </div>
+                        {isAuthenticated &&
+                          user?.id === suggestion.user.id &&
+                          suggestion.status === "pending" && (
+                            <Button
+                              size="sm"
+                              variant={isEditing ? "secondary" : "default"}
+                              onClick={() => {
+                                if (isEditing) {
+                                  setIsEditing(false);
+                                } else {
+                                  setEditReason(suggestion.reason);
+                                  setIsEditingCommonTrades(false);
+                                  setIsEditing(true);
+                                }
+                              }}
+                            >
                               <Icon
-                                icon="material-symbols:format-quote-rounded"
-                                className="h-5 w-5"
+                                icon={
+                                  isEditing
+                                    ? "material-symbols:close-rounded"
+                                    : "material-symbols:edit-outline-rounded"
+                                }
+                                className="h-3.5 w-3.5"
                                 inline
                               />
-                            </span>
-                            <h2 className="text-primary-text text-sm font-semibold">
-                              Reason for this suggestion
-                            </h2>
-                          </div>
-                          {isAuthenticated &&
-                            user?.id === suggestion.user.id &&
-                            suggestion.status === "pending" && (
+                              {isEditing ? "Cancel" : "Edit"}
+                            </Button>
+                          )}
+                      </div>
+                      <div className="px-5 py-5 sm:px-6 sm:py-6">
+                        {isEditing ? (
+                          <div className="space-y-3">
+                            <div className="flex justify-end">
+                              <span
+                                className={`text-xs ${editReason.length > maxChars ? "text-red-400" : "text-secondary-text"}`}
+                              >
+                                {editReason.length} / {minChars}–{maxChars}
+                              </span>
+                            </div>
+                            <textarea
+                              value={editReason}
+                              onChange={(e) => setEditReason(e.target.value)}
+                              rows={8}
+                              className="border-border-card bg-tertiary-bg text-primary-text placeholder:text-tertiary-text focus:border-button-info w-full resize-none rounded-lg border px-3 py-2.5 text-sm transition-colors outline-none"
+                            />
+                            <RateLimitBanner
+                              until={editRateLimitUntil}
+                              label="You're updating too fast."
+                            />
+                            <div className="flex justify-end gap-2">
                               <Button
                                 size="sm"
-                                variant={isEditing ? "secondary" : "default"}
-                                onClick={() => {
-                                  if (isEditing) {
-                                    setIsEditing(false);
-                                  } else {
-                                    setEditReason(suggestion.reason);
-                                    setIsEditingCommonTrades(false);
-                                    setIsEditing(true);
-                                  }
-                                }}
+                                type="button"
+                                onClick={handleEditSave}
+                                disabled={
+                                  editSaving ||
+                                  !!editRateLimitUntil ||
+                                  editReason.trim().length < minChars ||
+                                  editReason.trim().length > maxChars
+                                }
                               >
-                                <Icon
-                                  icon={
-                                    isEditing
-                                      ? "material-symbols:close-rounded"
-                                      : "material-symbols:edit-outline-rounded"
-                                  }
-                                  className="h-3.5 w-3.5"
-                                  inline
-                                />
-                                {isEditing ? "Cancel" : "Edit"}
+                                {editSaving ? (
+                                  <>
+                                    <Spinner className="h-3.5 w-3.5" />
+                                    <span>Saving...</span>
+                                  </>
+                                ) : (
+                                  <span>Save</span>
+                                )}
                               </Button>
-                            )}
-                        </div>
-                        <div className="px-5 py-5 sm:px-6 sm:py-6">
-                          {isEditing ? (
-                            <div className="space-y-3">
-                              <div className="flex justify-end">
-                                <span
-                                  className={`text-xs ${editReason.length > maxChars ? "text-red-400" : "text-secondary-text"}`}
-                                >
-                                  {editReason.length} / {minChars}–{maxChars}
-                                </span>
-                              </div>
-                              <textarea
-                                value={editReason}
-                                onChange={(e) => setEditReason(e.target.value)}
-                                rows={8}
-                                className="border-border-card bg-tertiary-bg text-primary-text placeholder:text-tertiary-text focus:border-button-info w-full resize-none rounded-lg border px-3 py-2.5 text-sm transition-colors outline-none"
-                              />
-                              <RateLimitBanner
-                                until={editRateLimitUntil}
-                                label="You're updating too fast."
-                              />
-                              <div className="flex justify-end gap-2">
-                                <Button
-                                  size="sm"
-                                  type="button"
-                                  onClick={handleEditSave}
-                                  disabled={
-                                    editSaving ||
-                                    !!editRateLimitUntil ||
-                                    editReason.trim().length < minChars ||
-                                    editReason.trim().length > maxChars
-                                  }
-                                >
-                                  {editSaving ? (
-                                    <>
-                                      <Spinner className="h-3.5 w-3.5" />
-                                      <span>Saving...</span>
-                                    </>
-                                  ) : (
-                                    <span>Save</span>
-                                  )}
-                                </Button>
-                              </div>
                             </div>
-                          ) : suggestion.reason.trim() ? (
-                            (() => {
-                              const mdContent = (() => {
-                                const withBold = suggestion.reason.replace(
-                                  /(Common Trades?:?)/gi,
-                                  "**$1**",
-                                );
-                                return withBold
-                                  .split(/\n\n+/)
-                                  .map((part) => part.replace(/\n/g, "\n\n"))
-                                  .join("\n\n");
-                              })();
-                              return (
-                                <div className="border-button-info/50 max-w-5xl border-l-2 pl-4 sm:pl-5">
-                                  <div
-                                    ref={reasonRef}
-                                    className={`text-primary-text/90 overflow-hidden text-[0.9375rem] leading-7 break-words transition-all duration-200 ${
-                                      reasonOverflows !== false &&
-                                      !reasonExpanded
-                                        ? "max-h-40"
-                                        : ""
-                                    }`}
-                                  >
-                                    <ReactMarkdown
-                                      remarkPlugins={[remarkGfm]}
-                                      components={{
-                                        h1: ({ children }) => (
-                                          <h1 className="text-primary-text mt-3 mb-1.5 text-lg font-bold first:mt-0">
-                                            {children}
-                                          </h1>
-                                        ),
-                                        h2: ({ children }) => (
-                                          <h2 className="text-primary-text mt-3 mb-1 text-base font-semibold first:mt-0">
-                                            {children}
-                                          </h2>
-                                        ),
-                                        h3: ({ children }) => (
-                                          <h3 className="text-primary-text mt-2 mb-1 text-sm font-semibold first:mt-0">
-                                            {children}
-                                          </h3>
-                                        ),
-                                        p: ({ children }) => (
-                                          <p className="mb-2 last:mb-0">
-                                            {children}
-                                          </p>
-                                        ),
-                                        ul: ({ children }) => (
-                                          <ul className="mb-2 list-inside list-disc space-y-0.5 last:mb-0">
-                                            {children}
-                                          </ul>
-                                        ),
-                                        ol: ({ children }) => (
-                                          <ol className="mb-2 list-inside list-decimal space-y-0.5 last:mb-0">
-                                            {children}
-                                          </ol>
-                                        ),
-                                        em: (props) => (
-                                          <em className="italic" {...props} />
-                                        ),
-                                        strong: (props) => (
-                                          <b
-                                            className="text-primary-text font-semibold"
-                                            {...props}
-                                          />
-                                        ),
-                                      }}
-                                    >
-                                      {mdContent}
-                                    </ReactMarkdown>
-                                  </div>
-                                  {reasonOverflows === true && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setReasonExpanded((v) => !v)
-                                      }
-                                      className="text-link hover:text-link-hover mt-3 flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors hover:underline"
-                                    >
-                                      <Icon
-                                        icon={
-                                          reasonExpanded
-                                            ? "heroicons-outline:chevron-up"
-                                            : "heroicons-outline:chevron-down"
-                                        }
-                                        className="h-4 w-4"
-                                        inline
-                                      />
-                                      {reasonExpanded
-                                        ? "Show Less"
-                                        : "Read More"}
-                                    </button>
-                                  )}
-                                </div>
+                          </div>
+                        ) : suggestion.reason.trim() ? (
+                          (() => {
+                            const mdContent = (() => {
+                              const withBold = suggestion.reason.replace(
+                                /(Common Trades?:?)/gi,
+                                "**$1**",
                               );
-                            })()
-                          ) : (
-                            <div className="border-border-card bg-tertiary-bg/30 flex max-w-5xl items-center gap-3 rounded-lg border border-dashed px-4 py-4">
-                              <Icon
-                                icon="material-symbols:notes-rounded"
-                                className="text-tertiary-text h-5 w-5 shrink-0"
-                                inline
-                              />
-                              <p className="text-secondary-text text-sm">
-                                No reason was provided for this suggestion.
-                              </p>
-                            </div>
-                          )}
-                        </div>
+                              return withBold
+                                .split(/\n\n+/)
+                                .map((part) => part.replace(/\n/g, "\n\n"))
+                                .join("\n\n");
+                            })();
+                            return (
+                              <div className="border-button-info/50 max-w-5xl border-l-2 pl-4 sm:pl-5">
+                                <div
+                                  ref={reasonRef}
+                                  className={`text-primary-text/90 overflow-hidden text-[0.9375rem] leading-7 break-words transition-all duration-200 ${
+                                    reasonOverflows !== false && !reasonExpanded
+                                      ? "max-h-40"
+                                      : ""
+                                  }`}
+                                >
+                                  <ReactMarkdown
+                                    remarkPlugins={[remarkGfm]}
+                                    components={{
+                                      h1: ({ children }) => (
+                                        <h1 className="text-primary-text mt-3 mb-1.5 text-lg font-bold first:mt-0">
+                                          {children}
+                                        </h1>
+                                      ),
+                                      h2: ({ children }) => (
+                                        <h2 className="text-primary-text mt-3 mb-1 text-base font-semibold first:mt-0">
+                                          {children}
+                                        </h2>
+                                      ),
+                                      h3: ({ children }) => (
+                                        <h3 className="text-primary-text mt-2 mb-1 text-sm font-semibold first:mt-0">
+                                          {children}
+                                        </h3>
+                                      ),
+                                      p: ({ children }) => (
+                                        <p className="mb-2 last:mb-0">
+                                          {children}
+                                        </p>
+                                      ),
+                                      ul: ({ children }) => (
+                                        <ul className="mb-2 list-inside list-disc space-y-0.5 last:mb-0">
+                                          {children}
+                                        </ul>
+                                      ),
+                                      ol: ({ children }) => (
+                                        <ol className="mb-2 list-inside list-decimal space-y-0.5 last:mb-0">
+                                          {children}
+                                        </ol>
+                                      ),
+                                      em: (props) => (
+                                        <em className="italic" {...props} />
+                                      ),
+                                      strong: (props) => (
+                                        <b
+                                          className="text-primary-text font-semibold"
+                                          {...props}
+                                        />
+                                      ),
+                                    }}
+                                  >
+                                    {mdContent}
+                                  </ReactMarkdown>
+                                </div>
+                                {reasonOverflows === true && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setReasonExpanded((v) => !v)}
+                                    className="text-link hover:text-link-hover mt-3 flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors hover:underline"
+                                  >
+                                    <Icon
+                                      icon={
+                                        reasonExpanded
+                                          ? "heroicons-outline:chevron-up"
+                                          : "heroicons-outline:chevron-down"
+                                      }
+                                      className="h-4 w-4"
+                                      inline
+                                    />
+                                    {reasonExpanded ? "Show Less" : "Read More"}
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })()
+                        ) : (
+                          <div className="border-border-card bg-tertiary-bg/30 flex max-w-5xl items-center gap-3 rounded-lg border border-dashed px-4 py-4">
+                            <Icon
+                              icon="material-symbols:notes-rounded"
+                              className="text-tertiary-text h-5 w-5 shrink-0"
+                              inline
+                            />
+                            <p className="text-secondary-text text-sm">
+                              No reason was provided for this suggestion.
+                            </p>
+                          </div>
+                        )}
                       </div>
-
-                      {showInlineVideoAd && (
-                        <NitroInlineVideoPlayer
-                          slotId="np-values-suggestion-detail-video"
-                          className="2xl:mx-0 2xl:max-w-none"
-                        />
-                      )}
                     </div>
 
-                    {isValueSuggestion && item && (
-                      <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">
-                        <div className="border-border-card bg-tertiary-bg/20 flex items-center justify-between gap-4 border-b px-5 py-4">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="bg-tertiary-bg text-secondary-text flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
-                              <Icon
-                                icon="material-symbols:swap-horiz-rounded"
-                                className="h-5 w-5"
-                                inline
-                              />
-                            </span>
-                            <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
-                              Common Trades
-                              {!!suggestion.common_trades?.length && (
-                                <span>{` (${suggestion.common_trades.length})`}</span>
-                              )}
-                            </h2>
-                          </div>
-                          {isAuthenticated &&
-                            user?.id === suggestion.user.id &&
-                            suggestion.status === "pending" && (
-                              <Button
-                                size="sm"
-                                variant={
-                                  isEditingCommonTrades
-                                    ? "secondary"
-                                    : "default"
-                                }
-                                onClick={() => {
-                                  if (isEditingCommonTrades) {
-                                    setIsEditingCommonTrades(false);
-                                    setEditCommonTradesError(null);
-                                  } else {
-                                    setEditCommonTrades(
-                                      toCommonTradeDrafts(
-                                        suggestion.common_trades,
-                                        tradeItems,
-                                      ),
-                                    );
-                                    setEditCommonTradesError(null);
-                                    setIsEditing(false);
-                                    setIsEditingCommonTrades(true);
-                                  }
-                                }}
-                              >
-                                <Icon
-                                  icon={
-                                    isEditingCommonTrades
-                                      ? "material-symbols:close-rounded"
-                                      : "material-symbols:edit-outline-rounded"
-                                  }
-                                  className="h-3.5 w-3.5"
-                                  inline
-                                />
-                                {isEditingCommonTrades ? "Cancel" : "Edit"}
-                              </Button>
-                            )}
-                        </div>
-                        <div className="p-5">
-                          {isEditingCommonTrades ? (
-                            <div className="space-y-3">
-                              {tradeItemsLoading && tradeItems.length === 0 ? (
-                                <div className="text-secondary-text flex items-center gap-2 py-3 text-sm">
-                                  <Spinner className="h-4 w-4" />
-                                  <span>Loading tradable items...</span>
-                                </div>
-                              ) : (
-                                <CommonTradesEditor
-                                  trades={editCommonTrades}
-                                  suggestedItem={item}
-                                  onChange={(trades) => {
-                                    setEditCommonTrades(trades);
-                                    setEditCommonTradesError(null);
-                                  }}
-                                  error={editCommonTradesError}
-                                />
-                              )}
-                              {tradeItemsError && (
-                                <p className="text-form-error text-xs">
-                                  {tradeItemsError} Existing trade items can
-                                  still be adjusted, but search is unavailable.
-                                </p>
-                              )}
-                              <RateLimitBanner
-                                until={editRateLimitUntil}
-                                label="You're updating too fast."
-                              />
-                              <div className="flex justify-end">
-                                <Button
-                                  size="sm"
-                                  type="button"
-                                  onClick={handleCommonTradesSave}
-                                  disabled={
-                                    editSaving ||
-                                    !!editRateLimitUntil ||
-                                    tradeItemsLoading
-                                  }
-                                >
-                                  {editSaving ? (
-                                    <>
-                                      <Spinner className="h-3.5 w-3.5" />
-                                      <span>Saving...</span>
-                                    </>
-                                  ) : (
-                                    <span>Save common trades</span>
-                                  )}
-                                </Button>
-                              </div>
-                            </div>
-                          ) : suggestion.common_trades?.length ? (
-                            <CommonTradesDisplay
-                              trades={suggestion.common_trades}
-                              headingClassName="sr-only"
-                              showTradeLabels
-                              showItemTypes
-                              appearance="detail"
-                            />
-                          ) : (
-                            <p className="text-secondary-text text-sm">
-                              No common trades provided.
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                    {showInlineVideoAd && !isDesktop && (
+                      <NitroInlineVideoPlayer slotId="np-values-suggestion-detail-video" />
                     )}
                   </div>
 
-                  {/* ── Mobile layout (< lg): tabs — Details | Discussion ── */}
-                  <div className="lg:hidden">
-                    <Tabs
-                      value={activeSuggestionTab}
-                      onValueChange={handleSuggestionTabChange}
+                  <Tabs
+                    value={activeSuggestionTab}
+                    onValueChange={handleSuggestionTabChange}
+                  >
+                    <TabsList fullWidth>
+                      <TabsTrigger value="discussion" fullWidth>
+                        Comments
+                      </TabsTrigger>
+                      {hasCommonTrades && (
+                        <TabsTrigger value="common-trades" fullWidth>
+                          Common Trades
+                        </TabsTrigger>
+                      )}
+                      {item && (
+                        <TabsTrigger value="trades" fullWidth>
+                          Trade History
+                        </TabsTrigger>
+                      )}
+                      {!isDesktop && (
+                        <TabsTrigger value="votes" fullWidth>
+                          Votes
+                        </TabsTrigger>
+                      )}
+                      {!isDesktop && hasHistoryChart && (
+                        <TabsTrigger value="history" fullWidth>
+                          Charts
+                        </TabsTrigger>
+                      )}
+                    </TabsList>
+                    <TabsContent
+                      value="discussion"
+                      forceMount
+                      className="mt-4 data-[state=inactive]:hidden"
                     >
-                      <TabsList fullWidth>
-                        <TabsTrigger value="details" fullWidth>
-                          Details
-                        </TabsTrigger>
-                        {hasHistoryChart && (
-                          <TabsTrigger value="history" fullWidth>
-                            Charts
-                          </TabsTrigger>
-                        )}
-                        <TabsTrigger value="discussion" fullWidth>
-                          Discussion
-                        </TabsTrigger>
-                      </TabsList>
-                      <div className="relative overflow-x-clip">
-                        <AnimatePresence
-                          mode="popLayout"
-                          initial={false}
+                      {comments}
+                    </TabsContent>
+                    <div className="relative overflow-x-clip">
+                      <AnimatePresence
+                        mode="popLayout"
+                        initial={false}
+                        custom={suggestionTabDirection}
+                      >
+                        <motion.div
+                          key={activeSuggestionTab}
                           custom={suggestionTabDirection}
+                          variants={tabSlideVariants}
+                          initial="enter"
+                          animate="center"
+                          exit="exit"
+                          transition={tabSlideTransition}
                         >
-                          <motion.div
-                            key={activeSuggestionTab}
-                            custom={suggestionTabDirection}
-                            variants={tabSlideVariants}
-                            initial="enter"
-                            animate="center"
-                            exit="exit"
-                            transition={tabSlideTransition}
-                          >
-                            <TabsContent
-                              value="details"
-                              className="mt-4 space-y-5"
-                            >
-                              <ValueChangeCard
-                                field={suggestion.field}
-                                currentValue={suggestion.current_value}
-                                suggestedValue={suggestion.suggested_value}
-                              />
-                              {/* Votes */}
-                              <div className="border-border-card bg-secondary-bg rounded-xl border">
-                                <div className="border-border-card flex items-center justify-between border-b px-5 py-3">
-                                  <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
-                                    <Icon
-                                      icon="material-symbols:how-to-vote-outline-rounded"
-                                      className="text-secondary-text h-4 w-4"
-                                      inline
-                                    />
-                                    Votes
-                                  </h2>
-                                  <VoteButtons
-                                    userVote={userVote}
-                                    voteCounts={voteCounts}
-                                    votingType={votingType}
-                                    disabled={
-                                      voteLoading || !!voteRateLimit || !!ban
-                                    }
-                                    onVote={handleVote}
-                                  />
-                                </div>
-                                {voteRateLimit && voteRateLimitSeconds > 0 && (
-                                  <VoteRateLimitBanner
-                                    seconds={voteRateLimitSeconds}
-                                  />
-                                )}
-                                {(suggestion.votes.upvotes.length > 0 ||
-                                  suggestion.votes.downvotes.length > 0) && (
-                                  <div className="p-5">
-                                    <Tabs defaultValue="upvotes">
-                                      <TabsList fullWidth className="mb-4">
-                                        <TabsTrigger value="upvotes" fullWidth>
-                                          <span className="flex items-center gap-1.5">
-                                            <Icon
-                                              icon="material-symbols:thumb-up-rounded"
-                                              className="text-button-success h-3.5 w-3.5"
-                                              inline
-                                            />
-                                            Upvotes (
-                                            {suggestion.votes.upvotes.length})
-                                          </span>
-                                        </TabsTrigger>
-                                        <TabsTrigger
-                                          value="downvotes"
-                                          fullWidth
-                                        >
-                                          <span className="flex items-center gap-1.5">
-                                            <Icon
-                                              icon="material-symbols:thumb-down-rounded"
-                                              className="text-button-danger h-3.5 w-3.5"
-                                              inline
-                                            />
-                                            Downvotes (
-                                            {suggestion.votes.downvotes.length})
-                                          </span>
-                                        </TabsTrigger>
-                                      </TabsList>
-                                      <TabsContent value="upvotes">
-                                        {suggestion.votes.upvotes.length ===
-                                        0 ? (
-                                          <p className="text-secondary-text py-4 text-center text-sm">
-                                            No upvotes yet.
-                                          </p>
-                                        ) : (
-                                          <div className={voterListClassName}>
-                                            {suggestion.votes.upvotes.map(
-                                              (v) => (
-                                                <VoterCard
-                                                  key={v.user.id + v.created_at}
-                                                  v={v}
-                                                />
-                                              ),
-                                            )}
-                                          </div>
-                                        )}
-                                      </TabsContent>
-                                      <TabsContent value="downvotes">
-                                        {suggestion.votes.downvotes.length ===
-                                        0 ? (
-                                          <p className="text-secondary-text py-4 text-center text-sm">
-                                            No downvotes yet.
-                                          </p>
-                                        ) : (
-                                          <div className={voterListClassName}>
-                                            {suggestion.votes.downvotes.map(
-                                              (v) => (
-                                                <VoterCard
-                                                  key={v.user.id + v.created_at}
-                                                  v={v}
-                                                />
-                                              ),
-                                            )}
-                                          </div>
-                                        )}
-                                      </TabsContent>
-                                    </Tabs>
-                                  </div>
-                                )}
-                              </div>
-                              {/* Suggester Stats */}
-                              {suggesterStats && (
-                                <div className="border-border-card bg-secondary-bg rounded-xl border">
-                                  <div className="border-border-card border-b px-5 py-3.5">
-                                    <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
+                          {hasCommonTrades && (
+                            <TabsContent value="common-trades" className="mt-4">
+                              <div className="border-border-card bg-secondary-bg overflow-hidden rounded-xl border">
+                                <div className="border-border-card bg-tertiary-bg/20 flex items-center justify-between gap-4 border-b px-5 py-4">
+                                  <div className="flex min-w-0 items-center gap-3">
+                                    <span className="bg-tertiary-bg text-secondary-text flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
                                       <Icon
-                                        icon="material-symbols:bar-chart-4-bars-rounded"
-                                        className="text-secondary-text h-4 w-4"
+                                        icon="material-symbols:swap-horiz-rounded"
+                                        className="h-5 w-5"
                                         inline
                                       />
-                                      Suggester Stats
+                                    </span>
+                                    <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
+                                      Common Trades
+                                      {!!suggestion.common_trades?.length && (
+                                        <span>{` (${suggestion.common_trades.length})`}</span>
+                                      )}
                                     </h2>
                                   </div>
-                                  <div className="space-y-3 p-4">
-                                    <div>
-                                      <div className="mb-1.5 flex items-center justify-between">
-                                        <span className="text-secondary-text text-xs">
-                                          Acceptance Rate
-                                        </span>
-                                        <span
-                                          className={`text-sm font-bold ${suggesterStats.acceptance_rate >= 50 ? "text-button-success" : "text-button-danger"}`}
-                                        >
-                                          {suggesterStats.acceptance_rate.toFixed(
-                                            0,
-                                          )}
-                                          %
-                                        </span>
-                                      </div>
-                                      <div className="bg-quaternary-bg h-1.5 overflow-hidden rounded-full">
-                                        <div
-                                          className={`h-full rounded-full transition-all ${suggesterStats.acceptance_rate >= 50 ? "bg-button-success" : "bg-button-danger"}`}
-                                          style={{
-                                            width: `${suggesterStats.acceptance_rate}%`,
+                                  {isAuthenticated &&
+                                    user?.id === suggestion.user.id &&
+                                    suggestion.status === "pending" && (
+                                      <Button
+                                        size="sm"
+                                        variant={
+                                          isEditingCommonTrades
+                                            ? "secondary"
+                                            : "default"
+                                        }
+                                        onClick={() => {
+                                          if (isEditingCommonTrades) {
+                                            setIsEditingCommonTrades(false);
+                                            setEditCommonTradesError(null);
+                                          } else {
+                                            setEditCommonTrades(
+                                              toCommonTradeDrafts(
+                                                suggestion.common_trades,
+                                                tradeItems,
+                                              ),
+                                            );
+                                            setEditCommonTradesError(null);
+                                            setIsEditing(false);
+                                            setIsEditingCommonTrades(true);
+                                          }
+                                        }}
+                                      >
+                                        <Icon
+                                          icon={
+                                            isEditingCommonTrades
+                                              ? "material-symbols:close-rounded"
+                                              : "material-symbols:edit-outline-rounded"
+                                          }
+                                          className="h-3.5 w-3.5"
+                                          inline
+                                        />
+                                        {isEditingCommonTrades
+                                          ? "Cancel"
+                                          : "Edit"}
+                                      </Button>
+                                    )}
+                                </div>
+                                <div className="p-5">
+                                  {isEditingCommonTrades ? (
+                                    <div className="space-y-3">
+                                      {tradeItemsLoading &&
+                                      tradeItems.length === 0 ? (
+                                        <div className="text-secondary-text flex items-center gap-2 py-3 text-sm">
+                                          <Spinner className="h-4 w-4" />
+                                          <span>Loading tradable items...</span>
+                                        </div>
+                                      ) : (
+                                        <CommonTradesEditor
+                                          trades={editCommonTrades}
+                                          suggestedItem={item}
+                                          onChange={(trades) => {
+                                            setEditCommonTrades(trades);
+                                            setEditCommonTradesError(null);
                                           }}
+                                          error={editCommonTradesError}
                                         />
+                                      )}
+                                      {tradeItemsError && (
+                                        <p className="text-form-error text-xs">
+                                          {tradeItemsError} Existing trade items
+                                          can still be adjusted, but search is
+                                          unavailable.
+                                        </p>
+                                      )}
+                                      <RateLimitBanner
+                                        until={editRateLimitUntil}
+                                        label="You're updating too fast."
+                                      />
+                                      <div className="flex justify-end">
+                                        <Button
+                                          size="sm"
+                                          type="button"
+                                          onClick={handleCommonTradesSave}
+                                          disabled={
+                                            editSaving ||
+                                            !!editRateLimitUntil ||
+                                            tradeItemsLoading
+                                          }
+                                        >
+                                          {editSaving ? (
+                                            <>
+                                              <Spinner className="h-3.5 w-3.5" />
+                                              <span>Saving...</span>
+                                            </>
+                                          ) : (
+                                            <span>Save common trades</span>
+                                          )}
+                                        </Button>
                                       </div>
                                     </div>
-                                    <div className="grid grid-cols-3 gap-2">
-                                      <div className="bg-quaternary-bg rounded-lg p-2.5 text-center">
-                                        <Icon
-                                          icon="material-symbols:send-rounded"
-                                          className="text-secondary-text mx-auto mb-1 h-4 w-4"
-                                        />
-                                        <p className="text-primary-text text-sm font-bold">
-                                          {suggesterStats.total_submitted}
-                                        </p>
-                                        <p className="text-secondary-text text-xs">
-                                          Submitted
-                                        </p>
-                                      </div>
-                                      <div className="bg-button-success/10 rounded-lg p-2.5 text-center">
-                                        <Icon
-                                          icon="material-symbols:thumb-up-rounded"
-                                          className="text-button-success mx-auto mb-1 h-4 w-4"
-                                        />
-                                        <p className="text-button-success text-sm font-bold">
-                                          {suggesterStats.total_accepted}
-                                        </p>
-                                        <p className="text-secondary-text text-xs">
-                                          Accepted
-                                        </p>
-                                      </div>
-                                      <div className="bg-button-danger/10 rounded-lg p-2.5 text-center">
-                                        <Icon
-                                          icon="material-symbols:thumb-down-rounded"
-                                          className="text-button-danger mx-auto mb-1 h-4 w-4"
-                                        />
-                                        <p className="text-button-danger text-sm font-bold">
-                                          {suggesterStats.total_rejected}
-                                        </p>
-                                        <p className="text-secondary-text text-xs">
-                                          Rejected
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-                            </TabsContent>
-                            {hasHistoryChart && (
-                              <TabsContent value="history" className="mt-4">
-                                <div className="border-border-card bg-secondary-bg rounded-xl border">
-                                  <div className="p-5">
-                                    <SuggestionHistoryChart
-                                      itemId={suggestion.item_id}
-                                      defaultMetric={defaultChartMetric}
-                                      historyData={itemHistory}
-                                      loading={historyLoading}
+                                  ) : suggestion.common_trades?.length ? (
+                                    <CommonTradesDisplay
+                                      trades={suggestion.common_trades}
+                                      headingClassName="sr-only"
+                                      showTradeLabels
+                                      showItemTypes
+                                      appearance="detail"
                                     />
-                                  </div>
+                                  ) : (
+                                    <p className="text-secondary-text text-sm">
+                                      No common trades provided.
+                                    </p>
+                                  )}
                                 </div>
-                              </TabsContent>
-                            )}
-                            <TabsContent value="discussion" className="mt-4">
-                              <ChangelogComments
-                                changelogId={suggestion.id}
-                                changelogTitle={`Item Suggestion #${suggestion.id}`}
-                                type="vsuggestion"
-                                suggestion={{
-                                  suggester: suggestion.user.id,
-                                  upvoterIds: suggestion.votes.upvotes.map(
-                                    (v) => v.user.id,
-                                  ),
-                                  downvoterIds: suggestion.votes.downvotes.map(
-                                    (v) => v.user.id,
-                                  ),
-                                }}
+                              </div>
+                            </TabsContent>
+                          )}
+                          {item && (
+                            <TabsContent value="trades" className="mt-4">
+                              <ItemTradesTab
+                                itemId={item.id}
+                                itemName={item.name}
+                                itemCategory={item.type}
                               />
                             </TabsContent>
-                          </motion.div>
-                        </AnimatePresence>
-                      </div>
-                    </Tabs>
-                  </div>
-
-                  {/* ── Desktop layout (lg+): 3-col grid ── */}
-                  <div className="hidden lg:grid lg:grid-cols-5 lg:gap-5">
-                    {/* Main — comments */}
-                    <div className="min-w-0 lg:col-span-3">
-                      <ChangelogComments
-                        changelogId={suggestion.id}
-                        changelogTitle={`Item Suggestion #${suggestion.id}`}
-                        type="vsuggestion"
-                        suggestion={{
-                          suggester: suggestion.user.id,
-                          upvoterIds: suggestion.votes.upvotes.map(
-                            (v) => v.user.id,
-                          ),
-                          downvoterIds: suggestion.votes.downvotes.map(
-                            (v) => v.user.id,
-                          ),
-                        }}
-                      />
+                          )}
+                          {!isDesktop && (
+                            <TabsContent
+                              value="votes"
+                              className="mt-4 space-y-5"
+                            >
+                              {votesPanel}
+                              {suggesterPanel}
+                            </TabsContent>
+                          )}
+                          {!isDesktop && hasHistoryChart && (
+                            <TabsContent value="history" className="mt-4">
+                              {historyPanel}
+                            </TabsContent>
+                          )}
+                        </motion.div>
+                      </AnimatePresence>
                     </div>
-
-                    {/* Sidebar — value change + charts + votes + suggester stats */}
-                    <div className="space-y-5 lg:col-span-2">
-                      <ValueChangeCard
-                        field={suggestion.field}
-                        currentValue={suggestion.current_value}
-                        suggestedValue={suggestion.suggested_value}
-                      />
-                      {/* History Charts */}
-                      {hasHistoryChart && (
-                        <div className="border-border-card bg-secondary-bg rounded-xl border">
-                          <div className="border-border-card border-b px-5 py-3.5">
-                            <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
-                              <Icon
-                                icon="material-symbols:show-chart-rounded"
-                                className="text-secondary-text h-4 w-4"
-                                inline
-                              />
-                              Charts
-                            </h2>
-                          </div>
-                          <div className="p-5">
-                            <SuggestionHistoryChart
-                              itemId={suggestion.item_id}
-                              defaultMetric={defaultChartMetric}
-                              historyData={itemHistory}
-                              loading={historyLoading}
-                            />
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Votes */}
-                      <div className="border-border-card bg-secondary-bg rounded-xl border">
-                        <div className="border-border-card flex items-center justify-between border-b px-5 py-3">
-                          <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
-                            <Icon
-                              icon="material-symbols:how-to-vote-outline-rounded"
-                              className="text-secondary-text h-4 w-4"
-                              inline
-                            />
-                            Votes
-                          </h2>
-                          <VoteButtons
-                            userVote={userVote}
-                            voteCounts={voteCounts}
-                            votingType={votingType}
-                            disabled={voteLoading || !!voteRateLimit || !!ban}
-                            onVote={handleVote}
-                          />
-                        </div>
-                        {voteRateLimit && voteRateLimitSeconds > 0 && (
-                          <VoteRateLimitBanner seconds={voteRateLimitSeconds} />
-                        )}
-                        {(suggestion.votes.upvotes.length > 0 ||
-                          suggestion.votes.downvotes.length > 0) && (
-                          <div className="p-5">
-                            <Tabs defaultValue="upvotes">
-                              <TabsList fullWidth className="mb-4">
-                                <TabsTrigger value="upvotes" fullWidth>
-                                  <span className="flex items-center gap-1.5">
-                                    <Icon
-                                      icon="material-symbols:thumb-up-rounded"
-                                      className="text-button-success h-3.5 w-3.5"
-                                      inline
-                                    />
-                                    Upvotes ({suggestion.votes.upvotes.length})
-                                  </span>
-                                </TabsTrigger>
-                                <TabsTrigger value="downvotes" fullWidth>
-                                  <span className="flex items-center gap-1.5">
-                                    <Icon
-                                      icon="material-symbols:thumb-down-rounded"
-                                      className="text-button-danger h-3.5 w-3.5"
-                                      inline
-                                    />
-                                    Downvotes (
-                                    {suggestion.votes.downvotes.length})
-                                  </span>
-                                </TabsTrigger>
-                              </TabsList>
-                              <TabsContent value="upvotes">
-                                {suggestion.votes.upvotes.length === 0 ? (
-                                  <p className="text-secondary-text py-4 text-center text-sm">
-                                    No upvotes yet.
-                                  </p>
-                                ) : (
-                                  <div className={voterListClassName}>
-                                    {suggestion.votes.upvotes.map((v) => (
-                                      <VoterCard
-                                        key={v.user.id + v.created_at}
-                                        v={v}
-                                      />
-                                    ))}
-                                  </div>
-                                )}
-                              </TabsContent>
-                              <TabsContent value="downvotes">
-                                {suggestion.votes.downvotes.length === 0 ? (
-                                  <p className="text-secondary-text py-4 text-center text-sm">
-                                    No downvotes yet.
-                                  </p>
-                                ) : (
-                                  <div className={voterListClassName}>
-                                    {suggestion.votes.downvotes.map((v) => (
-                                      <VoterCard
-                                        key={v.user.id + v.created_at}
-                                        v={v}
-                                      />
-                                    ))}
-                                  </div>
-                                )}
-                              </TabsContent>
-                            </Tabs>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Suggester Stats */}
-                      {suggesterStats && (
-                        <div className="border-border-card bg-secondary-bg rounded-xl border">
-                          <div className="border-border-card border-b px-5 py-3.5">
-                            <h2 className="text-primary-text flex items-center gap-2 text-sm font-semibold">
-                              <Icon
-                                icon="material-symbols:bar-chart-4-bars-rounded"
-                                className="text-secondary-text h-4 w-4"
-                                inline
-                              />
-                              Suggester Stats
-                            </h2>
-                          </div>
-                          <div className="space-y-3 p-4">
-                            <div>
-                              <div className="mb-1.5 flex items-center justify-between">
-                                <span className="text-secondary-text text-xs">
-                                  Acceptance Rate
-                                </span>
-                                <span
-                                  className={`text-sm font-bold ${suggesterStats.acceptance_rate >= 50 ? "text-button-success" : "text-button-danger"}`}
-                                >
-                                  {suggesterStats.acceptance_rate.toFixed(0)}%
-                                </span>
-                              </div>
-                              <div className="bg-quaternary-bg h-1.5 overflow-hidden rounded-full">
-                                <div
-                                  className={`h-full rounded-full transition-all ${suggesterStats.acceptance_rate >= 50 ? "bg-button-success" : "bg-button-danger"}`}
-                                  style={{
-                                    width: `${suggesterStats.acceptance_rate}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                            <div className="grid grid-cols-3 gap-2">
-                              <div className="bg-tertiary-bg rounded-lg p-2.5 text-center">
-                                <Icon
-                                  icon="material-symbols:send-rounded"
-                                  className="text-secondary-text mx-auto mb-1 h-4 w-4"
-                                />
-                                <p className="text-primary-text text-sm font-bold">
-                                  {suggesterStats.total_submitted}
-                                </p>
-                                <p className="text-secondary-text text-xs">
-                                  Submitted
-                                </p>
-                              </div>
-                              <div className="bg-button-success/10 rounded-lg p-2.5 text-center">
-                                <Icon
-                                  icon="material-symbols:thumb-up-rounded"
-                                  className="text-button-success mx-auto mb-1 h-4 w-4"
-                                />
-                                <p className="text-button-success text-sm font-bold">
-                                  {suggesterStats.total_accepted}
-                                </p>
-                                <p className="text-secondary-text text-xs">
-                                  Accepted
-                                </p>
-                              </div>
-                              <div className="bg-button-danger/10 rounded-lg p-2.5 text-center">
-                                <Icon
-                                  icon="material-symbols:thumb-down-rounded"
-                                  className="text-button-danger mx-auto mb-1 h-4 w-4"
-                                />
-                                <p className="text-button-danger text-sm font-bold">
-                                  {suggesterStats.total_rejected}
-                                </p>
-                                <p className="text-secondary-text text-xs">
-                                  Rejected
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  </Tabs>
                 </div>
+
+                {isDesktop && (
+                  <aside className="space-y-5">
+                    {votesPanel}
+                    {showInlineVideoAd && (
+                      <NitroInlineVideoPlayer
+                        slotId="np-values-suggestion-detail-video"
+                        className="mx-0 max-w-none"
+                      />
+                    )}
+                    {historyPanel}
+                    {suggesterPanel}
+                  </aside>
+                )}
               </div>
-            )}
+            </div>
+          )}
         </div>
       </main>
       <ReportSuggestionModal
@@ -2254,6 +1874,20 @@ export default function ValueSuggestionDetailPage() {
         setReportReason={setReportReason}
         suggestion={reportTarget}
       />
+      {suggestion && (
+        <VotersModal
+          open={votersOpen}
+          onOpenChange={setVotersOpen}
+          tab={votersTab}
+          onTabChange={setVotersTab}
+          voters={{
+            up: suggestion.votes.upvotes,
+            down: suggestion.votes.downvotes,
+            upCount: voteCounts.up,
+            downCount: voteCounts.down,
+          }}
+        />
+      )}
     </>
   );
 }

@@ -45,7 +45,6 @@ import type { ValueHistory } from "@/components/Items/ItemValueChart";
 import HoardersTab from "@/components/Items/HoardersTab";
 import DupesTab from "@/components/Items/DupesTab";
 import ItemSuggestionsTab from "@/components/Items/ItemSuggestionsTab";
-import ItemChangelogsTab from "@/components/Items/ItemChangelogsTab";
 import ItemTradesTab from "@/components/Items/ItemTradesTab";
 import ReportItemInfoButton from "@/components/Items/ReportItemInfoButton";
 import CopyItemIdButton from "@/components/Items/CopyItemIdButton";
@@ -1035,7 +1034,7 @@ export default function ItemDetailsClient({
 
                   {activeTab === 3 && (
                     <div className="space-y-6">
-                      <ItemChangelogsTab itemId={item.id} />
+                      <ItemSuggestionsTab itemId={item.id} variant="changes" />
                     </div>
                   )}
 

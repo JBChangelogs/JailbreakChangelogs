@@ -1,6 +1,6 @@
 "use client";
 
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
 import { parseSortGroups } from "@/utils/api/sortGroups";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -584,40 +584,12 @@ function ReportContext({ report }: { report: Report }) {
               </p>
               <ItemTypeBadge type={metadata.suggestion.item_type} />
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-3">
-              <div className="min-w-0">
-                <p className="text-button-danger mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                  <Icon icon="mdi:minus-circle" className="h-3 w-3" inline />
-                  Old{" "}
-                  {metadata.suggestion.field
-                    .split("_")
-                    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                    .join(" ")}
-                </p>
-                <p className="text-secondary-text text-sm font-bold [overflow-wrap:anywhere] break-words line-through">
-                  <SuggestionValue
-                    value={metadata.suggestion.current_value}
-                    format={(value) => value}
-                  />
-                </p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-button-success mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                  <Icon icon="mdi:plus-circle" className="h-3 w-3" inline />
-                  New{" "}
-                  {metadata.suggestion.field
-                    .split("_")
-                    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                    .join(" ")}
-                </p>
-                <p className="text-primary-text text-sm font-bold [overflow-wrap:anywhere] break-words">
-                  <SuggestionValue
-                    value={metadata.suggestion.suggested_value}
-                    format={(value) => value}
-                  />
-                </p>
-              </div>
-            </div>
+            <SuggestionValueChange
+              className="mt-2"
+              current={metadata.suggestion.current_value}
+              suggested={metadata.suggestion.suggested_value}
+              format={(value) => value}
+            />
           </Link>
         );
       }

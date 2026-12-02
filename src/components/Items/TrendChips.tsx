@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/IconWrapper";
 import { getTrendColor } from "@/utils/items/badgeColors";
 import { formatFullValue } from "@/utils/trading/values";
 import { cn } from "@/lib/utils";
@@ -56,4 +57,60 @@ export function SuggestionValue({
 }) {
   if (Array.isArray(value)) return <>{value.join(", ") || "N/A"}</>;
   return <>{format(value || "N/A")}</>;
+}
+
+export function SuggestionValueChange({
+  current,
+  suggested,
+  format,
+  size = "sm",
+  className,
+  valueClassName,
+}: {
+  current: SuggestionFieldValue | undefined;
+  suggested: SuggestionFieldValue | undefined;
+  format?: (value: string) => string;
+  size?: "sm" | "lg";
+  className?: string;
+  valueClassName?: string;
+}) {
+  const large = size === "lg";
+  return (
+    <div className={cn("flex min-w-0 items-end gap-3 sm:gap-4", className)}>
+      <div className="min-w-0">
+        <p className="text-secondary-text text-xs">Current</p>
+        <p
+          className={cn(
+            "text-secondary-text font-semibold tabular-nums line-through",
+            large ? "text-lg" : "text-sm",
+            valueClassName,
+          )}
+          style={{ overflowWrap: "anywhere" }}
+        >
+          <SuggestionValue value={current} format={format} />
+        </p>
+      </div>
+      <Icon
+        icon="material-symbols:arrow-forward-rounded"
+        className={cn(
+          "text-secondary-text shrink-0",
+          large ? "mb-1.5 h-5 w-5" : "mb-0.5 h-4 w-4",
+        )}
+        inline
+      />
+      <div className="min-w-0">
+        <p className="text-secondary-text text-xs">Suggested</p>
+        <p
+          className={cn(
+            "text-primary-text font-bold tabular-nums",
+            large ? "text-2xl" : "text-base",
+            valueClassName,
+          )}
+          style={{ overflowWrap: "anywhere" }}
+        >
+          <SuggestionValue value={suggested} format={format} />
+        </p>
+      </div>
+    </div>
+  );
 }

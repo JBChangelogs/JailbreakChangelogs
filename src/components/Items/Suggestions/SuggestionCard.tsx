@@ -1,6 +1,6 @@
 "use client";
 
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
 import type { MouseEvent } from "react";
 import Image from "next/image";
@@ -25,7 +25,6 @@ import {
   isVideoItem,
   isDriftItem,
 } from "@/utils/ui/images";
-import { getCategoryColor, getCategoryIcon } from "@/utils/items/categoryIcons";
 import { formatFullValue } from "@/utils/trading/values";
 import {
   badgeBase,
@@ -58,12 +57,11 @@ export function SuggestionCard({
   onOpenReport,
 }: SuggestionCardProps) {
   const item = suggestion.item;
-  const categoryIcon = item ? getCategoryIcon(item.type) : null;
 
   return (
     <div
       key={suggestion.id}
-      className="border-border-card bg-secondary-bg group hover:border-border-card/80 relative flex flex-col overflow-hidden rounded-xl border transition-colors"
+      className="border-border-card bg-secondary-bg group hover:bg-tertiary-bg relative flex flex-col overflow-hidden rounded-xl border transition-all duration-300 hover:shadow-lg"
     >
       {/* Full-card link overlay — sits behind all interactive children */}
       <Link
@@ -120,7 +118,7 @@ export function SuggestionCard({
           suggestion.votes.upvotes.length > 0 ||
           suggestion.votes.downvotes.length > 0;
         return (
-          <div className="border-border-card relative z-10 flex flex-col border-t">
+          <div className="border-border-card bg-secondary-bg relative z-10 flex flex-col border-t">
             <div className="flex items-stretch">
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -191,7 +189,7 @@ export function SuggestionCard({
               <button
                 type="button"
                 onClick={(event) => onOpenVoters("up", event)}
-                className="border-border-card bg-tertiary-bg text-secondary-text hover:bg-quaternary-bg hover:text-primary-text flex w-full cursor-pointer items-center justify-center gap-1.5 border-t py-1.5 text-xs transition-colors focus:outline-none"
+                className="border-border-card bg-tertiary-bg text-secondary-text group-hover:bg-quaternary-bg hover:bg-quaternary-bg hover:text-primary-text flex w-full cursor-pointer items-center justify-center gap-1.5 border-t py-1.5 text-xs transition-colors focus:outline-none"
               >
                 <Icon
                   icon="material-symbols:group-outline-rounded"
@@ -212,7 +210,7 @@ export function SuggestionCard({
           <div className="relative z-10 min-w-0">
             <div className="mb-0.5 flex items-center gap-1.5">
               <p className="text-secondary-text text-xs font-medium">
-                #{suggestion.id}
+                {fieldLabel(suggestion.field)} suggestion #{suggestion.id}
               </p>
               {suggestion.is_vt === 1 && (
                 <Tooltip>
@@ -233,7 +231,7 @@ export function SuggestionCard({
               <Link
                 href={`/item/${encodeURIComponent(item.type)}/${encodeURIComponent(item.name)}?tab=suggestions`}
                 prefetch={false}
-                className="text-primary-text hover:text-link text-base font-bold wrap-break-word whitespace-normal transition-colors"
+                className="text-primary-text group-hover:text-link text-base font-bold wrap-break-word whitespace-normal transition-colors"
               >
                 {item.name}
               </Link>
@@ -243,30 +241,6 @@ export function SuggestionCard({
               </span>
             )}
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {item && (
-                <span
-                  className={`${badgeBase} bg-tertiary-bg/40 text-primary-text`}
-                  style={{
-                    borderColor: getCategoryColor(item.type),
-                    backgroundColor: `${getCategoryColor(item.type)}22`,
-                  }}
-                >
-                  {categoryIcon && (
-                    <categoryIcon.Icon
-                      className="mr-1.5 h-3 w-3"
-                      style={{
-                        color: getCategoryColor(item.type),
-                      }}
-                    />
-                  )}
-                  {item.type}
-                </span>
-              )}
-              <span
-                className={`${badgeBase} border-border-card bg-tertiary-bg text-primary-text`}
-              >
-                {fieldLabel(suggestion.field)}
-              </span>
               <span
                 className={`${badgeBase} capitalize ${
                   statusColors[suggestion.status] ??
@@ -277,56 +251,15 @@ export function SuggestionCard({
               </span>
             </div>
           </div>
-          <Icon
-            icon="material-symbols:arrow-forward-rounded"
-            className="text-tertiary-text group-hover:text-link relative z-10 mt-0.5 h-4 w-4 shrink-0 transition-colors"
-            inline
-          />
         </div>
 
         {/* Value comparison */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="min-w-0 px-3 pt-3">
-            <div className="text-button-danger mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase">
-              <Icon icon="mdi:minus-circle" className="h-3.5 w-3.5" inline />
-              {`Old ${fieldLabel(suggestion.field).toUpperCase()}`}
-            </div>
-            <div
-              className="text-secondary-text line-clamp-2 text-lg font-bold line-through"
-              style={{
-                wordBreak: "normal",
-                overflowWrap: "anywhere",
-              }}
-            >
-              {
-                <SuggestionValue
-                  value={suggestion.current_value}
-                  format={(value) => formatFullValue(stripHtml(value))}
-                />
-              }
-            </div>
-          </div>
-          <div className="min-w-0 px-3 pt-3">
-            <div className="text-button-success mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase">
-              <Icon icon="mdi:plus-circle" className="h-3.5 w-3.5" inline />
-              {`New ${fieldLabel(suggestion.field).toUpperCase()}`}
-            </div>
-            <div
-              className="text-primary-text line-clamp-2 text-lg font-bold"
-              style={{
-                wordBreak: "normal",
-                overflowWrap: "anywhere",
-              }}
-            >
-              {
-                <SuggestionValue
-                  value={suggestion.suggested_value}
-                  format={(value) => formatFullValue(stripHtml(value))}
-                />
-              }
-            </div>
-          </div>
-        </div>
+        <SuggestionValueChange
+          current={suggestion.current_value}
+          suggested={suggestion.suggested_value}
+          format={(value) => formatFullValue(stripHtml(value))}
+          valueClassName="line-clamp-2"
+        />
 
         {/* Reason */}
         <div className="text-secondary-text line-clamp-4 text-sm leading-relaxed break-words">
@@ -403,7 +336,7 @@ export function SuggestionCard({
                     <button
                       type="button"
                       onClick={onOpenReport}
-                      className="text-secondary-text hover:text-primary-text hover:bg-tertiary-bg shrink-0 cursor-pointer rounded p-1 transition-colors"
+                      className="text-secondary-text hover:text-primary-text hover:bg-quaternary-bg shrink-0 cursor-pointer rounded p-1 transition-colors"
                       aria-label="Report suggestion"
                     >
                       <Icon icon="heroicons:flag" className="h-4 w-4" inline />
@@ -451,21 +384,6 @@ export function SuggestionCard({
           </div>
         </div>
       </div>
-
-      {/* Discussion strip */}
-      <Link
-        href={`/items/suggestions/${suggestion.id}`}
-        prefetch={false}
-        onClick={(e) => e.stopPropagation()}
-        className="border-border-card bg-tertiary-bg text-secondary-text hover:bg-quaternary-bg hover:text-primary-text relative z-10 flex w-full items-center justify-center gap-1.5 border-t py-2 text-xs transition-colors"
-      >
-        <Icon
-          icon="material-symbols:chat-bubble-outline-rounded"
-          className="h-3.5 w-3.5"
-          inline
-        />
-        Discussion
-      </Link>
     </div>
   );
 }

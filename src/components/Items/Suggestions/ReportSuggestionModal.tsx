@@ -1,11 +1,10 @@
 "use client";
 
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
 import { useState } from "react";
 import Image from "next/image";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Icon } from "@/components/ui/IconWrapper";
 import { UserAvatar } from "@/utils/ui/avatar";
 import { fieldLabel, stripHtml } from "@/components/Items/Suggestions/shared";
 import type { Suggestion } from "@/components/Items/Suggestions/types";
@@ -100,35 +99,15 @@ export function ReportSuggestionModal({
                 )}
               </div>
             </div>
-            <div className="border-border-card mt-3 grid grid-cols-2 gap-2 border-t pt-3">
-              <div className="min-w-0">
-                <p className="text-button-danger mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                  <Icon icon="mdi:minus-circle" className="h-3 w-3" inline />
-                  Old {fieldLabel(suggestion.field)}
-                </p>
-                <p className="text-secondary-text text-sm font-bold [overflow-wrap:anywhere] break-words line-through">
-                  {
-                    <SuggestionValue
-                      value={suggestion.current_value}
-                      format={(value) => formatFullValue(stripHtml(value))}
-                    />
-                  }
-                </p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-button-success mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                  <Icon icon="mdi:plus-circle" className="h-3 w-3" inline />
-                  New {fieldLabel(suggestion.field)}
-                </p>
-                <p className="text-primary-text text-sm font-bold [overflow-wrap:anywhere] break-words">
-                  {
-                    <SuggestionValue
-                      value={suggestion.suggested_value}
-                      format={(value) => formatFullValue(stripHtml(value))}
-                    />
-                  }
-                </p>
-              </div>
+            <div className="border-border-card mt-3 border-t pt-3">
+              <p className="text-secondary-text mb-1.5 text-xs font-medium">
+                {fieldLabel(suggestion.field)} suggestion #{suggestion.id}
+              </p>
+              <SuggestionValueChange
+                current={suggestion.current_value}
+                suggested={suggestion.suggested_value}
+                format={(value) => formatFullValue(stripHtml(value))}
+              />
             </div>
             <div className="border-border-card mt-3 border-t pt-3">
               <p className="text-secondary-text mb-1.5 text-xs font-semibold tracking-wide uppercase">

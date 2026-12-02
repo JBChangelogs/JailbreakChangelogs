@@ -1,6 +1,11 @@
 "use client";
 
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
+import {
+  badgeBase,
+  fieldLabel,
+  statusColors,
+} from "@/components/Items/Suggestions/shared";
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
 import NotFoundIllustration from "@/components/ui/NotFoundIllustration";
 import { useState, useEffect, useRef } from "react";
@@ -12,10 +17,7 @@ import { UserAvatar } from "@/utils/ui/avatar";
 // RE-ADD: voting — import { useAuthContext } from "@/contexts/AuthContext";
 import { buildApiFetchRequest } from "@/utils/api/apiDevToken";
 import { PUBLIC_API_URL } from "@/utils/api/api";
-import {
-  formatMessageDate,
-  formatShortDateTime,
-} from "@/utils/helpers/timestamp";
+import { formatMessageDate } from "@/utils/helpers/timestamp";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
@@ -28,15 +30,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { VotersModal } from "@/components/Items/Suggestions/VotersModal";
 import { hasMeaningfulCollapsedOverflow } from "@/utils/ui/collapsibleContent";
 
 const log = createLogger("UI");
@@ -181,22 +175,6 @@ interface SuggestionsResponse {
 
 const EMPTY_SUGGESTIONS: Suggestion[] = [];
 
-const fieldLabel = (field: string) =>
-  field
-    .split("_")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-
-const statusColors: Record<string, string> = {
-  pending: "bg-status-warning/20 text-primary-text border-status-warning/30",
-  approved: "bg-status-success/20 text-primary-text border-status-success/30",
-  accepted: "bg-status-success/20 text-primary-text border-status-success/30",
-  rejected: "bg-status-error/20 text-primary-text border-status-error/30",
-};
-
-const badgeBase =
-  "inline-flex h-6 items-center rounded-md border px-2.5 text-xs leading-none font-medium backdrop-blur-xl";
-
 // RE-ADD: voting — VoteRateLimitBanner (shown below vote buttons when rate limited)
 // function VoteRateLimitBanner({ until }: { until: number }) {
 //   const [secondsLeft, setSecondsLeft] = useState(
@@ -219,14 +197,45 @@ const badgeBase =
 //   );
 // }
 
+const VARIANTS = {
+  suggestions: {
+    endpoint: "value-suggestions",
+    queryKey: "item-value-suggestions",
+    title: "Item Suggestions",
+    allHref: "/items/suggestions",
+    allLabel: "All Suggestions",
+    errorTitle: "Failed to Load Suggestions",
+    emptyTitle: "No Suggestions Yet",
+    emptyText:
+      "No item suggestions have been submitted for this item. Head to the suggestions page to submit one.",
+    emptyButton: "View All Suggestions",
+    showStatus: true,
+  },
+  changes: {
+    endpoint: "value-changelogs",
+    queryKey: "item-value-changelogs",
+    title: "Item Changes",
+    allHref: "/items/changelogs",
+    allLabel: "All Changelogs",
+    errorTitle: "Failed to Load Changelogs",
+    emptyTitle: "No Changes Yet",
+    emptyText: "No value changes have been recorded for this item yet.",
+    emptyButton: "View All Changelogs",
+    showStatus: false,
+  },
+};
+
 interface ItemSuggestionsTabProps {
   itemId: number;
+  variant?: keyof typeof VARIANTS;
 }
 
 export default function ItemSuggestionsTab({
   itemId,
+  variant = "suggestions",
 }: ItemSuggestionsTabProps) {
   "use no memo";
+  const config = VARIANTS[variant];
   // RE-ADD: voting — const { isAuthenticated, user, setLoginModal } = useAuthContext();
 
   const [page, setPage] = useState(1);
@@ -252,11 +261,11 @@ export default function ItemSuggestionsTab({
   );
 
   const suggestionsQuery = useQuery({
-    queryKey: ["item-value-suggestions", itemId, page],
+    queryKey: [config.queryKey, itemId, page],
     queryFn: async ({ signal }): Promise<SuggestionsResponse> => {
       const { url, headers } = buildApiFetchRequest(
         PUBLIC_API_URL!,
-        `/v2/items/${itemId}/value-suggestions?page=${page}`,
+        `/v2/items/${itemId}/${config.endpoint}?page=${page}`,
       );
       const res = await fetch(url, {
         credentials: "include",
@@ -268,11 +277,11 @@ export default function ItemSuggestionsTab({
       }
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        log.error("fetch item suggestions failed", {
+        log.error(`fetch item ${config.endpoint} failed`, {
           status: res.status,
           body,
         });
-        throw new Error("Failed to fetch suggestions");
+        throw new Error(`Failed to fetch ${config.title.toLowerCase()}`);
       }
       return res.json() as Promise<SuggestionsResponse>;
     },
@@ -337,7 +346,7 @@ export default function ItemSuggestionsTab({
     return (
       <div className="border-border-card bg-secondary-bg rounded-lg border p-8 text-center">
         <h3 className="text-primary-text mb-2 text-xl font-semibold">
-          Failed to Load Suggestions
+          {config.errorTitle}
         </h3>
         <p className="text-secondary-text mb-4 text-sm">{error}</p>
         <Button onClick={() => void suggestionsQuery.refetch()} size="sm">
@@ -351,27 +360,26 @@ export default function ItemSuggestionsTab({
     return (
       <div className="border-border-card bg-secondary-bg rounded-lg border p-4">
         <h2 className="text-primary-text mb-3 text-lg font-semibold">
-          Item Suggestions{" "}
+          {config.title}{" "}
           <span className="text-secondary-text ml-1 text-sm font-normal">
             0
           </span>
         </h2>
         <div className="py-6 text-center">
           <NotFoundIllustration
-            alt="No suggestions"
+            alt=""
             width={160}
             height={128}
             className="mx-auto mb-4"
           />
           <p className="text-primary-text mb-1 font-semibold">
-            No Suggestions Yet
+            {config.emptyTitle}
           </p>
           <p className="text-secondary-text mx-auto mb-6 max-w-md text-sm leading-relaxed">
-            No item suggestions have been submitted for this item. Head to the
-            suggestions page to submit one.
+            {config.emptyText}
           </p>
           <Button asChild variant="default" size="sm">
-            <Link href="/items/suggestions">View All Suggestions</Link>
+            <Link href={config.allHref}>{config.emptyButton}</Link>
           </Button>
         </div>
       </div>
@@ -383,13 +391,13 @@ export default function ItemSuggestionsTab({
       {/* Header */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-primary-text text-2xl font-bold">
-          Item Suggestions{" "}
+          {config.title}{" "}
           <span className="text-secondary-text ml-1 text-sm font-normal">
             {total}
           </span>
         </h3>
         <Button asChild size="sm" variant="default">
-          <Link href="/items/suggestions">All Suggestions</Link>
+          <Link href={config.allHref}>{config.allLabel}</Link>
         </Button>
       </div>
 
@@ -409,7 +417,7 @@ export default function ItemSuggestionsTab({
           return (
             <div
               key={suggestion.id}
-              className="border-border-card bg-secondary-bg group hover:border-link hover:bg-tertiary-bg relative overflow-hidden rounded-xl border transition-colors"
+              className="border-border-card bg-secondary-bg group hover:bg-tertiary-bg relative overflow-hidden rounded-xl border transition-all duration-300 hover:shadow-lg"
             >
               <Link
                 href={`/items/suggestions/${suggestion.id}`}
@@ -418,7 +426,7 @@ export default function ItemSuggestionsTab({
                 aria-label={`View suggestion #${suggestion.id}`}
               />
               {/* Votes */}
-              <div className="border-border-card relative z-10 flex flex-col border-b">
+              <div className="border-border-card bg-secondary-bg relative z-10 flex flex-col border-b">
                 <div className="flex items-stretch">
                   <button
                     type="button"
@@ -456,7 +464,7 @@ export default function ItemSuggestionsTab({
                   <button
                     type="button"
                     onClick={(e) => openVotersModal(suggestion, "up", e)}
-                    className="border-border-card bg-tertiary-bg text-secondary-text hover:bg-quaternary-bg hover:text-primary-text flex w-full cursor-pointer items-center justify-center gap-1.5 border-t py-1.5 text-xs transition-colors focus:outline-none"
+                    className="border-border-card bg-tertiary-bg text-secondary-text group-hover:bg-quaternary-bg hover:bg-quaternary-bg hover:text-primary-text flex w-full cursor-pointer items-center justify-center gap-1.5 border-t py-1.5 text-xs transition-colors focus:outline-none"
                   >
                     <Icon
                       icon="material-symbols:group-outline-rounded"
@@ -478,7 +486,7 @@ export default function ItemSuggestionsTab({
                       prefetch={false}
                       className="text-primary-text group-hover:text-link text-base font-bold transition-colors"
                     >
-                      Suggestion #{suggestion.id}
+                      {fieldLabel(suggestion.field)} suggestion #{suggestion.id}
                     </Link>
                     {suggestion.is_vt === 1 && (
                       <Tooltip>
@@ -495,12 +503,7 @@ export default function ItemSuggestionsTab({
                       </Tooltip>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <span
-                      className={`${badgeBase} border-border-card bg-tertiary-bg text-primary-text`}
-                    >
-                      {fieldLabel(suggestion.field)}
-                    </span>
+                  {config.showStatus && (
                     <span
                       className={`${badgeBase} capitalize ${
                         statusColors[suggestion.status] ??
@@ -509,44 +512,14 @@ export default function ItemSuggestionsTab({
                     >
                       {suggestion.status}
                     </span>
-                  </div>
+                  )}
                 </div>
 
                 {/* Value comparison */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="min-w-0 p-3">
-                    <div className="text-button-danger mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                      <Icon
-                        icon="mdi:minus-circle"
-                        className="h-3.5 w-3.5"
-                        inline
-                      />
-                      {`Old ${fieldLabel(suggestion.field).toUpperCase()}`}
-                    </div>
-                    <div
-                      className="text-secondary-text text-base font-bold line-through"
-                      style={{ wordBreak: "normal", overflowWrap: "anywhere" }}
-                    >
-                      {<SuggestionValue value={suggestion.current_value} />}
-                    </div>
-                  </div>
-                  <div className="min-w-0 p-3">
-                    <div className="text-button-success mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                      <Icon
-                        icon="mdi:plus-circle"
-                        className="h-3.5 w-3.5"
-                        inline
-                      />
-                      {`New ${fieldLabel(suggestion.field).toUpperCase()}`}
-                    </div>
-                    <div
-                      className="text-primary-text text-base font-bold"
-                      style={{ wordBreak: "normal", overflowWrap: "anywhere" }}
-                    >
-                      {<SuggestionValue value={suggestion.suggested_value} />}
-                    </div>
-                  </div>
-                </div>
+                <SuggestionValueChange
+                  current={suggestion.current_value}
+                  suggested={suggestion.suggested_value}
+                />
 
                 {/* Reason */}
                 {reasonText && (
@@ -664,123 +637,22 @@ export default function ItemSuggestionsTab({
         </div>
       )}
 
-      {/* Voters modal */}
-      <Dialog
+      <VotersModal
         open={votersOpen}
-        onOpenChange={(open) => !open && setVotersOpen(false)}
-      >
-        <DialogContent
-          showClose
-          className="bg-secondary-bg max-w-md rounded-lg p-0 backdrop-blur-none"
-          aria-describedby={undefined}
-        >
-          <DialogHeader className="px-6 pt-6 pb-2">
-            <DialogTitle className="text-primary-text text-left text-xl font-bold">
-              Voters
-            </DialogTitle>
-          </DialogHeader>
-          <div className="px-6 pt-4 pb-6">
-            <Tabs
-              value={votersTab}
-              onValueChange={(v) => setVotersTab(v as "up" | "down")}
-            >
-              <TabsList fullWidth className="mb-4">
-                <TabsTrigger value="up" fullWidth>
-                  <div className="flex flex-col items-center gap-1 py-1">
-                    <span className="text-base font-bold">Upvotes</span>
-                    <span className="text-xs font-semibold opacity-80">
-                      ({activeSuggestion?.upvotes ?? 0})
-                    </span>
-                  </div>
-                </TabsTrigger>
-                <TabsTrigger value="down" fullWidth>
-                  <div className="flex flex-col items-center gap-1 py-1">
-                    <span className="text-base font-bold">Downvotes</span>
-                    <span className="text-xs font-semibold opacity-80">
-                      ({activeSuggestion?.downvotes ?? 0})
-                    </span>
-                  </div>
-                </TabsTrigger>
-              </TabsList>
-              {(["up", "down"] as const).map((tab) => {
-                const voters =
-                  tab === "up"
-                    ? (activeSuggestion?.votes.upvotes ?? [])
-                    : (activeSuggestion?.votes.downvotes ?? []);
-                const count =
-                  tab === "up"
-                    ? activeSuggestion?.upvotes
-                    : activeSuggestion?.downvotes;
-                return (
-                  <TabsContent key={tab} value={tab}>
-                    <div className="max-h-96 space-y-3 overflow-y-auto">
-                      {voters.length === 0 ? (
-                        <div className="text-secondary-text py-8 text-center">
-                          <p className="mb-1 font-semibold">
-                            {count === 0
-                              ? "No voters to display"
-                              : "Voter details not available"}
-                          </p>
-                          <p className="text-sm">
-                            {tab === "up"
-                              ? "This suggestion hasn't received any upvotes yet."
-                              : "This suggestion hasn't received any downvotes yet."}
-                          </p>
-                        </div>
-                      ) : (
-                        voters.map((v) => (
-                          <div
-                            key={v.user.id + v.created_at}
-                            className="border-border-card bg-tertiary-bg flex items-center gap-4 rounded-lg border px-4 py-3"
-                          >
-                            <UserAvatar
-                              userId={v.user.id}
-                              avatarUrl={null}
-                              username={
-                                v.user.roblox_username ?? v.user.username ?? ""
-                              }
-                              forceAvatarUrl={v.user.roblox_avatar ?? undefined}
-                              premiumType={v.user.premiumtype ?? 0}
-                              size={11}
-                              showBadge={false}
-                              bgClassName="bg-tertiary-bg"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-primary-text mb-1 text-base font-bold">
-                                <UserProfilePopover user={v.user}>
-                                  <Link
-                                    href={`/users/${v.user.id}`}
-                                    prefetch={false}
-                                    className="text-link hover:text-link-hover transition-colors hover:underline"
-                                  >
-                                    {v.user.roblox_display_name ||
-                                      v.user.roblox_username ||
-                                      `User #${v.user.id}`}
-                                  </Link>
-                                </UserProfilePopover>
-                              </div>
-                              <div className="text-tertiary-text text-sm">
-                                {formatShortDateTime(v.created_at)}
-                              </div>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </TabsContent>
-                );
-              })}
-            </Tabs>
-            <DialogFooter className="mt-4 gap-2 px-0 pt-2 pb-0">
-              <DialogClose asChild>
-                <Button variant="ghost" size="sm">
-                  Close
-                </Button>
-              </DialogClose>
-            </DialogFooter>
-          </div>
-        </DialogContent>
-      </Dialog>
+        onOpenChange={setVotersOpen}
+        tab={votersTab}
+        onTabChange={setVotersTab}
+        voters={
+          activeSuggestion
+            ? {
+                up: activeSuggestion.votes.upvotes,
+                down: activeSuggestion.votes.downvotes,
+                upCount: activeSuggestion.upvotes,
+                downCount: activeSuggestion.downvotes,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

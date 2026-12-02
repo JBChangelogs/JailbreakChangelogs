@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { JsxEmit, ModuleKind, transpileModule } from "typescript";
+import { ModuleKind, transpileModule } from "typescript";
 
-test("identity bar appears only above the site header and cleans up its observer", () => {
+test("reports scrolled past only once the anchor clears the site header and cleans up its observer", () => {
   let visible = false;
   let effect: () => () => void;
   let observeEntry: (
@@ -17,17 +17,16 @@ test("identity bar appears only above the site header and cleans up its observer
   let disconnects = 0;
   const heading = {};
   const exports = {} as {
-    default: (props: unknown) => { props: { children: unknown } };
+    useScrolledPastHeader: (ref: { current: unknown }) => boolean;
   };
-  const jsx = (type: string, props: unknown) => ({ type, props });
   runInNewContext(
     transpileModule(
       readFileSync(
-        new URL("./ProfileIdentityBar.tsx", import.meta.url),
+        new URL("./useScrolledPastHeader.ts", import.meta.url),
         "utf8",
       ),
       {
-        compilerOptions: { module: ModuleKind.CommonJS, jsx: JsxEmit.ReactJSX },
+        compilerOptions: { module: ModuleKind.CommonJS },
       },
     ).outputText,
     {
@@ -63,7 +62,6 @@ test("identity bar appears only above the site header and cleans up its observer
         }
       },
       require: (name: string) => {
-        if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
         if (name === "react")
           return {
             useState: () => [
@@ -80,11 +78,8 @@ test("identity bar appears only above the site header and cleans up its observer
       },
     },
   );
-  const props = {
-    identityRef: { current: heading },
-    user: { id: "123", username: "test", avatar_url: "" },
-  };
-  expect(exports.default(props).props.children).toBe(false);
+  const ref = { current: heading };
+  expect(exports.useScrolledPastHeader(ref)).toBe(false);
   const cleanup = effect!();
   frame!();
   for (const [bottom, isIntersecting, expected] of [
@@ -96,7 +91,7 @@ test("identity bar appears only above the site header and cleans up its observer
     [100, true, false],
   ] as const) {
     observeEntry!([{ isIntersecting, boundingClientRect: { bottom } }]);
-    expect(Boolean(exports.default(props).props.children)).toBe(expected);
+    expect(exports.useScrolledPastHeader(ref)).toBe(expected);
   }
   resize!();
   frame!();
