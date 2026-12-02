@@ -46,7 +46,7 @@ import { getCategoryColor, getCategoryIcon } from "@/utils/items/categoryIcons";
 import { getDemandCssColor, getTrendCssColor } from "@/utils/items/badgeColors";
 import { formatFullValue } from "@/utils/trading/values";
 import { itemTrends } from "@/utils/items/itemValue";
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
 import { UserAvatar } from "@/utils/ui/avatar";
 import type { Item } from "@/types/index";
 import { HYPERSHIFT_BUNDLE_IDS } from "@/utils/trading/tradeItems";
@@ -1088,46 +1088,16 @@ export function SuggestionForm({
 
               {/* Hero value change */}
               <div className="bg-tertiary-bg border-border-card rounded-xl border p-5">
-                <div className="flex flex-col items-center gap-3 sm:flex-row">
-                  <div className="min-w-0 flex-1 text-center">
-                    <p className="text-button-danger mb-1 text-xs font-semibold tracking-wide uppercase">
-                      Old {fieldLabel(field)}
-                    </p>
-                    <p
-                      className="text-secondary-text text-2xl font-bold line-through"
-                      style={{ overflowWrap: "anywhere" }}
-                    >
-                      <SuggestionValue
-                        value={
-                          field === "trends"
-                            ? selectedItem && itemTrends(selectedItem)
-                            : (selectedItem?.[field as keyof Item] as string)
-                        }
-                      />
-                    </p>
-                  </div>
-                  <Icon
-                    icon="material-symbols:arrow-downward-rounded"
-                    className="text-tertiary-text h-6 w-6 shrink-0 sm:hidden"
-                    inline
-                  />
-                  <Icon
-                    icon="material-symbols:arrow-forward-rounded"
-                    className="text-tertiary-text hidden h-6 w-6 shrink-0 sm:block"
-                    inline
-                  />
-                  <div className="min-w-0 flex-1 text-center">
-                    <p className="text-button-success mb-1 text-xs font-semibold tracking-wide uppercase">
-                      New {fieldLabel(field)}
-                    </p>
-                    <p
-                      className="text-primary-text text-2xl font-bold"
-                      style={{ overflowWrap: "anywhere" }}
-                    >
-                      <SuggestionValue value={suggestedFieldValue} />
-                    </p>
-                  </div>
-                </div>
+                <SuggestionValueChange
+                  size="lg"
+                  className="justify-center"
+                  current={
+                    field === "trends"
+                      ? selectedItem && itemTrends(selectedItem)
+                      : (selectedItem?.[field as keyof Item] as string)
+                  }
+                  suggested={suggestedFieldValue}
+                />
               </div>
 
               {/* Reason */}

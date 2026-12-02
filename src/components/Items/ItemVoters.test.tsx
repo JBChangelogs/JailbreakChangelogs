@@ -72,6 +72,8 @@ for (const component of ["ItemSuggestionsTab", "ItemChangelogsTab"]) {
           if (name === "@tanstack/react-query")
             return { useQuery: () => ({ data, isPending: false }) };
           if (name === "@/services/logger") return { createLogger: () => ({}) };
+          if (name === "@/components/Items/Suggestions/shared")
+            return { fieldLabel: (field: string) => field, statusColors: {} };
           if (name === "@/utils/helpers/timestamp")
             return {
               formatMessageDate: () => "date",

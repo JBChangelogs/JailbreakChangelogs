@@ -131,6 +131,8 @@ test("profile and changelog voters follow refreshed data while preserving open m
               },
             };
           if (name === "@/services/logger") return { createLogger: () => ({}) };
+          if (name === "@/components/Items/Suggestions/shared")
+            return { fieldLabel: (field: string) => field, statusColors: {} };
           if (name === "@/utils/api/apiDevToken")
             return {
               buildApiFetchRequest: () => ({

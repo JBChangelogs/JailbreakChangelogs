@@ -1,7 +1,12 @@
 "use client";
 
 import { throwIfVerificationRequired } from "@/utils/api/verificationRequired";
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
+import {
+  badgeBase,
+  fieldLabel,
+  statusColors,
+} from "@/components/Items/Suggestions/shared";
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
 import ProfileTabError from "./ProfileTabError";
 import NotFoundIllustration from "@/components/ui/NotFoundIllustration";
@@ -23,7 +28,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { getCategoryColor, getCategoryIcon } from "@/utils/items/categoryIcons";
 import {
   getItemImagePath,
   handleImageError,
@@ -121,22 +125,6 @@ interface UserSuggestionStats {
   active_rejected: number;
   last_updated: number;
 }
-
-const fieldLabel = (field: string) =>
-  field
-    .split("_")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-
-const statusColors: Record<string, string> = {
-  pending: "bg-status-warning/20 text-primary-text border-status-warning/30",
-  approved: "bg-status-success/20 text-primary-text border-status-success/30",
-  accepted: "bg-status-success/20 text-primary-text border-status-success/30",
-  rejected: "bg-status-error/20 text-primary-text border-status-error/30",
-};
-
-const badgeBase =
-  "inline-flex h-6 items-center rounded-md border px-2.5 text-xs leading-none font-medium backdrop-blur-xl";
 
 interface UserValueSuggestionsTabProps {
   userId: string;
@@ -536,12 +524,11 @@ export default function UserValueSuggestionsTab({
             const isExpanded = expandedReasons.has(suggestion.id);
             const reasonText = suggestion.reason ?? "";
             const item = suggestion.item;
-            const categoryIcon = item ? getCategoryIcon(item.type) : null;
 
             return (
               <div
                 key={suggestion.id}
-                className="border-border-card bg-secondary-bg relative overflow-hidden rounded-xl border"
+                className="border-border-card bg-secondary-bg group hover:bg-tertiary-bg relative overflow-hidden rounded-xl border transition-all duration-300 hover:shadow-lg"
               >
                 {/* Full-card link overlay — sits behind all interactive children */}
                 <Link
@@ -639,7 +626,7 @@ export default function UserValueSuggestionsTab({
                           <Link
                             href={`/items/suggestions/${suggestion.id}`}
                             prefetch={false}
-                            className="text-primary-text hover:text-link text-base font-bold transition-colors"
+                            className="text-primary-text group-hover:text-link text-base font-bold transition-colors"
                           >
                             {item ? item.name : `Item #${suggestion.item_id}`}
                           </Link>
@@ -661,35 +648,12 @@ export default function UserValueSuggestionsTab({
                           )}
                         </div>
                         <p className="text-secondary-text text-xs">
-                          Suggestion #{suggestion.id}
+                          {fieldLabel(suggestion.field)} suggestion #
+                          {suggestion.id}
                         </p>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {item && (
-                        <Link
-                          href={`/item/${encodeURIComponent(item.type)}/${encodeURIComponent(item.name)}`}
-                          prefetch={false}
-                          className={`relative z-10 ${badgeBase} text-primary-text transition-opacity hover:opacity-80`}
-                          style={{
-                            borderColor: getCategoryColor(item.type),
-                            backgroundColor: `${getCategoryColor(item.type)}22`,
-                          }}
-                        >
-                          {categoryIcon && (
-                            <categoryIcon.Icon
-                              className="mr-1.5 h-3 w-3"
-                              style={{ color: getCategoryColor(item.type) }}
-                            />
-                          )}
-                          {item.type}
-                        </Link>
-                      )}
-                      <span
-                        className={`${badgeBase} border-border-card bg-tertiary-bg text-primary-text`}
-                      >
-                        {fieldLabel(suggestion.field)}
-                      </span>
                       <span
                         className={`${badgeBase} capitalize ${
                           statusColors[suggestion.status] ??
@@ -702,46 +666,10 @@ export default function UserValueSuggestionsTab({
                   </div>
 
                   {/* Value comparison */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="min-w-0 p-3">
-                      <div className="text-button-danger mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                        <Icon
-                          icon="mdi:minus-circle"
-                          className="h-3.5 w-3.5"
-                          inline
-                        />
-                        {`Old ${fieldLabel(suggestion.field).toUpperCase()}`}
-                      </div>
-                      <div
-                        className="text-secondary-text text-base font-bold line-through"
-                        style={{
-                          wordBreak: "normal",
-                          overflowWrap: "anywhere",
-                        }}
-                      >
-                        {<SuggestionValue value={suggestion.current_value} />}
-                      </div>
-                    </div>
-                    <div className="min-w-0 p-3">
-                      <div className="text-button-success mb-1 flex items-center gap-1 text-xs font-semibold tracking-wide uppercase">
-                        <Icon
-                          icon="mdi:plus-circle"
-                          className="h-3.5 w-3.5"
-                          inline
-                        />
-                        {`New ${fieldLabel(suggestion.field).toUpperCase()}`}
-                      </div>
-                      <div
-                        className="text-primary-text text-base font-bold"
-                        style={{
-                          wordBreak: "normal",
-                          overflowWrap: "anywhere",
-                        }}
-                      >
-                        {<SuggestionValue value={suggestion.suggested_value} />}
-                      </div>
-                    </div>
-                  </div>
+                  <SuggestionValueChange
+                    current={suggestion.current_value}
+                    suggested={suggestion.suggested_value}
+                  />
 
                   {/* Reason */}
                   {reasonText && (
