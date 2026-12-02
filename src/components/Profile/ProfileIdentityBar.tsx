@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import type { RefObject } from "react";
+import { useScrolledPastHeader } from "@/hooks/useScrolledPastHeader";
 import { UserAvatar } from "@/utils/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/IconWrapper";
@@ -23,43 +24,7 @@ export default function ProfileIdentityBar({
   identityRef,
   user,
 }: ProfileIdentityBarProps) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    let observer: IntersectionObserver | undefined;
-    let frame: number;
-    const observe = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const identity = identityRef.current;
-        if (!identity) return;
-        const headerHeight =
-          parseFloat(
-            getComputedStyle(document.documentElement).getPropertyValue(
-              "--header-height",
-            ),
-          ) || 0;
-        observer?.disconnect();
-        observer = new IntersectionObserver(
-          ([entry]) => {
-            setVisible(
-              !entry.isIntersecting &&
-                entry.boundingClientRect.bottom <= headerHeight,
-            );
-          },
-          { rootMargin: `-${headerHeight}px 0px 0px 0px` },
-        );
-        observer.observe(identity);
-      });
-    };
-    observe();
-    window.addEventListener("resize", observe);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener("resize", observe);
-    };
-  }, [identityRef, user.id]);
+  const visible = useScrolledPastHeader(identityRef, user.id);
 
   return (
     <div className="sticky top-(--header-height) z-40 h-0">
