@@ -464,7 +464,7 @@ export default function ItemSuggestionsTab({
                   <button
                     type="button"
                     onClick={(e) => openVotersModal(suggestion, "up", e)}
-                    className="border-border-card bg-tertiary-bg text-secondary-text hover:bg-quaternary-bg hover:text-primary-text flex w-full cursor-pointer items-center justify-center gap-1.5 border-t py-1.5 text-xs transition-colors focus:outline-none"
+                    className="border-border-card bg-tertiary-bg text-secondary-text group-hover:bg-quaternary-bg hover:bg-quaternary-bg hover:text-primary-text flex w-full cursor-pointer items-center justify-center gap-1.5 border-t py-1.5 text-xs transition-colors focus:outline-none"
                   >
                     <Icon
                       icon="material-symbols:group-outline-rounded"
