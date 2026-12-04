@@ -84,6 +84,7 @@ import {
   fetchUnreadNotificationCount,
 } from "@/utils/api/api";
 import { canOverrideExperiments } from "@/utils/api/experiments";
+import { openReportIssue } from "@/utils/ui/reportIssue";
 import {
   NotificationPopover,
   UnreadBadge,
@@ -311,6 +312,25 @@ const MobileDrawer = memo(function MobileDrawer({
                 My Reports
               </span>
             </Link>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                openReportIssue();
+              }}
+              className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <div className="flex h-5 w-5 shrink-0 items-center justify-center">
+                <Icon
+                  icon="heroicons:exclamation-circle"
+                  className="text-secondary-text h-5 w-5"
+                  inline={true}
+                />
+              </div>
+              <span className="text-primary-text text-sm font-semibold">
+                Report an Issue
+              </span>
+            </button>
             <button
               type="button"
               onClick={onLogout}

@@ -18,6 +18,7 @@ import { getBrowserDownloadPlatform } from "@/app/app/platform";
 import { cn } from "@/lib/utils";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { canOverrideExperiments } from "@/utils/api/experiments";
+import { openReportIssue } from "@/utils/ui/reportIssue";
 import { ExperimentOverridesBadge } from "@/components/Experiments/ExperimentOverridesIndicator";
 import { UserAvatar } from "@/utils/ui/avatar";
 import { RobloxIcon } from "@/components/Icons/RobloxIcon";
@@ -603,6 +604,17 @@ export const NavbarModern = ({
                     />
                     My Reports
                   </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={openReportIssue}
+                  className="gap-3 rounded-md px-3 py-2.5"
+                >
+                  <Icon
+                    icon="heroicons:exclamation-circle"
+                    className="text-secondary-text h-4 w-4"
+                    inline={true}
+                  />
+                  Report an Issue
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
