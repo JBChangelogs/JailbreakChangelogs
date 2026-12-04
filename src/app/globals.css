@@ -244,6 +244,23 @@ body:has([data-sheet-side="right"][data-state="open"])
     }
   }
 
+  --animate-tooltip-in: tooltip-in 150ms ease-out;
+  --animate-tooltip-out: tooltip-out 150ms ease-in;
+  @keyframes tooltip-in {
+    from {
+      transform: translate(
+          var(--tw-enter-translate-x, 0),
+          var(--tw-enter-translate-y, 0)
+        )
+        scale(0.95);
+    }
+  }
+  @keyframes tooltip-out {
+    to {
+      transform: scale(0.95);
+    }
+  }
+
   /* DARK THEME - Default (current theme) */
   /* Background Colors - Comprehensive Gray Scale */
   --color-primary-bg: #121317; /* Main page background */

@@ -1,13 +1,75 @@
 "use client";
 
 import * as React from "react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import twemoji from "@twemoji/api";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { tooltipSurfacePath } from "./tooltip-surface";
 
 const TWEMOJI_OPTIONS = { className: "twemoji" } as const;
+
+function TooltipSurface() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [path, setPath] = useState("");
+
+  useLayoutEffect(() => {
+    const content = ref.current?.parentElement;
+    const arrow = content?.querySelector(
+      '[data-slot="tooltip-arrow"]',
+    )?.parentElement;
+    if (!content || !arrow) return;
+
+    const update = () => {
+      const side = content.dataset.side as "top" | "right" | "bottom" | "left";
+      const vertical = side === "top" || side === "bottom";
+      setPath(
+        tooltipSurfacePath(
+          content.offsetWidth,
+          content.offsetHeight,
+          parseFloat(getComputedStyle(content).borderTopLeftRadius),
+          side,
+          vertical ? arrow.offsetLeft + 7 : arrow.offsetTop + 7,
+          arrow.style.visibility !== "hidden",
+        ),
+      );
+    };
+    const resize = new ResizeObserver(update);
+    const placement = new MutationObserver(update);
+    resize.observe(content);
+    placement.observe(content, {
+      attributes: true,
+      attributeFilter: ["data-side", "style", "class"],
+    });
+    placement.observe(arrow, { attributes: true, attributeFilter: ["style"] });
+    update();
+    return () => {
+      resize.disconnect();
+      placement.disconnect();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-[8px] -z-10"
+    >
+      <div
+        className="bg-secondary-bg/55 absolute inset-0 backdrop-blur-3xl"
+        style={{ clipPath: `path("${path}")` }}
+      />
+      <svg className="absolute inset-0 size-full overflow-visible">
+        <path
+          d={path}
+          className="stroke-border-card fill-none"
+          strokeWidth={1}
+        />
+      </svg>
+    </div>
+  );
+}
 
 function TooltipTwemojiInner({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -80,21 +142,19 @@ function TooltipContent({
         collisionPadding={collisionPadding}
         arrowPadding={arrowPadding}
         className={cn(
-          "bg-secondary-bg/55 text-primary-text border-border-card animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-[10001] rounded-lg border px-3 py-2 text-xs font-medium backdrop-blur-3xl",
+          "text-primary-text animate-tooltip-in data-[state=closed]:animate-tooltip-out data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-[10001] rounded-lg border border-transparent px-3 py-2 text-xs font-medium",
           className,
         )}
         {...props}
       >
+        <TooltipSurface />
         <TooltipTwemojiInner>{children}</TooltipTwemojiInner>
         <TooltipPrimitive.Arrow asChild width={12} height={7}>
-          <svg viewBox="0 0 12 7" className="overflow-hidden">
-            <path d="M0 0 L6 6 L12 0 Z" className="fill-secondary-bg" />
-            <path
-              d="M-1 -1 L6 6 L13 -1"
-              className="stroke-border-card fill-none"
-              strokeWidth={1}
-            />
-          </svg>
+          <span
+            data-slot="tooltip-arrow"
+            aria-hidden="true"
+            className="h-[7px] w-[12px]"
+          />
         </TooltipPrimitive.Arrow>
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
