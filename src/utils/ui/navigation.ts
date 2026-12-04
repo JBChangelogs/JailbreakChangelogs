@@ -11,8 +11,7 @@ const sectionPaths = {
     "/app",
     "/bot",
   ],
-  updates: ["/changelogs", "/dev/changelogs"],
-  seasons: ["/seasons"],
+  updates: ["/changelogs", "/dev/changelogs", "/seasons"],
   trading: ["/values", "/item", "/items", "/trading"],
   community: [
     "/users",

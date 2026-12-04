@@ -9,9 +9,10 @@ test("highlights the section containing a page, including nested routes", () => 
   for (const [path, section] of [
     ["/changelogs/timeline", "updates"],
     ["/dev/changelogs/2026/update", "updates"],
-    ["/seasons/30", "seasons"],
-    ["/seasons/contracts", "seasons"],
-    ["/seasons/will-i-make-it", "seasons"],
+    ["/seasons", "updates"],
+    ["/seasons/30", "updates"],
+    ["/seasons/contracts", "updates"],
+    ["/seasons/will-i-make-it", "updates"],
     ["/values/calculator", "trading"],
     ["/item/vehicle/Torpedo", "trading"],
     ["/items/suggestions/123", "trading"],

@@ -33,13 +33,6 @@ export const navigationSections: NavigationSection[] = [
         title: "Timeline",
         description: "A simplified tree view of every update at a glance",
       },
-    ],
-  },
-  {
-    id: "seasons",
-    title: "Seasons",
-    icon: "material-symbols:layers-rounded",
-    items: [
       {
         href: "/seasons",
         icon: "material-symbols:layers-rounded",
