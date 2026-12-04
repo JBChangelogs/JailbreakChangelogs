@@ -35,7 +35,7 @@ export function CopyLinkButton({
           onClick={onClick}
           aria-label={label}
           className={cn(
-            "text-secondary-text hover:text-link cursor-pointer opacity-0 transition-[color,opacity] focus-visible:opacity-100 [@media(hover:none)]:opacity-100",
+            "text-secondary-text hover:text-link inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center cursor-pointer opacity-0 transition-[color,opacity] focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
             REVEAL[scope],
           )}
         >

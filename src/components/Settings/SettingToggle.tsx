@@ -23,11 +23,15 @@ export const SettingToggle = ({
   disabled,
   userData,
 }: SettingToggleProps) => {
-  const handleCopyLink = () => {
+  const handleCopyLink = async () => {
     const url = new URL(window.location.href);
     url.searchParams.set("highlight", name);
-    navigator.clipboard.writeText(url.toString());
-    toast.success(`Link for "${displayName}" copied!`);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      toast.success(`Link for "${displayName}" copied!`);
+    } catch {
+      toast.error("Failed to copy link");
+    }
   };
 
   return (

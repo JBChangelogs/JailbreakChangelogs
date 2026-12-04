@@ -28,11 +28,15 @@ export function NotificationPreferenceToggle({
   disabled,
   userData,
 }: NotificationPreferenceToggleProps) {
-  const handleCopyLink = () => {
+  const handleCopyLink = async () => {
     const url = new URL(window.location.href);
     url.searchParams.set("highlight", title);
-    navigator.clipboard.writeText(url.toString());
-    toast.success(`Link for "${humanizeTitle(title)}" copied!`);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      toast.success(`Link for "${humanizeTitle(title)}" copied!`);
+    } catch {
+      toast.error("Failed to copy link");
+    }
   };
 
   return (
