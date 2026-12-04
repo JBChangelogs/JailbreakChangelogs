@@ -955,14 +955,15 @@ export const CalculatorForm: React.FC<CalculatorFormProps> = ({
       {/* Trade Sides */}
       <div className="space-y-4">
         <ScanTradeFromImage onScanSuccess={handleScanTradeSuccess} />
-
-        <TradeSideActions
-          hasItems={offeringItems.length > 0 || requestingItems.length > 0}
-          onSwapSides={handleSwapSides}
-          onClearSides={handleClearSides}
-          onShare={handleShare}
-          isSharing={isSharing}
-        />
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <TradeSideActions
+            hasItems={offeringItems.length > 0 || requestingItems.length > 0}
+            onSwapSides={handleSwapSides}
+            onClearSides={handleClearSides}
+            onShare={handleShare}
+            isSharing={isSharing}
+          />
+        </div>
 
         {/* Trade Panels */}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -1010,171 +1011,177 @@ export const CalculatorForm: React.FC<CalculatorFormProps> = ({
         />
       </div>
 
-      {/* Browse — full width below panels (matches /trading#create item picker placement) */}
-      <div className="w-full min-w-0">
-        {onItemsInputModeChange && (
-          <div className="mb-6">
-            <Tabs
-              value={itemsInputMode}
-              onValueChange={(value) =>
-                onItemsInputModeChange(value as "picker" | "inventory")
-              }
-            >
-              <TabsList fullWidth>
-                <TabsTrigger value="inventory" fullWidth>
-                  Inventory Items
-                </TabsTrigger>
-                <TabsTrigger value="picker" fullWidth>
-                  Values List
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-        )}
-        <h2 className="text-primary-text mb-5 text-xl font-semibold md:mb-6">
-          {itemsInputMode === "inventory"
-            ? "Browse Inventory Items"
-            : "Browse Items"}
-        </h2>
-
-        <div
-          className="mb-8 w-full min-w-0"
-          data-component="calculator-items-panel"
-        >
-          {itemsInputMode === "picker" ? (
-            <TradeItemPickerV2
-              items={catalogItems}
-              useCatalogApi
-              onSelect={handleAddItem}
-              showAddToasts={false}
-              selectedItems={[...offeringItems, ...requestingItems]}
-              customTypes={[]}
-              onAddCustomType={() => {}}
-              allowOg
-              activeSide={pickerActiveSide}
-              onActiveSideChange={setPickerActiveSide}
-              showOfferRequestButtons
-              favoriteIds={favoriteIds}
-              onToggleFavorite={handleToggleFavorite}
-              multiSelectFilters
-              allowHyperShiftBundles
-            />
-          ) : (
-            <div>
-              {isAuthLoading ? (
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
-                  <p className="text-secondary-text text-sm">
-                    Loading your account...
-                  </p>
-                </div>
-              ) : !isAuthenticated ? (
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
-                  <p className="text-secondary-text text-sm">
-                    Log in to load your Roblox inventory.
-                  </p>
-                  <div className="mt-4 flex justify-center">
-                    <Button
-                      type="button"
-                      onClick={() => setLoginModal({ open: true })}
-                    >
-                      Log In
-                    </Button>
-                  </div>
-                </div>
-              ) : !hasValidRobloxId ? (
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
-                  <p className="text-secondary-text text-sm">
-                    Connect your Roblox account to load your inventory items.
-                  </p>
-                  <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                    <Button
-                      type="button"
-                      onClick={() => setLoginModal({ open: true })}
-                    >
-                      Connect Roblox
-                    </Button>
-                    <Link
-                      href="/inventories"
-                      prefetch={false}
-                      className="text-link text-sm"
-                    >
-                      View Inventories
-                    </Link>
-                  </div>
-                </div>
-              ) : inventoryStatus === "loading" ? (
-                <div className="animate-pulse">
-                  <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                    {Array.from({ length: 14 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="border-border-card bg-secondary-bg w-full rounded-lg border p-1.5 md:p-2"
-                      >
-                        {/* Name + badges */}
-                        <div className="mb-2">
-                          <div className="bg-quaternary-bg/70 mb-1.5 h-3 w-3/4 rounded" />
-                          <div className="flex gap-1">
-                            <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
-                            <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
-                          </div>
-                        </div>
-                        {/* Image */}
-                        <div className="bg-quaternary-bg/70 mb-1.5 aspect-video w-full rounded-lg" />
-                        {/* Value rows */}
-                        <div className="space-y-1">
-                          {Array.from({ length: 4 }).map((_, j) => (
-                            <div
-                              key={j}
-                              className="bg-tertiary-bg flex items-center justify-between rounded-lg p-1.5"
-                            >
-                              <div className="bg-quaternary-bg/70 h-3 w-10 rounded" />
-                              <div className="bg-quaternary-bg/70 h-5 w-14 rounded-md" />
-                            </div>
-                          ))}
-                        </div>
-                        {/* Offer/Request buttons */}
-                        <div className="mt-2 grid grid-cols-2 gap-1.5">
-                          <div className="bg-quaternary-bg/70 h-7 rounded-md" />
-                          <div className="bg-quaternary-bg/70 h-7 rounded-md" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : inventoryStatus === "error" ? (
-                <InventoryLoadErrorNotice
-                  notFound={isInventoryNotFound(rawInventoryQuery.error)}
-                  message={inventoryError}
-                  onUseValuesList={() => onItemsInputModeChange?.("picker")}
-                />
-              ) : inventoryItems.length === 0 ? (
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
-                  <p className="text-secondary-text text-sm">
-                    No tradable inventory items found.
-                  </p>
-                </div>
-              ) : (
-                <TradeItemPickerV2
-                  items={catalogItems}
-                  onSelect={handleAddItem}
-                  showAddToasts={false}
-                  selectedItems={[...offeringItems, ...requestingItems]}
-                  customTypes={[]}
-                  onAddCustomType={() => {}}
-                  allowOg
-                  activeSide={pickerActiveSide}
-                  onActiveSideChange={setPickerActiveSide}
-                  showOfferRequestButtons
-                  inventoryCopies={inventoryCopies}
-                  favoriteIds={favoriteIds}
-                  onToggleFavorite={handleToggleFavorite}
-                  multiSelectFilters
-                />
-              )}
+      <details
+        open
+        className="border-border-card bg-secondary-bg w-full min-w-0 rounded-lg border"
+      >
+        <summary className="text-primary-text focus-visible:ring-border-focus cursor-pointer rounded-lg p-4 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none">
+          Browse items
+          <span className="text-secondary-text ml-2 font-normal">
+            Values list & inventory
+          </span>
+        </summary>
+        <div className="border-border-card border-t p-4">
+          {onItemsInputModeChange && (
+            <div className="mb-6">
+              <Tabs
+                value={itemsInputMode}
+                onValueChange={(value) =>
+                  onItemsInputModeChange(value as "picker" | "inventory")
+                }
+              >
+                <TabsList fullWidth>
+                  <TabsTrigger value="inventory" fullWidth>
+                    Inventory Items
+                  </TabsTrigger>
+                  <TabsTrigger value="picker" fullWidth>
+                    Values List
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
             </div>
           )}
+          <h2 className="text-primary-text mb-5 text-xl font-semibold md:mb-6">
+            {itemsInputMode === "inventory"
+              ? "Browse Inventory Items"
+              : "Browse Items"}
+          </h2>
+
+          <div
+            className="mb-8 w-full min-w-0"
+            data-component="calculator-items-panel"
+          >
+            {itemsInputMode === "picker" ? (
+              <TradeItemPickerV2
+                items={catalogItems}
+                useCatalogApi
+                onSelect={handleAddItem}
+                showAddToasts={false}
+                selectedItems={[...offeringItems, ...requestingItems]}
+                customTypes={[]}
+                onAddCustomType={() => {}}
+                allowOg
+                activeSide={pickerActiveSide}
+                onActiveSideChange={setPickerActiveSide}
+                showOfferRequestButtons
+                favoriteIds={favoriteIds}
+                onToggleFavorite={handleToggleFavorite}
+                multiSelectFilters
+                allowHyperShiftBundles
+              />
+            ) : (
+              <div>
+                {isAuthLoading ? (
+                  <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
+                    <p className="text-secondary-text text-sm">
+                      Loading your account...
+                    </p>
+                  </div>
+                ) : !isAuthenticated ? (
+                  <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
+                    <p className="text-secondary-text text-sm">
+                      Log in to load your Roblox inventory.
+                    </p>
+                    <div className="mt-4 flex justify-center">
+                      <Button
+                        type="button"
+                        onClick={() => setLoginModal({ open: true })}
+                      >
+                        Log In
+                      </Button>
+                    </div>
+                  </div>
+                ) : !hasValidRobloxId ? (
+                  <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
+                    <p className="text-secondary-text text-sm">
+                      Connect your Roblox account to load your inventory items.
+                    </p>
+                    <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                      <Button
+                        type="button"
+                        onClick={() => setLoginModal({ open: true })}
+                      >
+                        Connect Roblox
+                      </Button>
+                      <Link
+                        href="/inventories"
+                        prefetch={false}
+                        className="text-link text-sm"
+                      >
+                        View Inventories
+                      </Link>
+                    </div>
+                  </div>
+                ) : inventoryStatus === "loading" ? (
+                  <div className="animate-pulse">
+                    <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                      {Array.from({ length: 14 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="border-border-card bg-secondary-bg w-full rounded-lg border p-1.5 md:p-2"
+                        >
+                          <div className="mb-2">
+                            <div className="bg-quaternary-bg/70 mb-1.5 h-3 w-3/4 rounded" />
+                            <div className="flex gap-1">
+                              <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
+                              <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
+                            </div>
+                          </div>
+                          <div className="bg-quaternary-bg/70 mb-1.5 aspect-video w-full rounded-lg" />
+                          <div className="space-y-1">
+                            {Array.from({ length: 4 }).map((_, j) => (
+                              <div
+                                key={j}
+                                className="bg-tertiary-bg flex items-center justify-between rounded-lg p-1.5"
+                              >
+                                <div className="bg-quaternary-bg/70 h-3 w-10 rounded" />
+                                <div className="bg-quaternary-bg/70 h-5 w-14 rounded-md" />
+                              </div>
+                            ))}
+                          </div>
+                          <div className="mt-2 grid grid-cols-2 gap-1.5">
+                            <div className="bg-quaternary-bg/70 h-7 rounded-md" />
+                            <div className="bg-quaternary-bg/70 h-7 rounded-md" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : inventoryStatus === "error" ? (
+                  <InventoryLoadErrorNotice
+                    notFound={isInventoryNotFound(rawInventoryQuery.error)}
+                    message={inventoryError}
+                    onUseValuesList={() => onItemsInputModeChange?.("picker")}
+                  />
+                ) : inventoryItems.length === 0 ? (
+                  <div className="border-border-card bg-secondary-bg rounded-lg border p-6 text-center">
+                    <p className="text-secondary-text text-sm">
+                      No tradable inventory items found.
+                    </p>
+                  </div>
+                ) : (
+                  <TradeItemPickerV2
+                    items={catalogItems}
+                    onSelect={handleAddItem}
+                    showAddToasts={false}
+                    selectedItems={[...offeringItems, ...requestingItems]}
+                    customTypes={[]}
+                    onAddCustomType={() => {}}
+                    allowOg
+                    activeSide={pickerActiveSide}
+                    onActiveSideChange={setPickerActiveSide}
+                    showOfferRequestButtons
+                    inventoryCopies={inventoryCopies}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={handleToggleFavorite}
+                    multiSelectFilters
+                  />
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </details>
     </fieldset>
   );
 };

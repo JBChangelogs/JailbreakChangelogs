@@ -1283,20 +1283,22 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
             />
           </div>
 
-          <TradeSideActions
-            hasItems={offeringItems.length > 0 || requestingItems.length > 0}
-            onSwapSides={handleSwapSides}
-            onClearSides={handleClearSides}
-          />
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <TradeSideActions
+              hasItems={offeringItems.length > 0 || requestingItems.length > 0}
+              onSwapSides={handleSwapSides}
+              onClearSides={handleClearSides}
+            />
+          </div>
 
           {/* Offering Items */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <DroppableZone
               id="offering-drop-zone"
-              className="border-status-success bg-secondary-bg flex-1 rounded-lg border p-4 transition-colors"
-              activeClassName="border-status-success/80 bg-status-success/5 ring-2 ring-status-success/50"
+              className="border-border-card bg-secondary-bg min-w-0 flex-1 rounded-lg border p-4 transition-colors"
+              activeClassName="border-border-focus bg-button-info/5 ring-border-focus ring-2"
             >
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <TradeSideHeading
                   side="offering"
                   count={offeringItems.length}
@@ -1307,7 +1309,6 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
                     <UiButton
                       onClick={() => handleMirrorItems("offering")}
                       size="sm"
-                      className="bg-status-success/15 text-primary-text hover:bg-status-success/25"
                     >
                       <Icon
                         icon="heroicons:arrows-right-left"
@@ -1316,7 +1317,7 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
                       Mirror
                     </UiButton>
                   </TooltipTrigger>
-                  <TooltipContent>Mirror to requesting</TooltipContent>
+                  <TooltipContent>Mirror to You receive</TooltipContent>
                 </Tooltip>
               </div>
               <ItemGrid
@@ -1344,10 +1345,10 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
             {/* Requesting Items */}
             <DroppableZone
               id="requesting-drop-zone"
-              className="border-button-danger bg-secondary-bg flex-1 rounded-lg border p-4 transition-colors"
-              activeClassName="border-button-danger/80 bg-button-danger/5 ring-2 ring-button-danger/50"
+              className="border-border-card bg-secondary-bg min-w-0 flex-1 rounded-lg border p-4 transition-colors"
+              activeClassName="border-border-focus bg-button-info/5 ring-border-focus ring-2"
             >
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <TradeSideHeading
                   side="requesting"
                   count={requestingItems.length}
@@ -1358,7 +1359,6 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
                     <UiButton
                       onClick={() => handleMirrorItems("requesting")}
                       size="sm"
-                      className="bg-button-danger/15 text-primary-text hover:bg-button-danger/25"
                     >
                       <Icon
                         icon="heroicons:arrows-right-left"
@@ -1367,7 +1367,7 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
                       Mirror
                     </UiButton>
                   </TooltipTrigger>
-                  <TooltipContent>Mirror to offering</TooltipContent>
+                  <TooltipContent>Mirror to You give</TooltipContent>
                 </Tooltip>
               </div>
               <ItemGrid
@@ -1459,121 +1459,123 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
           </div>
 
           {/* Trade Item Picker */}
-          <div className="mt-8" data-component="trade-ad-item-picker">
-            {showItemSourceTabs && (
-              <Tabs
-                value={itemsInputMode}
-                onValueChange={(v) =>
-                  onItemsInputModeChange?.(v as "values" | "inventory")
-                }
-              >
-                <TabsList fullWidth>
-                  <TabsTrigger value="inventory" fullWidth>
-                    Inventory Items
-                  </TabsTrigger>
-                  <TabsTrigger value="values" fullWidth>
-                    Values List
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            )}
-
-            {showItemSourceTabs && isInventoryMode && inventoryModeGate && (
-              <div className="border-border-card bg-secondary-bg mt-6 rounded-lg border p-6 text-center">
-                <p className="text-secondary-text text-sm">
-                  {isAuthLoading
-                    ? "Loading your account..."
-                    : !isAuthenticated
-                      ? "Log in to use your inventory items."
-                      : "Connect your Roblox account to use your inventory items."}
-                </p>
-                {!isAuthLoading && (
-                  <div className="mt-4 flex justify-center">
-                    <UiButton onClick={() => setLoginModal({ open: true })}>
-                      {isAuthenticated ? "Connect Roblox" : "Log In"}
-                    </UiButton>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {showItemSourceTabs &&
-              isInventoryMode &&
-              !inventoryModeGate &&
-              inventoryStatus === "loading" && (
-                <div className="mt-6 animate-pulse">
-                  <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                    {Array.from({ length: 14 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="border-border-card bg-secondary-bg w-full rounded-lg border p-1.5 md:p-2"
-                      >
-                        <div className="mb-2">
-                          <div className="bg-quaternary-bg/70 mb-1.5 h-3 w-3/4 rounded" />
-                          <div className="flex gap-1">
-                            <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
-                            <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
-                          </div>
-                        </div>
-                        <div className="bg-quaternary-bg/70 mb-1.5 aspect-video w-full rounded-lg" />
-                        <div className="space-y-1">
-                          {Array.from({ length: 4 }).map((_, j) => (
-                            <div
-                              key={j}
-                              className="bg-tertiary-bg flex items-center justify-between rounded-lg p-1.5"
-                            >
-                              <div className="bg-quaternary-bg/70 h-3 w-10 rounded" />
-                              <div className="bg-quaternary-bg/70 h-5 w-14 rounded-md" />
-                            </div>
-                          ))}
-                        </div>
-                        <div className="mt-2 grid grid-cols-2 gap-1.5">
-                          <div className="bg-quaternary-bg/70 h-7 rounded-md" />
-                          <div className="bg-quaternary-bg/70 h-7 rounded-md" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          <details
+            open
+            className="border-border-card bg-secondary-bg mt-8 min-w-0 rounded-lg border"
+          >
+            <summary className="text-primary-text focus-visible:ring-border-focus cursor-pointer rounded-lg p-4 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none">
+              Browse items
+              <span className="text-secondary-text ml-2 font-normal">
+                Values list & inventory
+              </span>
+            </summary>
+            <div
+              className="border-border-card border-t p-4"
+              data-component="trade-ad-item-picker"
+            >
+              {showItemSourceTabs && (
+                <Tabs
+                  value={itemsInputMode}
+                  onValueChange={(v) =>
+                    onItemsInputModeChange?.(v as "values" | "inventory")
+                  }
+                >
+                  <TabsList fullWidth>
+                    <TabsTrigger value="inventory" fullWidth>
+                      Inventory Items
+                    </TabsTrigger>
+                    <TabsTrigger value="values" fullWidth>
+                      Values List
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
               )}
 
-            {showItemSourceTabs &&
-              isInventoryMode &&
-              !inventoryModeGate &&
-              inventoryStatus === "error" && (
-                <InventoryLoadErrorNotice
-                  notFound={inventoryNotFound}
-                  message={inventoryError}
-                  onUseValuesList={() => onItemsInputModeChange?.("values")}
-                  className="mt-6"
-                />
-              )}
-
-            {showItemSourceTabs &&
-              isInventoryMode &&
-              !inventoryModeGate &&
-              inventoryStatus === "loaded" &&
-              items.length === 0 &&
-              !useCatalogApi && (
+              {showItemSourceTabs && isInventoryMode && inventoryModeGate && (
                 <div className="border-border-card bg-secondary-bg mt-6 rounded-lg border p-6 text-center">
                   <p className="text-secondary-text text-sm">
-                    No tradable inventory items found.
+                    {isAuthLoading
+                      ? "Loading your account..."
+                      : !isAuthenticated
+                        ? "Log in to use your inventory items."
+                        : "Connect your Roblox account to use your inventory items."}
                   </p>
+                  {!isAuthLoading && (
+                    <div className="mt-4 flex justify-center">
+                      <UiButton onClick={() => setLoginModal({ open: true })}>
+                        {isAuthenticated ? "Connect Roblox" : "Log In"}
+                      </UiButton>
+                    </div>
+                  )}
                 </div>
               )}
 
-            {!showItemSourceTabs && items.length === 0 && !useCatalogApi && (
-              <div className="border-border-card bg-secondary-bg mt-6 rounded-lg border p-6 text-center">
-                <p className="text-secondary-text text-sm">
-                  Item list is unavailable right now. Try again later.
-                </p>
-              </div>
-            )}
+              {showItemSourceTabs &&
+                isInventoryMode &&
+                !inventoryModeGate &&
+                inventoryStatus === "loading" && (
+                  <div className="mt-6 animate-pulse">
+                    <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                      {Array.from({ length: 14 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="border-border-card bg-secondary-bg w-full rounded-lg border p-1.5 md:p-2"
+                        >
+                          <div className="mb-2">
+                            <div className="bg-quaternary-bg/70 mb-1.5 h-3 w-3/4 rounded" />
+                            <div className="flex gap-1">
+                              <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
+                              <div className="bg-quaternary-bg/70 h-4 w-10 rounded" />
+                            </div>
+                          </div>
+                          <div className="bg-quaternary-bg/70 mb-1.5 aspect-video w-full rounded-lg" />
+                          <div className="space-y-1">
+                            {Array.from({ length: 4 }).map((_, j) => (
+                              <div
+                                key={j}
+                                className="bg-tertiary-bg flex items-center justify-between rounded-lg p-1.5"
+                              >
+                                <div className="bg-quaternary-bg/70 h-3 w-10 rounded" />
+                                <div className="bg-quaternary-bg/70 h-5 w-14 rounded-md" />
+                              </div>
+                            ))}
+                          </div>
+                          <div className="mt-2 grid grid-cols-2 gap-1.5">
+                            <div className="bg-quaternary-bg/70 h-7 rounded-md" />
+                            <div className="bg-quaternary-bg/70 h-7 rounded-md" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-            {showItemSourceTabs &&
-              itemsInputMode === "values" &&
-              items.length === 0 &&
-              !useCatalogApi && (
+              {showItemSourceTabs &&
+                isInventoryMode &&
+                !inventoryModeGate &&
+                inventoryStatus === "error" && (
+                  <InventoryLoadErrorNotice
+                    notFound={inventoryNotFound}
+                    message={inventoryError}
+                    onUseValuesList={() => onItemsInputModeChange?.("values")}
+                    className="mt-6"
+                  />
+                )}
+
+              {showItemSourceTabs &&
+                isInventoryMode &&
+                !inventoryModeGate &&
+                inventoryStatus === "loaded" &&
+                items.length === 0 &&
+                !useCatalogApi && (
+                  <div className="border-border-card bg-secondary-bg mt-6 rounded-lg border p-6 text-center">
+                    <p className="text-secondary-text text-sm">
+                      No tradable inventory items found.
+                    </p>
+                  </div>
+                )}
+
+              {!showItemSourceTabs && items.length === 0 && !useCatalogApi && (
                 <div className="border-border-card bg-secondary-bg mt-6 rounded-lg border p-6 text-center">
                   <p className="text-secondary-text text-sm">
                     Item list is unavailable right now. Try again later.
@@ -1581,32 +1583,44 @@ export const TradeAdForm: React.FC<TradeAdFormProps> = ({
                 </div>
               )}
 
-            {(items.length > 0 || useCatalogApi) &&
-              (!showItemSourceTabs ||
-                itemsInputMode === "values" ||
-                (isInventoryMode &&
-                  !inventoryModeGate &&
-                  inventoryStatus === "loaded")) && (
-                <TradeItemPickerV2
-                  items={items}
-                  useCatalogApi={useCatalogApi}
-                  onSelect={handleAddItem}
-                  showAddToasts={false}
-                  onAddCustomType={handleAddCustomType}
-                  customTypes={CUSTOM_TRADE_TYPES.map((customType) => ({
-                    id: customType.id,
-                    label: customType.label,
-                  }))}
-                  selectedItems={[...offeringItems, ...requestingItems]}
-                  activeSide={pickerActiveSide}
-                  onActiveSideChange={setPickerActiveSide}
-                  showOfferRequestButtons
-                  inventoryCopies={inventoryCopies}
-                  favoriteIds={favoriteIds}
-                  onToggleFavorite={onToggleFavorite}
-                />
-              )}
-          </div>
+              {showItemSourceTabs &&
+                itemsInputMode === "values" &&
+                items.length === 0 &&
+                !useCatalogApi && (
+                  <div className="border-border-card bg-secondary-bg mt-6 rounded-lg border p-6 text-center">
+                    <p className="text-secondary-text text-sm">
+                      Item list is unavailable right now. Try again later.
+                    </p>
+                  </div>
+                )}
+
+              {(items.length > 0 || useCatalogApi) &&
+                (!showItemSourceTabs ||
+                  itemsInputMode === "values" ||
+                  (isInventoryMode &&
+                    !inventoryModeGate &&
+                    inventoryStatus === "loaded")) && (
+                  <TradeItemPickerV2
+                    items={items}
+                    useCatalogApi={useCatalogApi}
+                    onSelect={handleAddItem}
+                    showAddToasts={false}
+                    onAddCustomType={handleAddCustomType}
+                    customTypes={CUSTOM_TRADE_TYPES.map((customType) => ({
+                      id: customType.id,
+                      label: customType.label,
+                    }))}
+                    selectedItems={[...offeringItems, ...requestingItems]}
+                    activeSide={pickerActiveSide}
+                    onActiveSideChange={setPickerActiveSide}
+                    showOfferRequestButtons
+                    inventoryCopies={inventoryCopies}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={onToggleFavorite}
+                  />
+                )}
+            </div>
+          </details>
         </div>
 
         {/* Drag Overlay */}

@@ -36,13 +36,8 @@ export const TradeSidePanel: React.FC<TradeSidePanelProps> = ({
   getSelectedValue,
   onMirror,
 }) => {
-  const isOffering = side === "offering";
-  const sideColor = isOffering ? "status-success" : "button-danger";
-
   return (
-    <div
-      className={`border-${sideColor} bg-secondary-bg flex-1 rounded-lg border p-4 transition-colors`}
-    >
+    <div className="border-border-card bg-secondary-bg min-w-0 flex-1 rounded-lg border p-4">
       <div className="mb-4 flex items-center justify-between gap-3">
         <TradeSideHeading
           side={side}
@@ -57,7 +52,7 @@ export const TradeSidePanel: React.FC<TradeSidePanelProps> = ({
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top">
-            <p>{`Mirror to ${isOffering ? "You receive" : "You give"}`}</p>
+            <p>{`Mirror to ${side === "offering" ? "You receive" : "You give"}`}</p>
           </TooltipContent>
         </Tooltip>
       </div>
@@ -70,7 +65,6 @@ export const TradeSidePanel: React.FC<TradeSidePanelProps> = ({
         onValueTypeChange={onValueTypeChange}
         getSelectedValueType={getSelectedValueType}
         getSelectedValue={getSelectedValue}
-        side={side}
       />
     </div>
   );

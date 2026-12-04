@@ -33,7 +33,6 @@ interface CalculatorItemGridProps {
   ) => void;
   getSelectedValueType?: (item: TradeItem) => "cash" | "duped";
   getSelectedValue?: (item: TradeItem) => number;
-  side?: "offering" | "requesting";
 }
 
 interface ItemGroup {
@@ -51,13 +50,7 @@ export const CalculatorItemGrid: React.FC<CalculatorItemGridProps> = ({
   onValueTypeChange,
   getSelectedValueType,
   getSelectedValue,
-  side,
 }) => {
-  const isOffering = side === "offering";
-  const borderColor = isOffering
-    ? "border-status-success/30 hover:border-status-success/60"
-    : "border-button-danger/30 hover:border-button-danger/60";
-
   // Same item + same clean/duped condition merges into a single card with a
   // qty stepper, instead of one card per instance cluttering the grid.
   const groups: ItemGroup[] = [];
@@ -273,12 +266,12 @@ export const CalculatorItemGrid: React.FC<CalculatorItemGridProps> = ({
       >
         <button
           type="button"
-          className={`border-border-card bg-tertiary-bg hover:border-border-focus flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border-2 border-dashed p-3 text-center transition-colors ${items.length === 0 ? "min-h-54 flex-col" : "mt-3 min-h-11"} ${borderColor}`}
+          className={`border-border-card bg-tertiary-bg hover:border-border-focus flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border-2 border-dashed p-3 text-center transition-colors ${items.length === 0 ? "min-h-36 flex-col" : "mt-3 min-h-11"}`}
           aria-label={items.length === 0 ? "Add item" : "Add another item"}
         >
           <Icon icon="heroicons:plus" className="text-primary-text h-5 w-5" />
           <span className="text-primary-text text-xs font-medium">
-            {items.length === 0 ? "No items selected" : "Add item"}
+            Add item
           </span>
           {items.length === 0 && (
             <span className="text-secondary-text text-xs">

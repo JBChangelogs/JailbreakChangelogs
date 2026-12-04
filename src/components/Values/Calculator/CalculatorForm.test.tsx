@@ -275,6 +275,18 @@ test.each(["success", "expired", "cancelled"])(
       shareCode: "shared-code",
     });
     expect(tree.props.disabled).toBe(true);
+    const browse = elements(tree).find((element) => element.type === "details");
+    expect(browse).toBeDefined();
+    expect(browse!.props.open).toBe(true);
+    expect(
+      elements(browse).some(
+        (element) =>
+          element.props["data-component"] === "calculator-items-panel",
+      ),
+    ).toBe(true);
+    expect(
+      elements(tree).filter((element) => element.props.onMirror),
+    ).toHaveLength(2);
     const cleanups = effects.map((effect) => effect());
     const offering = [{ id: 123, instanceId: "offering" }];
     const requesting = [{ id: 456, instanceId: "requesting" }];

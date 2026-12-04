@@ -17,10 +17,28 @@ function nodes(value: unknown): Node[] {
 }
 
 const items: TradeItem[] = [
-  { id: 1, name: "Manga", type: "Texture", cash_value: "10M" },
-  { id: 2, name: "Manta", type: "Vehicle", cash_value: "1M" },
+  {
+    id: 1,
+    name: "Manga",
+    type: "Texture",
+    cash_value: "10M",
+    duped_value: "8M",
+  },
+  {
+    id: 2,
+    name: "Manta",
+    type: "Vehicle",
+    cash_value: "1M",
+    duped_value: "500K",
+  },
   { id: 3, name: "Manga", type: "Weapon Skin", cash_value: "100K" },
-  { id: 4, name: "Manta Ray", type: "Spoiler", cash_value: "20M" },
+  {
+    id: 4,
+    name: "Manta Ray",
+    type: "Spoiler",
+    cash_value: "20M",
+    duped_value: "2M",
+  },
   { id: 5, name: "Manta", type: "Furniture", cash_value: "100M", tradable: 0 },
 ].map((item) => ({
   duped_value: "N/A",
@@ -30,7 +48,7 @@ const items: TradeItem[] = [
   ...item,
 }));
 
-function setup(useCatalogApi = false) {
+function setup(useCatalogApi = false, allowOg = false) {
   const state: unknown[] = [];
   let cursor = 0;
   const selected: TradeItem[] = [];
@@ -90,6 +108,7 @@ function setup(useCatalogApi = false) {
         onSelect: (item) => selected.push(item),
         children: null,
         useCatalogApi,
+        allowOg,
       }),
     );
   };
@@ -97,6 +116,21 @@ function setup(useCatalogApi = false) {
   const input = () => tree.find((node) => node.type === "input")!;
   return {
     selected,
+    tree: () => tree,
+    condition: (value: string) => {
+      const selector = tree.find(
+        (node) => node.type === "Tabs" && node.props.radio,
+      );
+      (selector!.props.onValueChange as (value: string) => void)(value);
+      tree = render();
+    },
+    clickResult: (index: number) => {
+      const row = tree.filter(
+        (node) => node.type === "button" && node.props.onClick,
+      )[index];
+      (row.props.onClick as () => void)();
+      tree = render();
+    },
     search: (value: string) => {
       (input().props.onChange as (event: unknown) => void)({
         target: { value },
@@ -159,4 +193,73 @@ test("empty search and equal-rank matches retain cash order; fuzzy results remai
   picker.key("ArrowDown");
   picker.key("Enter");
   expect(picker.selected.map((item) => item.id)).toEqual([4]);
+});
+
+for (const useCatalogApi of [false, true]) {
+  test(`one shared condition selector applies to click and Enter picks (catalog: ${useCatalogApi})`, () => {
+    const picker = setup(useCatalogApi, true);
+    expect(
+      picker.tree().filter((node) => node.type === "TabsList"),
+    ).toHaveLength(1);
+    expect(
+      picker.tree().find((node) => node.type === "TabsList")?.props[
+        "aria-label"
+      ],
+    ).toBe("Item condition");
+    expect(
+      picker
+        .tree()
+        .filter((node) => node.type === "TabsTrigger")
+        .map((node) => node.props.value),
+    ).toEqual(["clean", "duped", "og"]);
+
+    picker.condition("duped");
+    picker.search("Manta");
+    picker.key("Enter");
+    expect(picker.selected[0]).toMatchObject({
+      id: 2,
+      isDuped: true,
+      isOG: false,
+    });
+    picker.clickResult(0);
+    expect(picker.selected[1]).toMatchObject({ isDuped: true, isOG: false });
+
+    picker.condition("og");
+    picker.clickResult(0);
+    expect(picker.selected[2]).toMatchObject({ isDuped: false, isOG: true });
+    picker.condition("clean");
+    picker.key("Enter");
+    expect(picker.selected[3]).toMatchObject({ isDuped: false, isOG: false });
+  });
+}
+
+test("OG is omitted when the caller does not support it", () => {
+  const picker = setup();
+  expect(
+    picker
+      .tree()
+      .filter((node) => node.type === "TabsTrigger")
+      .map((node) => node.props.value),
+  ).toEqual(["clean", "duped"]);
+});
+
+test("Duped mode displays and sorts by duped values, including unavailable values", () => {
+  const picker = setup();
+  picker.condition("duped");
+  expect(picker.resultNames()).toEqual([
+    "Manga",
+    "Manta Ray",
+    "Manta",
+    "Manga",
+  ]);
+  const values = picker
+    .tree()
+    .filter((node) => node.type === "button" && node.props.onClick)
+    .map(
+      (row) =>
+        nodes(row.props.children)
+          .filter((node) => node.type === "span")
+          .at(-1)?.props.children,
+    );
+  expect(values).toEqual(["8,000,000", "2,000,000", "500,000", "N/A"]);
 });

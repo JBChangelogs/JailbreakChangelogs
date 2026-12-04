@@ -53,7 +53,7 @@ export const TradeSummaryBar: React.FC<TradeSummaryBarProps> = ({
 
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-status-success text-xs font-medium tracking-wide uppercase">
+          <p className="text-secondary-text text-xs font-medium tracking-wide uppercase">
             {offeringLabel}{" "}
             <span className="text-secondary-text normal-case">
               ({offeringCount})
@@ -74,7 +74,7 @@ export const TradeSummaryBar: React.FC<TradeSummaryBarProps> = ({
         </div>
 
         <div className="min-w-0 flex-1 text-right">
-          <p className="text-button-danger text-xs font-medium tracking-wide uppercase">
+          <p className="text-secondary-text text-xs font-medium tracking-wide uppercase">
             {requestingLabel}{" "}
             <span className="text-secondary-text normal-case">
               ({requestingCount})

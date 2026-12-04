@@ -111,3 +111,68 @@ test("side headers show direction, item count, and total", () => {
   expect(receive).toContain("147,000,000");
   expect(receive).toContain("rotate-135");
 });
+
+test("adding without quick-add expands the catalog before scrolling to it", async () => {
+  const documentDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "document",
+  );
+  const windowDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "window",
+  );
+  let expanded = false;
+  let activated = false;
+  let scrolled = false;
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: {
+      querySelector: () => ({
+        closest: () => ({
+          setAttribute: () => {
+            expanded = true;
+          },
+        }),
+        getBoundingClientRect: () => {
+          expect(expanded).toBe(true);
+          return { top: 300 };
+        },
+      }),
+    },
+  });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      scrollY: 100,
+      scrollTo: (options: { top: number }) => {
+        expect(options.top).toBe(260);
+        scrolled = true;
+      },
+    },
+  });
+  try {
+    const controls = buttons(
+      await ItemGrid({
+        items: [],
+        title: "Offering",
+        onEmptyActivate: () => {
+          activated = true;
+        },
+      }),
+    );
+    controls
+      .find((control) => control["aria-label"] === "Add item")
+      ?.onClick?.();
+    expect(activated).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(scrolled).toBe(true);
+  } finally {
+    for (const [key, descriptor] of [
+      ["document", documentDescriptor],
+      ["window", windowDescriptor],
+    ] as const) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
+});

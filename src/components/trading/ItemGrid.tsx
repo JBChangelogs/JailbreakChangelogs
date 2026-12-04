@@ -79,11 +79,6 @@ export const ItemGrid: React.FC<ItemGridProps> = ({
   emptyScrollTargetSelector = '[data-component="available-items-grid"]',
   emptyScrollOffsetPx = 140,
 }) => {
-  const isOffering = title.toLowerCase() === "offering";
-  const borderColor = isOffering
-    ? "border-status-success/30 hover:border-status-success/60"
-    : "border-status-error/30 hover:border-status-error/60";
-
   const activateAdd = () => {
     if (disableInteraction) return;
     onEmptyActivate?.();
@@ -91,6 +86,7 @@ export const ItemGrid: React.FC<ItemGridProps> = ({
     setTimeout(() => {
       const target = document.querySelector(emptyScrollTargetSelector);
       if (target) {
+        target.closest("details")?.setAttribute("open", "");
         const top =
           target.getBoundingClientRect().top +
           (window.scrollY || window.pageYOffset) -
@@ -118,12 +114,13 @@ export const ItemGrid: React.FC<ItemGridProps> = ({
     return renderAddControl(
       <button
         type="button"
-        className={`w-full rounded-lg border-2 border-dashed p-6 text-center transition-colors ${variant === "compact" ? "bg-secondary-bg/50 hover:bg-secondary-bg" : "bg-tertiary-bg"} ${borderColor} ${
+        className={`border-border-card hover:border-border-focus w-full rounded-lg border-2 border-dashed p-6 text-center transition-colors ${variant === "compact" ? "bg-secondary-bg/50 hover:bg-secondary-bg" : "bg-tertiary-bg min-h-36"} ${
           disableInteraction
             ? "cursor-not-allowed opacity-60"
             : "cursor-pointer"
         }`}
         onClick={onQuickAdd ? undefined : activateAdd}
+        aria-label="Add item"
         disabled={disableInteraction}
         onKeyDown={(e) => {
           if (disableInteraction || onQuickAdd) return;
@@ -148,9 +145,7 @@ export const ItemGrid: React.FC<ItemGridProps> = ({
             />
           </svg>
         </div>
-        <p className="text-secondary-text text-sm font-medium">
-          No items selected
-        </p>
+        <p className="text-secondary-text text-sm font-medium">Add item</p>
         <p className="text-secondary-text/70 mt-1 text-xs">
           {onQuickAdd ? "Search for an item to add it" : "Browse items here"}
         </p>
@@ -364,7 +359,7 @@ export const ItemGrid: React.FC<ItemGridProps> = ({
               type="button"
               onClick={onQuickAdd ? undefined : activateAdd}
               disabled={disableInteraction}
-              className={`border-border-card hover:border-border-focus flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed transition-colors ${variant === "compact" ? "bg-secondary-bg/50 hover:bg-secondary-bg h-full min-h-32" : "bg-tertiary-bg aspect-video"} ${borderColor} ${
+              className={`border-border-card hover:border-border-focus flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed transition-colors ${variant === "compact" ? "bg-secondary-bg/50 hover:bg-secondary-bg h-full min-h-32" : "bg-tertiary-bg aspect-video"} ${
                 disableInteraction
                   ? "cursor-not-allowed opacity-60"
                   : "cursor-pointer"

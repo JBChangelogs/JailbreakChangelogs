@@ -31,7 +31,7 @@ import {
   getTextSearchRank,
   matchesTextSearch,
 } from "@/utils/helpers/itemSearch";
-import { sortByValueSort } from "@/utils/trading/values";
+import { formatFullValue, sortByValueSort } from "@/utils/trading/values";
 import {
   getTradeItemImagePath,
   matchesCategoryFilterSort,
@@ -91,9 +91,7 @@ export const QuickAddPopover: React.FC<QuickAddPopoverProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [filterSort, setFilterSort] = useState<FilterSort>("name-all-items");
   const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const [conditionsByItem, setConditionsByItem] = useState<
-    Record<string, ItemCondition>
-  >({});
+  const [condition, setCondition] = useState<ItemCondition>("clean");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(
     null,
@@ -122,17 +120,27 @@ export const QuickAddPopover: React.FC<QuickAddPopoverProps> = ({
         matchesTextSearch([item.name, item.type], searchQuery) &&
         matchesCategoryFilterSort(item, filterSort),
     );
-    const sorted = sortByValueSort(matched, "cash-desc", {
-      getCashValue: (item) => item.cash_value ?? "N/A",
-      getDupedValue: (item) => item.duped_value ?? "N/A",
-      getDemand: (item) => item.demand,
-    });
+    const sorted = sortByValueSort(
+      matched,
+      condition === "duped" ? "duped-desc" : "cash-desc",
+      {
+        getCashValue: (item) => item.cash_value ?? "N/A",
+        getDupedValue: (item) => item.duped_value ?? "N/A",
+        getDemand: (item) => item.demand,
+      },
+    );
     return sorted.sort(
       (a, b) =>
         getTextSearchRank([a.name, a.type], searchQuery) -
         getTextSearchRank([b.name, b.type], searchQuery),
     );
-  }, [visibleItems, searchQuery, filterSort, allowHyperShiftBundles]);
+  }, [
+    visibleItems,
+    searchQuery,
+    filterSort,
+    allowHyperShiftBundles,
+    condition,
+  ]);
 
   useSearchTracking(
     "trade_picker",
@@ -148,16 +156,11 @@ export const QuickAddPopover: React.FC<QuickAddPopoverProps> = ({
     overscan: 5,
   });
 
-  const getCondition = (item: TradeItem): ItemCondition =>
-    conditionsByItem[`${item.id}-${item.name}`] ??
-    (item.isDuped ? "duped" : allowOg && item.isOG ? "og" : "clean");
-
   const conditionOptions: ItemCondition[] = allowOg
     ? ["clean", "duped", "og"]
     : ["clean", "duped"];
 
   const handlePick = (item: TradeItem) => {
-    const condition = getCondition(item);
     setOpen(false);
     onSelect({
       ...item,
@@ -221,17 +224,48 @@ export const QuickAddPopover: React.FC<QuickAddPopoverProps> = ({
                 if (picked) handlePick(picked);
               }
             }}
+            aria-label="Search items"
             placeholder="Search item..."
             className="text-primary-text placeholder-secondary-text w-full bg-transparent text-sm focus:outline-none"
           />
         </div>
 
-        <div className="border-border-card shrink-0 border-b p-2">
+        <div className="border-border-card flex shrink-0 flex-wrap items-center gap-2 border-b p-2">
+          <Tabs
+            radio
+            value={condition}
+            className="shrink-0"
+            onValueChange={(value) => {
+              setCondition(value as ItemCondition);
+              setHighlightedIndex(0);
+              scrollElement?.scrollTo({ top: 0 });
+            }}
+          >
+            <TabsList
+              data-variant="filled"
+              aria-label="Item condition"
+              className="border-border-card bg-tertiary-bg h-9 gap-0.5 rounded-lg border p-0.5"
+            >
+              {conditionOptions.map((option) => (
+                <TabsTrigger
+                  key={option}
+                  value={option}
+                  className="px-2 py-1 text-xs leading-none"
+                >
+                  {option === "og"
+                    ? "OG"
+                    : option === "duped"
+                      ? "Duped"
+                      : "Clean"}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="border-border-card bg-tertiary-bg text-primary-text hover:border-border-focus flex h-9 w-full cursor-pointer items-center justify-between rounded-lg border px-3 text-xs transition-colors focus:outline-none"
+                className="border-border-card bg-tertiary-bg text-primary-text hover:border-border-focus focus-visible:ring-border-focus flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 aria-label="Filter by category"
               >
                 <span className="truncate">{filterLabel}</span>
@@ -303,19 +337,6 @@ export const QuickAddPopover: React.FC<QuickAddPopoverProps> = ({
                 const index = virtualItem.index;
                 const item = results[index];
                 const itemKey = `${item.id}-${item.name}`;
-                const condition = getCondition(item);
-                const conditionColor =
-                  condition === "clean"
-                    ? "var(--color-status-success)"
-                    : condition === "duped"
-                      ? "var(--color-status-error)"
-                      : "#FFD700";
-                const conditionTextColor =
-                  condition === "clean"
-                    ? "var(--color-button-success-text)"
-                    : condition === "duped"
-                      ? "var(--color-button-danger-text)"
-                      : "#000";
                 return (
                   <div
                     key={itemKey}
@@ -352,51 +373,14 @@ export const QuickAddPopover: React.FC<QuickAddPopoverProps> = ({
                         withContainer={false}
                         className="h-4 w-4 shrink-0"
                       />
+                      <span className="text-secondary-text ml-auto shrink-0 text-xs font-semibold tabular-nums">
+                        {formatFullValue(
+                          condition === "duped"
+                            ? item.duped_value
+                            : item.cash_value,
+                        )}
+                      </span>
                     </button>
-                    <Tabs
-                      radio
-                      value={condition}
-                      className="shrink-0"
-                      onValueChange={(value) => {
-                        setConditionsByItem((current) => ({
-                          ...current,
-                          [itemKey]: value as ItemCondition,
-                        }));
-                      }}
-                      style={
-                        {
-                          "--color-button-info": conditionColor,
-                          "--color-border-focus": conditionColor,
-                          "--color-form-button-text": conditionTextColor,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <TabsList
-                        data-variant="filled"
-                        aria-label={`Condition for ${item.name}`}
-                        className="border-border-card bg-tertiary-bg gap-0.5 rounded-lg border p-0.5"
-                      >
-                        {conditionOptions.map((option) => (
-                          <TabsTrigger
-                            key={option}
-                            value={option}
-                            onClick={() => searchInputRef.current?.focus()}
-                            aria-label={
-                              option === "og"
-                                ? `Mark ${item.name} as OG`
-                                : `Use ${option} value for ${item.name}`
-                            }
-                            className="px-2 py-1 text-[10px] leading-none"
-                          >
-                            {option === "og"
-                              ? "OG"
-                              : option === "duped"
-                                ? "Duped"
-                                : "Clean"}
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
-                    </Tabs>
                   </div>
                 );
               })}
