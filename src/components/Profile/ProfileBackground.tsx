@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MotionSafeImage } from "@/components/ui/MotionSafeImage";
 
 /**
  * A supporter's custom background, fixed behind the whole profile. The image
@@ -13,7 +13,7 @@ export function ProfileBackground({ src }: { src: string }) {
     >
       {/* Keep the image crop stable while mobile browser toolbars hide. */}
       <div className="fixed inset-0 h-lvh md:h-auto">
-        <Image
+        <MotionSafeImage
           src={src}
           alt=""
           fill

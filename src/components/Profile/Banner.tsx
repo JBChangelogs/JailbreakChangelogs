@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Image from "next/image";
+import { MotionSafeImage } from "@/components/ui/MotionSafeImage";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import { cn } from "@/lib/utils";
 import {
@@ -69,7 +69,7 @@ export const Banner = ({
       }
       key={userId}
     >
-      <Image
+      <MotionSafeImage
         placeholder={IMAGE_PLACEHOLDER}
         src={src}
         onError={src === primary ? () => setFailedUrl(primary) : undefined}
