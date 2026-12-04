@@ -111,7 +111,6 @@ function ItemCard({
   useEffect(() => {
     if (isDriftItem(item.type) && videoRef.current) {
       if (isHovered) {
-        // Handle video play promise properly to avoid race conditions
         const playPromise = videoRef.current.play();
         if (playPromise !== undefined) {
           playPromise.catch((error) => {
@@ -187,14 +186,12 @@ function ItemCard({
       audioRef.current.currentTime = 0;
       setIsPlaying(false);
 
-      // Add a small delay to prevent race conditions
       setTimeout(() => {
         if (audioRef.current && !audioRef.current.paused) {
           audioRef.current.pause();
         }
       }, 150);
     } else {
-      // Check if audio is truly ready to play
       const isAudioReady =
         audioRef.current.currentTime > 0 &&
         !audioRef.current.paused &&
@@ -202,10 +199,8 @@ function ItemCard({
         audioRef.current.readyState > audioRef.current.HAVE_CURRENT_DATA;
 
       if (!isAudioReady) {
-        // Reset the audio to start
         audioRef.current.currentTime = 0;
 
-        // Use a promise to handle play() properly and avoid race conditions
         const playPromise = audioRef.current.play();
 
         if (playPromise !== undefined) {
@@ -222,7 +217,6 @@ function ItemCard({
     }
   };
 
-  // Cleanup audio on unmount
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -235,7 +229,6 @@ function ItemCard({
 
   const currentItemData = item;
 
-  // Use optimized real-time relative date for last updated timestamp
   const relativeTime = useOptimizedRealTimeRelativeDate(
     currentItemData.last_updated,
     `item-${item.id}`,
@@ -275,7 +268,7 @@ function ItemCard({
   return (
     <div className="h-full w-full">
       <div
-        className="group border-border-card border-b-border-card bg-secondary-bg relative flex h-full cursor-pointer flex-col overflow-hidden rounded-lg border-2 transition-all duration-300 hover:shadow-lg"
+        className="group border-border-card border-b-border-card bg-secondary-bg hover:bg-tertiary-bg relative flex h-full cursor-pointer flex-col overflow-hidden rounded-lg border-2 transition-all duration-300 hover:shadow-lg"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -448,7 +441,7 @@ function ItemCard({
               {item.notes &&
                 item.notes !== "N/A" &&
                 item.notes.trim() !== "" && (
-                  <div className="relative z-20 hidden shrink-0 lg:block">
+                  <div className="relative z-20 hidden shrink-0 transform-gpu lg:block">
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <div className="border-border-card bg-tertiary-bg hover:bg-quaternary-bg text-secondary-text hover:text-primary-text flex cursor-help items-center justify-center rounded-md border p-1 transition-colors duration-200">
@@ -482,7 +475,7 @@ function ItemCard({
                       <span
                         tabIndex={0}
                         aria-label={`Placement limit: ${placementLimit}`}
-                        className="text-secondary-text border-border-card bg-tertiary-bg relative z-20 inline-flex h-5 cursor-help items-center gap-1 rounded-md border px-1.5 text-[10px] leading-none whitespace-nowrap sm:h-6 sm:px-2.5 sm:text-xs"
+                        className="text-secondary-text border-border-card bg-tertiary-bg group-hover:bg-quaternary-bg group-hover:border-quaternary-text/50 relative z-20 inline-flex h-5 cursor-help items-center gap-1 rounded-md border px-1.5 text-[10px] leading-none whitespace-nowrap transition-colors sm:h-6 sm:px-2.5 sm:text-xs"
                       >
                         Limit:{" "}
                         <span className="font-semibold">{placementLimit}</span>
@@ -496,7 +489,7 @@ function ItemCard({
                 )}
               {(currentItemData.tradable === 0 ||
                 currentItemData.tradable === false) && (
-                <span className="text-primary-text border-border-card bg-tertiary-bg/40 inline-flex h-5 items-center rounded-md border px-1.5 text-[10px] leading-none font-medium backdrop-blur-xl sm:h-6 sm:px-2.5 sm:text-xs">
+                <span className="text-primary-text border-border-card bg-tertiary-bg/40 group-hover:bg-quaternary-bg group-hover:border-quaternary-text/50 inline-flex h-5 items-center rounded-md border px-1.5 text-[10px] leading-none font-medium backdrop-blur-xl transition-colors sm:h-6 sm:px-2.5 sm:text-xs">
                   {currentItemData.id === 713
                     ? "Reference Only"
                     : "Non-Tradable"}
@@ -549,7 +542,7 @@ function ItemCard({
 
           <div className="space-y-1 sm:space-y-2">
             {isValuesPage ? (
-              <div className="border-border-card bg-tertiary-bg grid grid-cols-2 rounded-lg border">
+              <div className="border-border-card bg-tertiary-bg group-hover:bg-quaternary-bg group-hover:border-quaternary-text/50 grid grid-cols-2 rounded-lg border transition-colors">
                 <div className="flex min-w-0 flex-col gap-1 p-1.5 sm:gap-1.5 sm:p-3">
                   <span className="text-primary-text text-xs font-semibold">
                     Clean
@@ -588,7 +581,7 @@ function ItemCard({
                     </span>
                   </div>
                 </div>
-                <div className="border-border-card flex min-w-0 flex-col gap-1 border-l p-1.5 sm:gap-1.5 sm:p-3">
+                <div className="border-border-card group-hover:border-quaternary-text/50 flex min-w-0 flex-col gap-1 border-l p-1.5 transition-colors sm:gap-1.5 sm:p-3">
                   <span className="text-primary-text text-xs font-semibold">
                     Duped
                   </span>
@@ -629,7 +622,7 @@ function ItemCard({
               </div>
             ) : (
               <>
-                <div className="border-border-card bg-tertiary-bg flex items-center justify-between rounded-lg border p-1 sm:p-2.5">
+                <div className="border-border-card bg-tertiary-bg group-hover:bg-quaternary-bg group-hover:border-quaternary-text/50 flex items-center justify-between rounded-lg border p-1 transition-colors sm:p-2.5">
                   <span className="text-secondary-text text-xs font-medium whitespace-nowrap">
                     Cash Value
                   </span>
@@ -641,7 +634,7 @@ function ItemCard({
                   </span>
                 </div>
 
-                <div className="border-border-card bg-tertiary-bg flex items-center justify-between rounded-lg border p-1 sm:p-2.5">
+                <div className="border-border-card bg-tertiary-bg group-hover:bg-quaternary-bg group-hover:border-quaternary-text/50 flex items-center justify-between rounded-lg border p-1 transition-colors sm:p-2.5">
                   <span className="text-secondary-text text-xs font-medium whitespace-nowrap">
                     Duped Value
                   </span>
@@ -653,7 +646,7 @@ function ItemCard({
                   </span>
                 </div>
 
-                <div className="border-border-card bg-tertiary-bg grid grid-cols-2 rounded-lg border">
+                <div className="border-border-card bg-tertiary-bg group-hover:bg-quaternary-bg group-hover:border-quaternary-text/50 grid grid-cols-2 rounded-lg border transition-colors">
                   <div className="flex flex-col gap-1 p-1 sm:p-2.5">
                     <span className="text-secondary-text text-xs font-medium">
                       Demand
@@ -664,7 +657,7 @@ function ItemCard({
                       {demandLabel}
                     </span>
                   </div>
-                  <div className="border-border-card flex flex-col gap-1 border-l p-1 sm:p-2.5">
+                  <div className="border-border-card group-hover:border-quaternary-text/50 flex flex-col gap-1 border-l p-1 transition-colors sm:p-2.5">
                     <span className="text-secondary-text text-xs font-medium">
                       Duped
                     </span>
@@ -679,7 +672,7 @@ function ItemCard({
             )}
 
             {isValuesPage && (
-              <div className="border-border-card bg-tertiary-bg flex flex-col gap-1 rounded-lg border p-1 sm:p-2.5">
+              <div className="border-border-card bg-tertiary-bg group-hover:bg-quaternary-bg group-hover:border-quaternary-text/50 flex flex-col gap-1 rounded-lg border p-1 transition-colors sm:p-2.5">
                 <span className="text-secondary-text text-xs font-medium">
                   {itemTrends(currentItemData).length > 1 ? "Trends" : "Trend"}
                 </span>
