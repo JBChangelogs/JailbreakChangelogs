@@ -239,7 +239,7 @@ const MobileDrawer = memo(function MobileDrawer({
               </div>
             </div>
             <Icon
-              icon="material-symbols:chevron-right-rounded"
+              icon="heroicons:chevron-right"
               className="text-secondary-text h-4 w-4 shrink-0"
               inline={true}
             />
@@ -269,7 +269,7 @@ const MobileDrawer = memo(function MobileDrawer({
             >
               <div className="flex h-5 w-5 shrink-0 items-center justify-center">
                 <Icon
-                  icon="material-symbols:settings-rounded"
+                  icon="heroicons:cog-6-tooth-solid"
                   className="text-secondary-text h-5 w-5"
                   inline={true}
                 />
@@ -286,7 +286,7 @@ const MobileDrawer = memo(function MobileDrawer({
               >
                 <div className="flex h-5 w-5 shrink-0 items-center justify-center">
                   <Icon
-                    icon="mdi:flask-outline"
+                    icon="heroicons:beaker-solid"
                     className="text-secondary-text h-5 w-5"
                     inline={true}
                   />
@@ -303,7 +303,7 @@ const MobileDrawer = memo(function MobileDrawer({
             >
               <div className="flex h-5 w-5 shrink-0 items-center justify-center">
                 <Icon
-                  icon="heroicons:flag"
+                  icon="heroicons:flag-solid"
                   className="text-secondary-text h-5 w-5"
                   inline={true}
                 />
@@ -322,7 +322,7 @@ const MobileDrawer = memo(function MobileDrawer({
             >
               <div className="flex h-5 w-5 shrink-0 items-center justify-center">
                 <Icon
-                  icon="heroicons:exclamation-circle"
+                  icon="heroicons:bug-ant-solid"
                   className="text-secondary-text h-5 w-5"
                   inline={true}
                 />
@@ -339,7 +339,7 @@ const MobileDrawer = memo(function MobileDrawer({
             >
               <div className="flex h-5 w-5 shrink-0 items-center justify-center">
                 <Icon
-                  icon="material-symbols:logout-rounded"
+                  icon="heroicons:arrow-right-on-rectangle-solid"
                   className="text-button-danger h-5 w-5"
                   inline={true}
                 />
@@ -358,7 +358,7 @@ const MobileDrawer = memo(function MobileDrawer({
             className="text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none"
           >
             <Icon
-              icon="material-symbols:settings-rounded"
+              icon="heroicons:cog-6-tooth-solid"
               className="text-secondary-text h-5 w-5"
             />
             Settings
