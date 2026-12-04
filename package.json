@@ -54,7 +54,7 @@
     "he": "^1.2.0",
     "modern-gif": "^2.1.0",
     "motion": "^12.43.0",
-    "next": "^16.4.6",
+    "next": "16.5.0",
     "nextjs-toploader": "^3.9.17",
     "nuqs": "^2.10.3",
     "onnxruntime-web": "1.31.1",
