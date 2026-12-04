@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image, { type ImageProps } from "next/image";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
@@ -50,4 +50,38 @@ function FirstFrame({ src, alt, className, onError }: MotionSafeImageProps) {
       className={cn("absolute inset-0 size-full", className)}
     />
   );
+}
+
+/** Still first frame as a data URL; needs CORS, else keeps the original src. */
+export function useFirstFrameSrc(src: string | undefined, noReferrer = false) {
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const [frame, setFrame] = useState<{ src: string; url: string | null }>();
+
+  useEffect(() => {
+    if (!reduceMotion || !src) return;
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    if (noReferrer) img.referrerPolicy = "no-referrer";
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext("2d")?.drawImage(img, 0, 0);
+        setFrame({ src, url: canvas.toDataURL() });
+      } catch {
+        setFrame({ src, url: null });
+      }
+    };
+    img.onerror = () => setFrame({ src, url: null });
+    img.src = src;
+    return () => {
+      img.onload = null;
+      img.onerror = null;
+    };
+  }, [reduceMotion, src, noReferrer]);
+
+  if (!reduceMotion || !src) return { src, pending: false };
+  if (frame?.src !== src) return { src, pending: true };
+  return { src: frame.url ?? src, pending: false };
 }

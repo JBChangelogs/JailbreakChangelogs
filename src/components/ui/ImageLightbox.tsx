@@ -20,6 +20,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useFirstFrameSrc } from "@/components/ui/MotionSafeImage";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,6 +101,7 @@ export const ImageLightbox = ({
       : [];
   const activeImage =
     activeIndex === null ? undefined : lightboxImages[activeIndex];
+  const displayImage = useFirstFrameSrc(activeImage?.src, noReferrer);
 
   const resetMedia = useCallback(() => {
     setZoomSize(null);
@@ -589,7 +591,7 @@ export const ImageLightbox = ({
                 <Image
                   ref={imageRef}
                   placeholder={IMAGE_PLACEHOLDER}
-                  src={activeImage.src}
+                  src={displayImage.src ?? activeImage.src}
                   alt={activeImage.alt}
                   width={0}
                   height={0}
@@ -616,6 +618,7 @@ export const ImageLightbox = ({
                       ? "size-[min(80dvh,80vw)]"
                       : "h-auto w-auto max-w-[min(95vw,1400px)]",
                     zoomed ? "rounded-none" : previewRadius,
+                    displayImage.pending && "invisible",
                   )}
                 />
               </button>

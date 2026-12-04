@@ -115,6 +115,10 @@ test("lightbox actions follow the active image, handle failures and keep the pre
           };
         if (name === "@/lib/utils")
           return { cn: (...args: string[]) => args.join(" ") };
+        if (name === "@/components/ui/MotionSafeImage")
+          return {
+            useFirstFrameSrc: (src: string) => ({ src, pending: false }),
+          };
         return new Proxy({}, { get: (_, key) => String(key) });
       },
     },
