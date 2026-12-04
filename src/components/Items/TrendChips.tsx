@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { trendDescriptions } from "@/utils/trading/tradingDefinitions";
 import { TrendChip } from "@/components/Items/TrendChip";
 
-// One colored chip per trend; a single "Unknown" chip when the list is empty.
 export function TrendChips({
   trends,
   chipClassName,
@@ -64,6 +63,7 @@ export function SuggestionValueChange({
   suggested,
   format,
   size = "sm",
+  variant = "suggestions",
   className,
   valueClassName,
 }: {
@@ -71,6 +71,7 @@ export function SuggestionValueChange({
   suggested: SuggestionFieldValue | undefined;
   format?: (value: string) => string;
   size?: "sm" | "lg";
+  variant?: "suggestions" | "changes";
   className?: string;
   valueClassName?: string;
 }) {
@@ -78,7 +79,9 @@ export function SuggestionValueChange({
   return (
     <div className={cn("flex min-w-0 items-end gap-3 sm:gap-4", className)}>
       <div className="min-w-0">
-        <p className="text-secondary-text text-xs">Current</p>
+        <p className="text-secondary-text text-xs">
+          {variant === "changes" ? "Previous" : "Current"}
+        </p>
         <p
           className={cn(
             "text-secondary-text font-semibold tabular-nums line-through",
@@ -99,7 +102,9 @@ export function SuggestionValueChange({
         inline
       />
       <div className="min-w-0">
-        <p className="text-secondary-text text-xs">Suggested</p>
+        <p className="text-secondary-text text-xs">
+          {variant === "changes" ? "Updated" : "Suggested"}
+        </p>
         <p
           className={cn(
             "text-primary-text font-bold tabular-nums",

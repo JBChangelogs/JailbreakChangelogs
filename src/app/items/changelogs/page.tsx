@@ -236,7 +236,6 @@ export default function ValuesChangelogPage() {
                             aria-label={`View changelog #${changelog.id}`}
                           />
                           <div className="border-border-card bg-secondary-bg group-hover:border-border-focus rounded-xl border p-4 transition-colors duration-200">
-                            {/* Header */}
                             <div className="mb-3">
                               <div className="flex items-center gap-2">
                                 <h3 className="text-primary-text group-hover:text-link text-base font-bold transition-colors">
@@ -255,24 +254,18 @@ export default function ValuesChangelogPage() {
                                   {changelog.count}{" "}
                                   {changelog.count === 1 ? "change" : "changes"}
                                 </span>
-                                {Array.from(
-                                  new Set(
-                                    changelog.entries.map((e) => e.field),
-                                  ),
-                                )
-                                  .sort()
-                                  .map((field) => (
-                                    <span
-                                      key={field}
-                                      className={`${badgeBase} border-border-card bg-tertiary-bg text-primary-text`}
-                                    >
-                                      {fieldLabel(field)}
-                                    </span>
-                                  ))}
+                                <span className="text-secondary-text text-xs">
+                                  {Array.from(
+                                    new Set(
+                                      changelog.entries.map((e) => e.field),
+                                    ),
+                                  )
+                                    .sort()
+                                    .map(fieldLabel)
+                                    .join(", ")}
+                                </span>
                               </div>
                             </div>
-
-                            {/* Entry rows */}
                             <div className="divide-border-card/50 flex flex-col divide-y">
                               {visibleEntries.map((entry) => {
                                 const color = getCategoryColor(entry.item.type);
@@ -284,7 +277,6 @@ export default function ValuesChangelogPage() {
                                     key={entry.id}
                                     className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
                                   >
-                                    {/* Row 1: item name + badges */}
                                     <div className="flex flex-wrap items-center gap-1.5">
                                       <Link
                                         href={`/item/${encodeURIComponent(entry.item.type)}/${encodeURIComponent(entry.item.name)}?tab=changes`}
@@ -309,15 +301,12 @@ export default function ValuesChangelogPage() {
                                         {entry.item.type}
                                       </span>
                                     </div>
-
-                                    {/* Row 2: old → new + votes */}
                                     <div className="flex flex-wrap items-end gap-3">
                                       <SuggestionValueChange
+                                        variant="changes"
                                         current={entry.current_value}
                                         suggested={entry.suggested_value}
                                       />
-
-                                      {/* Votes */}
                                       <div className="border-border-card ml-auto flex items-stretch overflow-hidden rounded-lg border">
                                         <div className="bg-button-success/10 flex items-center gap-1 px-2 py-1">
                                           <Icon
@@ -353,8 +342,6 @@ export default function ValuesChangelogPage() {
                                 {remaining === 1 ? "change" : "changes"} →
                               </p>
                             )}
-
-                            {/* Contributors */}
                             {(() => {
                               const seen = new Set<string>();
                               const contributors = changelog.entries.reduce<
@@ -405,8 +392,6 @@ export default function ValuesChangelogPage() {
                                 </div>
                               );
                             })()}
-
-                            {/* Footer date */}
                             <p className="text-secondary-text mt-2 text-xs">
                               Posted {formatMessageDate(changelog.created_at)} (
                               {formatRelativeDate(changelog.created_at)})

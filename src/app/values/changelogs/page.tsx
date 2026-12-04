@@ -1,6 +1,6 @@
 "use client";
 
-import { SuggestionValue } from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
 import NitroRailFallbackAd from "@/components/Ads/NitroRailFallbackAd";
 
@@ -229,7 +229,6 @@ export default function ValuesChangelogPage() {
                             aria-label={`View changelog #${changelog.id}`}
                           />
                           <div className="border-border-card bg-secondary-bg group-hover:border-border-focus rounded-xl border p-4 transition-colors duration-200">
-                            {/* Header */}
                             <div className="mb-3">
                               <div className="flex items-center gap-2">
                                 <h3 className="text-primary-text group-hover:text-link text-base font-bold transition-colors">
@@ -248,24 +247,18 @@ export default function ValuesChangelogPage() {
                                   {changelog.count}{" "}
                                   {changelog.count === 1 ? "change" : "changes"}
                                 </span>
-                                {Array.from(
-                                  new Set(
-                                    changelog.entries.map((e) => e.field),
-                                  ),
-                                )
-                                  .sort()
-                                  .map((field) => (
-                                    <span
-                                      key={field}
-                                      className={`${badgeBase} border-border-card bg-tertiary-bg text-secondary-text`}
-                                    >
-                                      {fieldLabel(field)}
-                                    </span>
-                                  ))}
+                                <span className="text-secondary-text text-xs">
+                                  {Array.from(
+                                    new Set(
+                                      changelog.entries.map((e) => e.field),
+                                    ),
+                                  )
+                                    .sort()
+                                    .map(fieldLabel)
+                                    .join(", ")}
+                                </span>
                               </div>
                             </div>
-
-                            {/* Entry rows */}
                             <div className="flex flex-col gap-2">
                               {visibleEntries.map((entry) => {
                                 const color = getCategoryColor(entry.item.type);
@@ -277,7 +270,6 @@ export default function ValuesChangelogPage() {
                                     key={entry.id}
                                     className="border-border-card bg-tertiary-bg flex flex-col gap-2 rounded-lg border px-3 py-2.5"
                                   >
-                                    {/* Row 1: item name + badges */}
                                     <div className="flex flex-wrap items-center gap-1.5">
                                       <Link
                                         href={`/item/${encodeURIComponent(entry.item.type)}/${encodeURIComponent(entry.item.name)}?tab=changes`}
@@ -301,56 +293,16 @@ export default function ValuesChangelogPage() {
                                         )}
                                         {entry.item.type}
                                       </span>
-                                      <span
-                                        className={`${badgeBase} border-border-card bg-quaternary-bg text-primary-text`}
-                                      >
+                                      <span className="text-secondary-text text-xs">
                                         {fieldLabel(entry.field)}
                                       </span>
                                     </div>
-
-                                    {/* Row 2: old → new + votes */}
-                                    <div className="flex flex-wrap items-center gap-3">
-                                      <div className="flex items-center gap-1.5">
-                                        <Icon
-                                          icon="mdi:minus-circle"
-                                          className="text-button-danger h-3.5 w-3.5 shrink-0"
-                                          inline
-                                        />
-                                        <span className="text-button-danger text-xs font-semibold tracking-wide uppercase">
-                                          {`Old ${fieldLabel(entry.field).toUpperCase()}`}
-                                        </span>
-                                        <span className="text-secondary-text text-sm font-bold break-all line-through">
-                                          {
-                                            <SuggestionValue
-                                              value={entry.current_value}
-                                            />
-                                          }
-                                        </span>
-                                      </div>
-                                      <Icon
-                                        icon="material-symbols:arrow-forward-rounded"
-                                        className="text-tertiary-text h-3.5 w-3.5 shrink-0"
-                                        inline
+                                    <div className="flex flex-wrap items-end gap-3">
+                                      <SuggestionValueChange
+                                        variant="changes"
+                                        current={entry.current_value}
+                                        suggested={entry.suggested_value}
                                       />
-                                      <div className="flex items-center gap-1.5">
-                                        <Icon
-                                          icon="mdi:plus-circle"
-                                          className="text-button-success h-3.5 w-3.5 shrink-0"
-                                          inline
-                                        />
-                                        <span className="text-button-success text-xs font-semibold tracking-wide uppercase">
-                                          {`New ${fieldLabel(entry.field).toUpperCase()}`}
-                                        </span>
-                                        <span className="text-primary-text text-sm font-bold break-all">
-                                          {
-                                            <SuggestionValue
-                                              value={entry.suggested_value}
-                                            />
-                                          }
-                                        </span>
-                                      </div>
-
-                                      {/* Votes */}
                                       <div className="border-border-card ml-auto flex items-stretch overflow-hidden rounded-lg border">
                                         <div className="bg-button-success/10 flex items-center gap-1 px-2 py-1">
                                           <Icon
@@ -386,8 +338,6 @@ export default function ValuesChangelogPage() {
                                 </p>
                               )}
                             </div>
-
-                            {/* Contributors */}
                             {(() => {
                               const seen = new Set<string>();
                               const contributors = changelog.entries.reduce<
@@ -438,8 +388,6 @@ export default function ValuesChangelogPage() {
                                 </div>
                               );
                             })()}
-
-                            {/* Footer date */}
                             <p className="text-secondary-text mt-2 text-xs">
                               Posted {formatMessageDate(changelog.created_at)} (
                               {formatRelativeDate(changelog.created_at)})
