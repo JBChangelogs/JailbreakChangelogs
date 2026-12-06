@@ -13,6 +13,7 @@ const log = createLogger("UI");
 import SiteLogo from "@/components/ui/SiteLogo";
 import { useIsCollabPage } from "@/hooks/useIsCollabPage";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { DialogScrollBody } from "@/components/ui/dialog";
 import dynamic from "next/dynamic";
 import {
   useState,
@@ -249,8 +250,8 @@ const MobileDrawer = memo(function MobileDrawer({
     "text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none";
 
   return (
-    <div className="flex min-h-full flex-col p-3">
-      <div className="flex items-center gap-1 pb-3">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center gap-1 p-3">
         {userData ? (
           <Link
             href={`/users/${userData.id}`}
@@ -287,149 +288,156 @@ const MobileDrawer = memo(function MobileDrawer({
           <Icon icon="heroicons:x-mark" className="size-5" aria-hidden="true" />
         </button>
       </div>
-      <nav aria-label="Main" className="space-y-1 pb-4">
-        {navigationSections.map((section) => (
-          <MobileNavSection
-            key={section.id}
-            title={section.title}
-            current={currentSection === section.id}
-            sectionIcon={section.icon}
-            open={openNavSection === section.id}
-            onToggle={() => toggleNavSection(section.id)}
-          >
-            {section.items.map((item) => (
-              <MobileNavItem
-                key={item.href}
-                href={item.href}
-                icon={item.icon}
-                label={item.title}
-                badge={item.badge === "live" ? "Live" : undefined}
-                prefetch={item.prefetch}
-                current={
-                  activeHref === item.href
-                    ? pathname === item.href
-                      ? "page"
-                      : "location"
-                    : undefined
-                }
-                onClick={onClose}
-              />
-            ))}
-          </MobileNavSection>
-        ))}
-        {userData && (
-          <Link
-            href="/messages"
-            onClick={onClose}
-            aria-current={pathname.startsWith("/messages") ? "page" : undefined}
-            className="text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none"
-          >
-            <Icon
-              icon="ic:baseline-message"
-              className="text-secondary-text size-5"
-            />
-            Messages
-            {unreadMessageCount > 0 && (
-              <span className="bg-button-info text-form-button-text ml-auto rounded-full px-2 py-0.5 text-xs">
-                {unreadMessageCount} unread
-              </span>
-            )}
-          </Link>
-        )}
-      </nav>
-      <div className="border-border-card mt-auto border-t pt-4 pb-[env(safe-area-inset-bottom)]">
-        <p className="text-secondary-text px-3 pb-2 text-xs font-medium">
-          Preferences
-        </p>
-        <div className="grid grid-cols-2 gap-1">
-          {utilityLinks.map(({ href, icon, label }) => {
-            const current = href.startsWith("/settings")
-              ? pathname === "/settings" && href === settingsHref
-              : pathname === href || pathname.startsWith(`${href}/`);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={onClose}
-                aria-current={
-                  current
-                    ? href.includes("#") || pathname !== href
-                      ? "location"
-                      : "page"
-                    : undefined
-                }
-                className={cn(utilityClassName, current && "bg-button-info/10")}
-              >
-                <Icon
-                  icon={icon}
-                  className={cn(
-                    "size-5 shrink-0",
-                    current ? "text-primary-text" : "text-secondary-text",
-                  )}
-                  aria-hidden="true"
-                />
-                {label}
-              </Link>
-            );
-          })}
-          {userData && !userData.roblox_id && (
-            <button
-              type="button"
-              className={cn(utilityClassName, "col-span-2")}
-              onClick={() => {
-                onClose();
-                setLoginModal({ open: true });
-              }}
+      <DialogScrollBody className="scroll-py-6 p-3 pt-0 [&>div]:flex [&>div]:min-h-full [&>div]:flex-col">
+        <nav aria-label="Main" className="space-y-1 pb-4">
+          {navigationSections.map((section) => (
+            <MobileNavSection
+              key={section.id}
+              title={section.title}
+              current={currentSection === section.id}
+              sectionIcon={section.icon}
+              open={openNavSection === section.id}
+              onToggle={() => toggleNavSection(section.id)}
             >
-              <RobloxIcon className="text-secondary-text size-5 shrink-0" />
-              Connect Roblox
-            </button>
-          )}
+              {section.items.map((item) => (
+                <MobileNavItem
+                  key={item.href}
+                  href={item.href}
+                  icon={item.icon}
+                  label={item.title}
+                  badge={item.badge === "live" ? "Live" : undefined}
+                  prefetch={item.prefetch}
+                  current={
+                    activeHref === item.href
+                      ? pathname === item.href
+                        ? "page"
+                        : "location"
+                      : undefined
+                  }
+                  onClick={onClose}
+                />
+              ))}
+            </MobileNavSection>
+          ))}
           {userData && (
-            <button
-              type="button"
-              className={cn(utilityClassName, "col-span-2")}
-              onClick={() => {
-                onClose();
-                openReportIssue();
-              }}
+            <Link
+              href="/messages"
+              onClick={onClose}
+              aria-current={
+                pathname.startsWith("/messages") ? "page" : undefined
+              }
+              className="text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none"
             >
               <Icon
-                icon="heroicons:bug-ant-solid"
-                className="text-secondary-text size-5 shrink-0"
+                icon="ic:baseline-message"
+                className="text-secondary-text size-5"
+              />
+              Messages
+              {unreadMessageCount > 0 && (
+                <span className="bg-button-info text-form-button-text ml-auto rounded-full px-2 py-0.5 text-xs">
+                  {unreadMessageCount} unread
+                </span>
+              )}
+            </Link>
+          )}
+        </nav>
+        <div className="border-border-card mt-auto border-t pt-4 pb-[env(safe-area-inset-bottom)]">
+          <p className="text-secondary-text px-3 pb-2 text-xs font-medium">
+            Preferences
+          </p>
+          <div className="grid grid-cols-2 gap-1">
+            {utilityLinks.map(({ href, icon, label }) => {
+              const current = href.startsWith("/settings")
+                ? pathname === "/settings" && href === settingsHref
+                : pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={onClose}
+                  aria-current={
+                    current
+                      ? href.includes("#") || pathname !== href
+                        ? "location"
+                        : "page"
+                      : undefined
+                  }
+                  className={cn(
+                    utilityClassName,
+                    current && "bg-button-info/10",
+                  )}
+                >
+                  <Icon
+                    icon={icon}
+                    className={cn(
+                      "size-5 shrink-0",
+                      current ? "text-primary-text" : "text-secondary-text",
+                    )}
+                    aria-hidden="true"
+                  />
+                  {label}
+                </Link>
+              );
+            })}
+            {userData && !userData.roblox_id && (
+              <button
+                type="button"
+                className={cn(utilityClassName, "col-span-2")}
+                onClick={() => {
+                  onClose();
+                  setLoginModal({ open: true });
+                }}
+              >
+                <RobloxIcon className="text-secondary-text size-5 shrink-0" />
+                Connect Roblox
+              </button>
+            )}
+            {userData && (
+              <button
+                type="button"
+                className={cn(utilityClassName, "col-span-2")}
+                onClick={() => {
+                  onClose();
+                  openReportIssue();
+                }}
+              >
+                <Icon
+                  icon="heroicons:bug-ant-solid"
+                  className="text-secondary-text size-5 shrink-0"
+                  aria-hidden="true"
+                />
+                Report an Issue
+              </button>
+            )}
+          </div>
+          {userData ? (
+            <button
+              type="button"
+              onClick={onLogout}
+              data-rybbit-event="Logout"
+              className="text-button-danger hover:bg-button-danger/10 focus-visible:bg-button-danger/10 focus-visible:ring-button-danger mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <Icon
+                icon="heroicons:arrow-right-on-rectangle-solid"
+                className="size-4"
                 aria-hidden="true"
               />
-              Report an Issue
+              Logout
             </button>
+          ) : (
+            <Button
+              className="mt-3 min-h-11 w-full"
+              onClick={() => {
+                setLoginModal({ open: true });
+                onClose();
+              }}
+            >
+              Login
+            </Button>
           )}
+          <ExperimentOverridesBadge placement="header" />
         </div>
-        {userData ? (
-          <button
-            type="button"
-            onClick={onLogout}
-            data-rybbit-event="Logout"
-            className="text-button-danger hover:bg-button-danger/10 focus-visible:bg-button-danger/10 focus-visible:ring-button-danger mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs focus-visible:ring-2 focus-visible:outline-none"
-          >
-            <Icon
-              icon="heroicons:arrow-right-on-rectangle-solid"
-              className="size-4"
-              aria-hidden="true"
-            />
-            Logout
-          </button>
-        ) : (
-          <Button
-            className="mt-3 min-h-11 w-full"
-            onClick={() => {
-              setLoginModal({ open: true });
-              onClose();
-            }}
-          >
-            Login
-          </Button>
-        )}
-        <ExperimentOverridesBadge placement="header" />
-      </div>
+      </DialogScrollBody>
     </div>
   );
 });
@@ -907,7 +915,7 @@ export default function Header({
             <SheetContent
               side="right"
               overlayClassName="animation-duration-400 ease-in-out motion-reduce:animate-none"
-              className="bg-secondary-bg animation-duration-800 fill-mode-both w-80 max-w-[calc(100dvw-1.5rem)] overflow-y-auto p-0 backdrop-blur-none transition-none ease-in-out will-change-transform motion-reduce:animate-none"
+              className="bg-secondary-bg animation-duration-800 fill-mode-both w-80 max-w-[calc(100dvw-1.5rem)] overflow-hidden p-0 backdrop-blur-none transition-none ease-in-out will-change-transform motion-reduce:animate-none"
             >
               <MobileDrawer
                 userData={userData}

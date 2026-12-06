@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ModuleKind, transpileModule } from "typescript";
 import { canOverrideExperiments } from "@/utils/api/experiments";
 import { cn } from "@/lib/utils";
+import { DialogScrollBody } from "@/components/ui/dialog";
 
 test("owners get an Experiments link in the mobile drawer", () => {
   const actions: string[] = [];
@@ -27,6 +28,7 @@ test("owners get an Experiments link in the mobile drawer", () => {
       useCallback: (callback: unknown) => callback,
       useSyncExternalStore: () => "",
       cn,
+      DialogScrollBody,
       useAuthContext: () => ({ setLoginModal() {} }),
       usePathname: () => "/seasons",
       getNavigationHref: () => "/seasons",
