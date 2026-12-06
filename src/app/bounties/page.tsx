@@ -1,7 +1,7 @@
 "use client";
 
 import { trackWebEvent } from "@/utils/analytics/web";
-import NitroRailFallbackAd from "@/components/Ads/NitroRailFallbackAd";
+import NitroInlineVideoPlayer from "@/components/Ads/NitroInlineVideoPlayer";
 
 import {
   memo,
@@ -571,50 +571,53 @@ function BountyTrackerContent() {
 
         <TrackerSwitcher className="mb-6" />
 
-        {/* Header */}
         <div className="mb-6">
-          <h1 className="page-heading mb-2">Bounty Tracker</h1>
-          <p className="text-secondary-text mb-3">
-            Real-time tracking of high bounty players across servers
-          </p>
-          <div className="mb-6">
-            <ExplorePageLinks
-              label="Related server pages"
-              links={[{ href: "/servers", title: "Private Servers" }]}
-            />
-          </div>
-
-          <NitroRailFallbackAd adId="np-rail-left-bounties-fallback" />
-
-          {/* Search Row */}
-          <div className="flex flex-col gap-4 lg:flex-row lg:gap-4">
-            {/* Search Input */}
-            <div className="w-full lg:w-1/3">
-              <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <Icon
-                    icon="heroicons:magnifying-glass"
-                    className="text-secondary-text h-5 w-5"
-                  />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Search by player name, ID, or item..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border-border-card bg-secondary-bg text-primary-text placeholder-secondary-text hover:border-border-focus focus:border-button-info h-14 w-full rounded-lg border px-4 py-2 pr-10 pl-10 text-sm transition-all focus:outline-none"
+          <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+            <div className="min-w-0 flex-1">
+              <h1 className="page-heading mb-2">Bounty Tracker</h1>
+              <p className="text-secondary-text mb-3">
+                Real-time tracking of high bounty players across servers
+              </p>
+              <div className="mb-6">
+                <ExplorePageLinks
+                  label="Related server pages"
+                  links={[{ href: "/servers", title: "Private Servers" }]}
                 />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="text-secondary-text hover:text-primary-text absolute top-1/2 right-3 -translate-y-1/2"
-                    aria-label="Clear search"
-                  >
-                    <Icon icon="heroicons:x-mark" className="h-5 w-5" />
-                  </button>
-                )}
+              </div>
+
+              <div className="flex flex-col gap-4 lg:flex-row lg:gap-4">
+                <div className="w-full lg:w-1/3">
+                  <div className="relative">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                      <Icon
+                        icon="heroicons:magnifying-glass"
+                        className="text-secondary-text h-5 w-5"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Search by player name, ID, or item..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="border-border-card bg-secondary-bg text-primary-text placeholder-secondary-text hover:border-border-focus focus:border-button-info h-14 w-full rounded-lg border px-4 py-2 pr-10 pl-10 text-sm transition-all focus:outline-none"
+                    />
+                    {searchQuery && (
+                      <button
+                        onClick={() => setSearchQuery("")}
+                        className="text-secondary-text hover:text-primary-text absolute top-1/2 right-3 -translate-y-1/2"
+                        aria-label="Clear search"
+                      >
+                        <Icon icon="heroicons:x-mark" className="h-5 w-5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
+            <NitroInlineVideoPlayer
+              slotId="np-bounties-top"
+              className="w-full self-center xl:self-start"
+            />
           </div>
 
           <BountyRangeFilter

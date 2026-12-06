@@ -56,6 +56,7 @@ export default function NitroVideoPlayer() {
       (pathname.startsWith("/dupes/") &&
         !pathname.startsWith("/dupes/compare")) ||
       pathname === "/robberies" ||
+      pathname === "/bounties" ||
       pathname === "/values/calculator" ||
       pathname === "/trading" ||
       pathname === "/items/suggestions" ||

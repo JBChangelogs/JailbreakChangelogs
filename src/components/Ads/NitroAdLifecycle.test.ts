@@ -156,7 +156,12 @@ function mount(filename: string) {
   };
 }
 
-for (const slotId of ["inline-test", "np-value-calc", "np-robberies-top"]) {
+for (const slotId of [
+  "inline-test",
+  "np-value-calc",
+  "np-robberies-top",
+  "np-bounties-top",
+]) {
   test(`${slotId} keeps small-screen video inline and floats on desktop`, () => {
     const app = mount("./NitroInlineVideoPlayer.tsx");
     const floats: string[] = [];
@@ -253,23 +258,25 @@ test("grid stays observable until creation succeeds, allowing a failed call to r
   expect(app.calls).toEqual(["create", "create", "disconnect"]);
 });
 
-test("late floating-player creation does not register after entering a video-nc page", async () => {
-  const app = mount("./NitroVideoPlayer.tsx");
-  app.auth.isLoading = false;
-  let resolveAd!: (ad: { onNavigate: () => void }) => void;
-  app.browser.nitroAds = {
-    createAd: () =>
-      new Promise((resolve) => {
-        resolveAd = resolve;
-      }),
-  };
-  app.render();
-  app.navigate("/items/changelogs/123");
-  app.render();
-  resolveAd({ onNavigate() {} });
-  await Promise.resolve();
-  expect(app.calls).toEqual(["remove"]);
-});
+for (const pathname of ["/items/changelogs/123", "/bounties"]) {
+  test(`late floating-player creation does not register after entering ${pathname}`, async () => {
+    const app = mount("./NitroVideoPlayer.tsx");
+    app.auth.isLoading = false;
+    let resolveAd!: (ad: { onNavigate: () => void }) => void;
+    app.browser.nitroAds = {
+      createAd: () =>
+        new Promise((resolve) => {
+          resolveAd = resolve;
+        }),
+    };
+    app.render();
+    app.navigate(pathname);
+    app.render();
+    resolveAd({ onNavigate() {} });
+    await Promise.resolve();
+    expect(app.calls).toEqual(["remove"]);
+  });
+}
 
 for (const size of ["small", "wide"]) {
   test(`late ${size} rail creation cannot register after unmount`, async () => {
