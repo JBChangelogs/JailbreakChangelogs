@@ -135,34 +135,23 @@ export function useInventoryScan(
       const response = await fetch(
         `${INVENTORY_API_URL}/v2/me/scan?token=${encodeURIComponent(token)}`,
       ).catch(() => null);
-      if (response?.status === 404) {
-        void queryClient.invalidateQueries({ queryKey: ["inventory"] });
-        setQueuePosition(undefined);
-        update("completed", "completed", "Scan finished", 100);
-      }
-    }, SCAN_CHECK_MS);
-    return () => clearInterval(interval);
-  }, [status, phase, message, queryClient, update]);
-
-  useEffect(() => {
-    if (!enabled || !userId) return;
-    const onScan = (event: Event) => {
-      const { action, data = {} } = (
-        event as CustomEvent<{ action: string; data?: ScanEventData }>
-      ).detail;
-
-      if (action === "inventory_scanned") {
-        if (String(data.user_id) !== userId) return;
-        void queryClient.invalidateQueries({ queryKey: ["inventory"] });
-        // Also fires for automatic trade-server scans; only finish one we're showing.
-        if (status === "scanning") {
-          setQueuePosition(undefined);
-          update("completed", "completed", "Scan completed successfully!", 100);
-        }
+      if (response?.status !== 404) return;
+      setQueuePosition(undefined);
+      const body = (await response.json().catch(() => null)) as {
+        detail?: unknown;
+      } | null;
+      if (body?.detail === "scan_timed_out") {
+        fail("Scan timed out. Please try again.");
         return;
       }
-      if (String(data.scan?.user_id) !== userId) return;
+      void queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      update("completed", "completed", "Scan finished", 100);
+    }, SCAN_CHECK_MS);
+    return () => clearInterval(interval);
+  }, [status, phase, message, queryClient, update, fail]);
 
+  const applyScanEvent = useCallback(
+    (action: string, data: ScanEventData) => {
       const msg = data.message ?? "";
       const lower = msg.toLowerCase();
       switch (action) {
@@ -170,7 +159,9 @@ export function useInventoryScan(
           update(
             "scanning",
             "retrying",
-            `${msg} - Retrying (${data.attempt}/${data.total_attempts})`,
+            data.attempt
+              ? `${msg} - Retrying (${data.attempt}/${data.total_attempts})`
+              : msg,
             5,
           );
           return;
@@ -199,10 +190,34 @@ export function useInventoryScan(
           else update("scanning", "scanning", msg || "Scanning in progress...");
           return;
       }
+    },
+    [update, fail],
+  );
+
+  useEffect(() => {
+    if (!enabled || !userId) return;
+    const onScan = (event: Event) => {
+      const { action, data = {} } = (
+        event as CustomEvent<{ action: string; data?: ScanEventData }>
+      ).detail;
+
+      if (action === "inventory_scanned") {
+        if (String(data.user_id) !== userId) return;
+        void queryClient.invalidateQueries({ queryKey: ["inventory"] });
+        // Also fires for automatic trade-server scans; only finish one we're showing.
+        if (status === "scanning") {
+          setQueuePosition(undefined);
+          update("completed", "completed", "Scan completed successfully!", 100);
+        }
+        return;
+      }
+      if (String(data.scan?.user_id) !== userId) return;
+
+      applyScanEvent(action, data);
     };
     window.addEventListener("realtimeScan", onScan);
     return () => window.removeEventListener("realtimeScan", onScan);
-  }, [enabled, userId, status, queryClient, update, fail]);
+  }, [enabled, userId, status, queryClient, update, applyScanEvent]);
 
   useEffect(() => {
     const token = getJbclToken();
@@ -214,13 +229,21 @@ export function useInventoryScan(
         signal: controller.signal,
       },
     )
-      .then((response) => {
-        if (response.ok)
-          update("scanning", "requested", "Scan in progress...", 10);
+      .then(async (response) => {
+        if (!response.ok) return;
+        const scan = (await response.json().catch(() => null)) as {
+          last_event?: string | null;
+          last_message?: string | null;
+        } | null;
+        update("scanning", "requested", "Scan in progress...", 10);
+        if (scan?.last_event)
+          applyScanEvent(`scan_${scan.last_event}`, {
+            message: scan.last_message ?? undefined,
+          });
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [enabled, update]);
+  }, [enabled, update, applyScanEvent]);
 
   const requestScan = useCallback(async () => {
     setStatus("connecting");

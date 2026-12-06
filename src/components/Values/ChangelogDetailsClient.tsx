@@ -242,7 +242,6 @@ export default function ChangelogDetailsClient({
     });
   };
 
-  // Format boolean-like values (1/0) to True/False
   const formatBooleanLikeValue = (value: unknown): string => {
     if (value === undefined || value === null) return "N/A";
     if (value === 1) return "True";
@@ -266,7 +265,6 @@ export default function ChangelogDetailsClient({
     return { display: name, robloxId: id };
   };
 
-  // Decide which field the suggestion_type applies to
   const doesSuggestionTypeApplyToKey = (
     suggestionType?: string,
     changeKey?: string,
@@ -284,7 +282,6 @@ export default function ChangelogDetailsClient({
     return false;
   };
 
-  // Return a human-friendly label for the suggestion type (or fallback based on key)
   const formatSuggestionTypeLabel = (
     suggestionType?: string,
     changeKey?: string,
@@ -300,7 +297,6 @@ export default function ChangelogDetailsClient({
         .join(" ");
     }
 
-    // Fallback to key-specific labels when no suggestion type applies
     if (changeKey) {
       const key = changeKey.toLowerCase();
       if (key === "cash_value") return "Cash Value";
@@ -318,7 +314,6 @@ export default function ChangelogDetailsClient({
       if (key === "health") return "Health";
       if (key === "type") return "Type";
 
-      // For any other field, format the key name nicely
       return key
         .split("_")
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -328,7 +323,6 @@ export default function ChangelogDetailsClient({
     return "Field";
   };
 
-  // Filter changes based on search query, selected type, and suggestion type
   const filteredChanges = useMemo(
     () =>
       changelog.change_data
@@ -346,38 +340,32 @@ export default function ChangelogDetailsClient({
 
           const searchLower = searchQuery.trim().toLowerCase();
 
-          // Search in item name/type
           if (
             matchesTextSearch([change.item.name, change.item.type], searchQuery)
           )
             return true;
 
-          // Search in changed_by name
           if (change.changed_by.toLowerCase().includes(searchLower))
             return true;
 
-          // Search in reason
           if (
             change.reason &&
             change.reason.toLowerCase().includes(searchLower)
           )
             return true;
 
-          // Search in suggestion reason
           if (
             change.suggestion?.data.reason &&
             change.suggestion.data.reason.toLowerCase().includes(searchLower)
           )
             return true;
 
-          // Search in suggestion suggestor name
           if (
             change.suggestion?.suggestor_name &&
             change.suggestion.suggestor_name.toLowerCase().includes(searchLower)
           )
             return true;
 
-          // Search in changes (old and new values)
           const hasValueMatch = Object.entries(change.changes.old).some(
             ([key, oldValue]) => {
               if (key === "last_updated") return false;
@@ -385,7 +373,6 @@ export default function ChangelogDetailsClient({
               const newValue = change.changes.new[key];
               if (oldValue === newValue) return false;
 
-              // Convert values to strings for searching
               const oldValueStr = String(oldValue || "");
               const newValueStr = String(newValue || "");
 
@@ -398,7 +385,6 @@ export default function ChangelogDetailsClient({
 
           if (hasValueMatch) return true;
 
-          // Search in suggestion data values
           if (change.suggestion?.data) {
             const suggestionData = change.suggestion.data;
             const suggestionFields = [
@@ -442,12 +428,10 @@ export default function ChangelogDetailsClient({
     [changelog.change_data, searchQuery, selectedType, selectedSuggestionType],
   );
 
-  // Get unique item types for filter
   const itemTypes = Array.from(
     new Set(changelog.change_data.map((change) => change.item.type)),
   ).sort();
 
-  // Get unique suggestion types for filter
   const suggestionTypes = Array.from(
     new Set(
       changelog.change_data
@@ -462,7 +446,6 @@ export default function ChangelogDetailsClient({
     return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "");
   });
 
-  // Calculate pagination
   const totalPages = Math.ceil(filteredChanges.length / itemsPerPage);
   const startIndex = (page - 1) * itemsPerPage;
   const paginatedChanges = filteredChanges.slice(
@@ -509,7 +492,6 @@ export default function ChangelogDetailsClient({
     setPage(1);
   };
 
-  // Truncate very long queries for display purposes
   const MAX_QUERY_DISPLAY_LENGTH = 120;
   const displayQuery =
     searchQuery.length > MAX_QUERY_DISPLAY_LENGTH
@@ -518,12 +500,9 @@ export default function ChangelogDetailsClient({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
         <ChangelogDetailsHeader changelog={changelog} userData={userData} />
       </div>
-
-      {/* Search and Filter Section */}
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row">
           <div className="relative min-w-0 flex-1">
@@ -640,11 +619,8 @@ export default function ChangelogDetailsClient({
           </p>
         </div>
       </div>
-
-      {/* Main Content */}
       <div className="grid grid-cols-1 gap-6">
         <div className="space-y-6">
-          {/* Top Pagination */}
           {totalPages > 1 && (
             <div className="flex justify-center">
               <Pagination
@@ -654,8 +630,6 @@ export default function ChangelogDetailsClient({
               />
             </div>
           )}
-
-          {/* Changes Grid */}
           {paginatedChanges.length > 0 ? (
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {paginatedChanges.map((change) => (
@@ -663,31 +637,22 @@ export default function ChangelogDetailsClient({
                   key={change.change_id}
                   className="border-border-card bg-secondary-bg overflow-hidden rounded-lg border p-4 transition-colors"
                 >
-                  {/* Suggestion # Pill */}
                   {change.suggestion && (
-                    <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-secondary-text text-xs">
-                          #{change.suggestion.id}
-                        </span>
-                        {(() => {
-                          const primaryFieldKey = Object.keys(
-                            change.changes.old,
-                          ).find((k) => k !== "last_updated");
-                          return primaryFieldKey ? (
-                            <span className="text-primary-text border-border-card bg-tertiary-bg inline-flex h-6 items-center rounded-md border px-2.5 text-xs leading-none font-medium backdrop-blur-xl">
-                              {formatSuggestionTypeLabel(
-                                change.suggestion?.metadata?.suggestion_type,
-                                primaryFieldKey,
-                              )}
-                            </span>
-                          ) : null;
-                        })()}
-                      </div>
-                    </div>
+                    <p className="text-secondary-text mb-2 text-xs font-medium">
+                      {(() => {
+                        const primaryFieldKey = Object.keys(
+                          change.changes.old,
+                        ).find((k) => k !== "last_updated");
+                        return primaryFieldKey
+                          ? `${formatSuggestionTypeLabel(
+                              change.suggestion?.metadata?.suggestion_type,
+                              primaryFieldKey,
+                            )} suggestion`
+                          : "Suggestion";
+                      })()}{" "}
+                      #{change.suggestion.id}
+                    </p>
                   )}
-
-                  {/* Item Header */}
                   <div className="mb-4 flex flex-wrap items-center gap-3">
                     <div className="bg-tertiary-bg relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg">
                       {isVideoItem(change.item.name) ? (
@@ -746,8 +711,6 @@ export default function ChangelogDetailsClient({
                       </div>
                     </div>
                   </div>
-
-                  {/* Suggestion Data - Show First if Exists */}
                   {change.suggestion && (
                     <div className="border-border-card bg-tertiary-bg mt-2 rounded-lg border p-5 shadow-lg transition-all duration-200">
                       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -952,8 +915,6 @@ export default function ChangelogDetailsClient({
                       </div>
                     </div>
                   )}
-
-                  {/* Changes */}
                   <div className="mt-6 space-y-6">
                     {Object.entries(change.changes.old).map(
                       ([key, oldValue]) => {
@@ -963,7 +924,6 @@ export default function ChangelogDetailsClient({
                           v == null ||
                           (typeof v === "string" &&
                             v.trim().toUpperCase() === "N/A");
-                        // Hide rows where both sides are effectively N/A
                         if (isNA(oldValue) && isNA(newValue)) return null;
                         if (oldValue === newValue) return null;
 
@@ -1008,22 +968,26 @@ export default function ChangelogDetailsClient({
                           <div key={key}>
                             <div className="flex items-start gap-2 overflow-hidden">
                               <div className="min-w-0 flex-1">
-                                <div className="grid grid-cols-2 gap-6">
+                                {(!change.suggestion ||
+                                  key !==
+                                    Object.keys(change.changes.old).find(
+                                      (field) => field !== "last_updated",
+                                    )) && (
+                                  <p className="text-secondary-text mb-2 text-xs font-semibold">
+                                    {formatSuggestionTypeLabel(
+                                      change.suggestion?.metadata
+                                        ?.suggestion_type,
+                                      key,
+                                    )}
+                                  </p>
+                                )}
+                                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 sm:gap-4">
                                   <div className="min-w-0">
-                                    <div className="text-button-danger mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
-                                      <Icon
-                                        icon="mdi:minus-circle"
-                                        className="text-button-danger h-4 w-4"
-                                        inline={true}
-                                      />
-                                      {`OLD ${formatSuggestionTypeLabel(
-                                        change.suggestion?.metadata
-                                          ?.suggestion_type,
-                                        key,
-                                      ).toUpperCase()}`}
-                                    </div>
+                                    <p className="text-secondary-text text-xs">
+                                      Previous
+                                    </p>
                                     {Array.isArray(oldValue) ? (
-                                      <div className="text-secondary-text text-lg font-bold wrap-break-word line-through">
+                                      <div className="text-secondary-text text-lg font-semibold wrap-break-word line-through">
                                         <SuggestionValue value={oldValue} />
                                       </div>
                                     ) : (
@@ -1052,7 +1016,7 @@ export default function ChangelogDetailsClient({
                                         return (
                                           <>
                                             <div
-                                              className="text-secondary-text overflow-hidden text-lg font-bold wrap-break-word line-through"
+                                              className="text-secondary-text overflow-hidden text-lg font-semibold wrap-break-word line-through"
                                               style={{
                                                 wordBreak: "normal",
                                                 overflowWrap: "anywhere",
@@ -1109,19 +1073,15 @@ export default function ChangelogDetailsClient({
                                       })()
                                     )}
                                   </div>
+                                  <Icon
+                                    icon="material-symbols:arrow-forward-rounded"
+                                    className="text-secondary-text mt-5 h-4 w-4 shrink-0"
+                                    inline
+                                  />
                                   <div className="min-w-0">
-                                    <div className="text-button-success mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
-                                      <Icon
-                                        icon="mdi:plus-circle"
-                                        className="text-button-success h-4 w-4"
-                                        inline={true}
-                                      />
-                                      {`NEW ${formatSuggestionTypeLabel(
-                                        change.suggestion?.metadata
-                                          ?.suggestion_type,
-                                        key,
-                                      ).toUpperCase()}`}
-                                    </div>
+                                    <p className="text-secondary-text text-xs">
+                                      Updated
+                                    </p>
                                     {Array.isArray(newValue) ? (
                                       <div className="text-primary-text text-lg font-bold wrap-break-word">
                                         <SuggestionValue value={newValue} />
@@ -1217,8 +1177,6 @@ export default function ChangelogDetailsClient({
                       },
                     )}
                   </div>
-
-                  {/* Footer */}
                   <div className="border-secondary-text mt-4 border-t pt-4">
                     <span className="text-secondary-text text-sm">
                       Changed on {formatMessageDate(change.created_at * 1000)}
@@ -1255,8 +1213,6 @@ export default function ChangelogDetailsClient({
               )}
             </div>
           )}
-
-          {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex justify-center">
               <Pagination
@@ -1268,8 +1224,6 @@ export default function ChangelogDetailsClient({
           )}
         </div>
       </div>
-
-      {/* Voters Dialog */}
       <Dialog
         open={votersOpen}
         onOpenChange={(open) => !open && setVotersOpen(false)}

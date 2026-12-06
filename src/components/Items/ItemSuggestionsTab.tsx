@@ -388,7 +388,6 @@ export default function ItemSuggestionsTab({
 
   return (
     <div className="space-y-4">
-      {/* Header */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-primary-text text-2xl font-bold">
           {config.title}{" "}
@@ -400,8 +399,6 @@ export default function ItemSuggestionsTab({
           <Link href={config.allHref}>{config.allLabel}</Link>
         </Button>
       </div>
-
-      {/* Suggestion cards */}
       <div className="space-y-3">
         {suggestions.map((suggestion) => {
           // RE-ADD: voting computed vars (userUpvoted, userDownvoted, isVoting)
@@ -425,7 +422,6 @@ export default function ItemSuggestionsTab({
                 className="absolute inset-0 z-0"
                 aria-label={`View suggestion #${suggestion.id}`}
               />
-              {/* Votes */}
               <div className="border-border-card bg-secondary-bg relative z-10 flex flex-col border-b">
                 <div className="flex items-stretch">
                   <button
@@ -475,10 +471,7 @@ export default function ItemSuggestionsTab({
                   </button>
                 )}
               </div>
-
-              {/* Card body */}
               <div className="space-y-3 p-4">
-                {/* Title + badges */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-1.5">
                     <Link
@@ -514,14 +507,11 @@ export default function ItemSuggestionsTab({
                     </span>
                   )}
                 </div>
-
-                {/* Value comparison */}
                 <SuggestionValueChange
+                  variant={variant}
                   current={suggestion.current_value}
                   suggested={suggestion.suggested_value}
                 />
-
-                {/* Reason */}
                 {reasonText && (
                   <div>
                     <div
@@ -574,8 +564,6 @@ export default function ItemSuggestionsTab({
                     )}
                   </div>
                 )}
-
-                {/* Submitter */}
                 <div className="border-border-card border-t pt-3">
                   <p className="text-secondary-text mb-1.5 text-xs font-semibold tracking-wide uppercase">
                     Suggested by
@@ -623,8 +611,6 @@ export default function ItemSuggestionsTab({
           );
         })}
       </div>
-
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex justify-center">
           <Pagination

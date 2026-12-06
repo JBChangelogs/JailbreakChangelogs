@@ -18,6 +18,7 @@ import { getBrowserDownloadPlatform } from "@/app/app/platform";
 import { cn } from "@/lib/utils";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { canOverrideExperiments } from "@/utils/api/experiments";
+import { openReportIssue } from "@/utils/ui/reportIssue";
 import { ExperimentOverridesBadge } from "@/components/Experiments/ExperimentOverridesIndicator";
 import { UserAvatar } from "@/utils/ui/avatar";
 import { RobloxIcon } from "@/components/Icons/RobloxIcon";
@@ -519,9 +520,18 @@ export const NavbarModern = ({
               >
                 <DropdownMenuItem
                   asChild
-                  className="gap-3 rounded-md px-3 py-2.5"
+                  className="gap-3 rounded-md px-3 py-2"
                 >
                   <Link href={`/users/${userData.id}`}>
+                    <UserAvatar
+                      userId={userData.id}
+                      avatarUrl={userData.avatar_url}
+                      username={userData.username}
+                      size={9}
+                      showBadge={false}
+                      settings={userData.settings}
+                      premiumType={userData.premiumtype}
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold">
                         {userData.global_name || userData.username}
@@ -531,7 +541,7 @@ export const NavbarModern = ({
                       </div>
                     </div>
                     <Icon
-                      icon="material-symbols:chevron-right-rounded"
+                      icon="heroicons:chevron-right"
                       className="text-secondary-text h-4 w-4 shrink-0"
                       inline={true}
                     />
@@ -541,7 +551,7 @@ export const NavbarModern = ({
                 {!userData.roblox_id && (
                   <DropdownMenuItem
                     onSelect={() => setLoginModal({ open: true })}
-                    className="gap-3 rounded-md px-3 py-2.5"
+                    className="gap-3 rounded-md px-3 py-2"
                   >
                     <RobloxIcon className="text-secondary-text h-4 w-4" />
                     Connect Roblox
@@ -550,11 +560,11 @@ export const NavbarModern = ({
 
                 <DropdownMenuItem
                   asChild
-                  className="gap-3 rounded-md px-3 py-2.5"
+                  className="gap-3 rounded-md px-3 py-2"
                 >
                   <Link href="/settings">
                     <Icon
-                      icon="material-symbols:settings-rounded"
+                      icon="heroicons:cog-6-tooth-solid"
                       className="text-secondary-text h-4 w-4"
                       inline={true}
                     />
@@ -564,11 +574,11 @@ export const NavbarModern = ({
                 {canOverrideExperiments(userData) && (
                   <DropdownMenuItem
                     asChild
-                    className="gap-3 rounded-md px-3 py-2.5"
+                    className="gap-3 rounded-md px-3 py-2"
                   >
                     <Link href="/experiments">
                       <Icon
-                        icon="mdi:flask-outline"
+                        icon="heroicons:beaker-solid"
                         className="text-secondary-text h-4 w-4"
                         inline={true}
                       />
@@ -579,11 +589,11 @@ export const NavbarModern = ({
                 {shouldShowSupportButton && (
                   <DropdownMenuItem
                     asChild
-                    className="gap-3 rounded-md px-3 py-2.5"
+                    className="gap-3 rounded-md px-3 py-2"
                   >
                     <Link href="/supporting">
                       <Icon
-                        icon="material-symbols:favorite-rounded"
+                        icon="heroicons:heart-solid"
                         className="text-secondary-text h-4 w-4"
                         inline={true}
                       />
@@ -593,25 +603,36 @@ export const NavbarModern = ({
                 )}
                 <DropdownMenuItem
                   asChild
-                  className="gap-3 rounded-md px-3 py-2.5"
+                  className="gap-3 rounded-md px-3 py-2"
                 >
                   <Link href="/reports">
                     <Icon
-                      icon="heroicons:flag"
+                      icon="heroicons:flag-solid"
                       className="text-secondary-text h-4 w-4"
                       inline={true}
                     />
                     My Reports
                   </Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={openReportIssue}
+                  className="gap-3 rounded-md px-3 py-2"
+                >
+                  <Icon
+                    icon="heroicons:bug-ant-solid"
+                    className="text-secondary-text h-4 w-4"
+                    inline={true}
+                  />
+                  Report an Issue
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onSelect={handleLogout}
                   data-rybbit-event="Logout"
-                  className="text-button-danger focus:bg-button-danger/10 focus:text-button-danger gap-3 rounded-md px-3 py-2.5"
+                  className="text-button-danger focus:bg-button-danger/10 focus:text-button-danger gap-3 rounded-md px-3 py-2"
                 >
                   <Icon
-                    icon="material-symbols:logout-rounded"
+                    icon="heroicons:arrow-right-on-rectangle-solid"
                     className="h-4 w-4"
                     inline={true}
                   />
@@ -643,11 +664,11 @@ export const NavbarModern = ({
                 >
                   <DropdownMenuItem
                     asChild
-                    className="gap-3 rounded-md px-3 py-2.5"
+                    className="gap-3 rounded-md px-3 py-2"
                   >
                     <Link href="/settings">
                       <Icon
-                        icon="material-symbols:settings-rounded"
+                        icon="heroicons:cog-6-tooth-solid"
                         className="text-secondary-text h-4 w-4"
                         inline={true}
                       />

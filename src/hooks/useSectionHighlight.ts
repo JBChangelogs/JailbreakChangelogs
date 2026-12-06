@@ -37,13 +37,17 @@ export function useSectionHighlight(ready = true) {
     return () => window.clearTimeout(clearTimer);
   }, [highlightSetting]);
 
-  const copySectionLink = (sectionId: string, sectionTitle: string) => {
+  const copySectionLink = async (sectionId: string, sectionTitle: string) => {
     const url = new URL(window.location.href);
     url.searchParams.set("highlight", sectionId);
-    navigator.clipboard.writeText(url.toString());
-    toast.success("Link Copied", {
-      description: `The URL for the "${sectionTitle}" section is now on your clipboard.`,
-    });
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      toast.success("Link Copied", {
+        description: `The URL for the "${sectionTitle}" section is now on your clipboard.`,
+      });
+    } catch {
+      toast.error("Failed to copy link");
+    }
   };
 
   const getSectionHighlightStyle = (sectionId: string) =>

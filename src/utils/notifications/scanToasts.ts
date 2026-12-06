@@ -28,12 +28,14 @@ export function showScanLoadingToast(
  * Updates the existing scan loading toast with new message
  */
 export function updateScanLoadingToast(message: string): void {
-  if (activeScanLoadingToast) {
-    toast.loading(message, {
-      id: activeScanLoadingToast,
-      duration: Infinity,
-    });
+  if (!activeScanLoadingToast) {
+    showScanLoadingToast(message);
+    return;
   }
+  toast.loading(message, {
+    id: activeScanLoadingToast,
+    duration: Infinity,
+  });
 }
 
 /**

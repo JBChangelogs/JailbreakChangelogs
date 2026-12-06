@@ -45,7 +45,7 @@ test("skips changes without a field and handles missing history", () => {
   expect(html).toContain('href="/item/Hyperchrome/Hyper%20Shift?tab=changes"');
 });
 
-test("links the item and its changelog and shows old → new values", () => {
+test("links the item and its changelog and shows previous → updated values", () => {
   const html = renderToStaticMarkup(
     <LatestItemUpdate
       item={item({ recent_changes: [change(1_792_123_100)] })}
@@ -53,8 +53,11 @@ test("links the item and its changelog and shows old → new values", () => {
   );
   expect(html).toContain('href="/item/Hyperchrome/Hyper%20Shift"');
   expect(html).toContain('href="/items/changelogs/1"');
-  expect(html).toContain("Old CASH VALUE");
-  expect(html).toContain("New CASH VALUE");
+  expect(html).toContain("Cash Value");
+  expect(html).toContain(">Previous<");
+  expect(html).toContain(">Updated<");
+  expect(html).not.toContain("text-button-danger");
+  expect(html).not.toContain("text-button-success");
   expect(html).toContain("1,000,000");
   expect(html).toContain("1,500,000");
 });

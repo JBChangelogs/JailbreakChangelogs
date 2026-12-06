@@ -4,10 +4,11 @@ import { runInNewContext } from "node:vm";
 import { JsxEmit, ModuleKind, transpileModule } from "typescript";
 import { competitionStatus } from "@/utils/api/userThemes";
 
-test("closing the banner saves the preference and hides cached competitions until re-enabled", () => {
-  let enabled = true;
+test("closing the banner hides only that competition and keeps fetching new competitions", () => {
+  let dismissedId: string | null = null;
+  let competitionId = 7;
   let upcoming = false;
-  const saved: boolean[] = [];
+  const saved: string[] = [];
   const notices: unknown[][] = [];
   let queryEnabled: boolean | undefined;
   const exports = {} as {
@@ -36,7 +37,7 @@ test("closing the banner saves the preference and hides cached competitions unti
         }
         if (name === "react")
           return {
-            useSyncExternalStore: () => enabled,
+            useSyncExternalStore: () => dismissedId,
             useReducer: () => [0, () => {}],
             useEffect: () => {},
           };
@@ -47,7 +48,7 @@ test("closing the banner saves the preference and hides cached competitions unti
               queryEnabled = options.enabled;
               return {
                 data: {
-                  id: 7,
+                  id: competitionId,
                   title: "Fall Competition",
                   starts_at: upcoming ? Date.now() / 1000 + 1800 : 0,
                   ends_at: Date.now() / 1000 + 3600,
@@ -58,9 +59,9 @@ test("closing the banner saves the preference and hides cached competitions unti
         if (name.endsWith("userThemes")) return { competitionStatus };
         if (name.endsWith("themeCompetitionBanner"))
           return {
-            setThemeCompetitionBannerEnabled: (value: boolean) => {
+            dismissThemeCompetition: (value: string) => {
               saved.push(value);
-              enabled = value;
+              dismissedId = value;
             },
           };
         if (name === "sonner")
@@ -73,20 +74,15 @@ test("closing the banner saves the preference and hides cached competitions unti
   );
   const banner = exports.default();
   expect(banner).not.toBeNull();
-  expect(queryEnabled).toBe(true);
+  expect(queryEnabled).toBeUndefined();
   const close = banner!.props.children.find((child) => child.type === "button");
   expect(close?.props["aria-label"]).toBe("Hide theme competition banner");
   close!.props.onClick();
-  expect(saved).toEqual([false]);
-  expect(notices).toEqual([
-    [
-      "Competition banner hidden",
-      { description: "Turn it back on in Settings → Themes or global search." },
-    ],
-  ]);
+  expect(saved).toEqual(["7"]);
+  expect(notices).toEqual([]);
   expect(exports.default()).toBeNull();
-  expect(queryEnabled).toBe(false);
-  enabled = true;
+  expect(queryEnabled).toBeUndefined();
+  competitionId = 8;
   expect(exports.default()).not.toBeNull();
   upcoming = true;
   const upcomingClose = exports
@@ -94,5 +90,5 @@ test("closing the banner saves the preference and hides cached competitions unti
     .props.children.find((child) => child.type === "button");
   upcomingClose!.props.onClick();
   expect(exports.default()).toBeNull();
-  expect(saved).toEqual([false, false]);
+  expect(saved).toEqual(["7", "8"]);
 });

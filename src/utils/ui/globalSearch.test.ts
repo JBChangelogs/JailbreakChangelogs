@@ -101,14 +101,11 @@ test("logged-out settings search offers only the locally available display contr
   expect(getGlobalSearchResults(index, "tab style")).toContainEqual(
     expect.objectContaining({ group: "Settings", title: "Tab style" }),
   );
-  expect(getGlobalSearchResults(index, "banner")).toContainEqual(
-    expect.objectContaining({
-      group: "Settings",
-      title: "Theme competition banner",
-      preference: "theme-competition-banner",
-      href: "/settings?highlight=themes#themes",
-    }),
-  );
+  expect(
+    getGlobalSearchResults(index, "banner").some(
+      (result) => result.preference === "theme-competition-banner",
+    ),
+  ).toBe(false);
   expect(
     getGlobalSearchResults(index, "email notifications").some(
       (result) => result.title === "Email Notifications",

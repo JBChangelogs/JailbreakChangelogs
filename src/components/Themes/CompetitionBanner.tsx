@@ -3,7 +3,6 @@
 import { useEffect, useReducer, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,8 +10,8 @@ import {
   fetchCurrentCompetition,
 } from "@/utils/api/userThemes";
 import {
-  getThemeCompetitionBannerEnabled,
-  setThemeCompetitionBannerEnabled,
+  getDismissedThemeCompetitionId,
+  dismissThemeCompetition,
   subscribeThemeCompetitionBanner,
   syncThemeCompetitionBannerPreferences,
 } from "@/utils/ui/themeCompetitionBanner";
@@ -24,10 +23,10 @@ const formatDate = (ts: number) =>
   });
 
 export default function CompetitionBanner() {
-  const enabled = useSyncExternalStore(
+  const dismissedId = useSyncExternalStore(
     subscribeThemeCompetitionBanner,
-    getThemeCompetitionBannerEnabled,
-    () => true,
+    getDismissedThemeCompetitionId,
+    () => null,
   );
   useEffect(syncThemeCompetitionBannerPreferences, []);
   const queryClient = useQueryClient();
@@ -35,7 +34,6 @@ export default function CompetitionBanner() {
   const { data: competition } = useQuery({
     queryKey: ["theme-competition-current"],
     queryFn: fetchCurrentCompetition,
-    enabled,
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -49,7 +47,7 @@ export default function CompetitionBanner() {
         : undefined;
 
   useEffect(() => {
-    if (!enabled || boundary === undefined) return;
+    if (boundary === undefined) return;
     const timer = setTimeout(
       () => {
         tick();
@@ -61,9 +59,14 @@ export default function CompetitionBanner() {
       Math.min(Math.max(boundary * 1000 - Date.now(), 0) + 250, 2 ** 31 - 1),
     );
     return () => clearTimeout(timer);
-  }, [queryClient, boundary, status, enabled]);
+  }, [queryClient, boundary, status]);
 
-  if (!enabled || !competition || status === "ended") return null;
+  if (
+    !competition ||
+    status === "ended" ||
+    dismissedId === String(competition.id)
+  )
+    return null;
   const href = `/themes/competitions/${competition.id}`;
 
   return (
@@ -113,15 +116,9 @@ export default function CompetitionBanner() {
       <button
         type="button"
         aria-label="Hide theme competition banner"
-        title="Hide banner. Turn it back on in Settings or global search."
+        title="Hide banner for this competition"
         className="text-primary-text hover:bg-tertiary-bg focus-visible:ring-border-focus absolute top-1/2 right-4 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none pointer-coarse:right-2.5 pointer-coarse:size-11"
-        onClick={() => {
-          setThemeCompetitionBannerEnabled(false);
-          toast.success("Competition banner hidden", {
-            description:
-              "Turn it back on in Settings → Themes or global search.",
-          });
-        }}
+        onClick={() => dismissThemeCompetition(String(competition.id))}
       >
         <Icon icon="heroicons:x-mark" className="size-4" aria-hidden="true" />
       </button>
