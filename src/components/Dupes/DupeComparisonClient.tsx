@@ -60,7 +60,6 @@ function VariantColumn({
   return (
     <div className="space-y-4">
       <div className="bg-secondary-bg border-border-card flex flex-col gap-3 rounded-lg border p-3 lg:flex-row lg:items-center lg:justify-between">
-        {/* Owner Info */}
         <div className="min-w-0 space-y-1">
           <div className="text-secondary-text text-xs font-bold tracking-wider uppercase">
             Last recorded owner
@@ -87,7 +86,6 @@ function VariantColumn({
           </Link>
         </div>
 
-        {/* Logged Date */}
         <div className="border-border-card border-t pt-2 lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-3 lg:text-right">
           <div className="text-secondary-text mb-1 text-xs uppercase">
             Last recorded
@@ -129,7 +127,6 @@ export default function DupeComparisonClient({
     ogItem.info?.find((i) => i.title === "Original Owner")?.value ||
     ogItem.user_id;
 
-  // Collect user IDs to fetch
   const userIds = [
     ogItem.user_id,
     duplicateItem.user_id,
@@ -140,7 +137,6 @@ export default function DupeComparisonClient({
 
   const { robloxUsers } = useBatchUserData(userIds);
 
-  // Calculate Split Point
   // Handles truncation issue: when histories exceed 50 entries, the oldest non-original
   // user gets removed, causing false divergences. This function uses timestamps to align
   // trades and find the last common trade, working backwards from the newest entries.
@@ -245,16 +241,40 @@ export default function DupeComparisonClient({
 
   return (
     <div className="space-y-8">
-      <div className="bg-secondary-bg border-border-card rounded-lg border p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-primary-text text-lg font-semibold">
-            {summary.title}
-          </p>
+      <div className="bg-secondary-bg [&:not(:has(details[open])):hover]:bg-tertiary-bg border-border-card relative rounded-lg border p-4 transition-colors">
+        <div className="flex flex-col items-start gap-3">
+          {hasTrunk ? (
+            <details className="group w-full min-w-0">
+              <summary className="text-primary-text flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-sm text-lg font-semibold after:absolute after:inset-0 after:content-[''] group-open:after:hidden sm:pr-52 [&::-webkit-details-marker]:hidden">
+                <Icon
+                  icon="heroicons:chevron-down"
+                  className="size-5 shrink-0 -rotate-90 group-open:rotate-0 motion-safe:transition-transform"
+                  aria-hidden="true"
+                />
+                <span>{summary.title}</span>
+              </summary>
+              <div className="mt-4">
+                <TradeHistoryList
+                  history={trunk.item.history || []}
+                  endIndex={trunk.split - 1}
+                  nested
+                  usersData={robloxUsers}
+                  showOriginalOwner={false}
+                  showRecordNotes={false}
+                />
+              </div>
+            </details>
+          ) : (
+            <p className="text-primary-text min-h-8 text-lg font-semibold sm:pr-52">
+              {summary.title}
+            </p>
+          )}
           <Button
             type="button"
             variant="secondary"
             size="sm"
             onClick={onExploreTree}
+            className="relative z-10 sm:absolute sm:top-4 sm:right-4"
           >
             Explore recorded copies
           </Button>
@@ -267,31 +287,6 @@ export default function DupeComparisonClient({
             These two histories don&apos;t show the connection. Explore the dupe
             tree for other recorded branches.
           </p>
-        )}
-        {hasTrunk && (
-          <details className="group mt-4">
-            <summary className="border-border-card text-primary-text hover:bg-tertiary-bg flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors [&::-webkit-details-marker]:hidden">
-              <span>
-                <span className="group-open:hidden">Show</span>
-                <span className="hidden group-open:inline">Hide</span> the{" "}
-                {trunk.cards} shared {trunk.cards === 1 ? "trade" : "trades"}
-              </span>
-              <Icon
-                icon="heroicons:chevron-down"
-                className="size-4 transition-transform group-open:rotate-180"
-              />
-            </summary>
-            <div className="mt-4">
-              <TradeHistoryList
-                history={trunk.item.history || []}
-                endIndex={trunk.split - 1}
-                nested
-                usersData={robloxUsers}
-                showOriginalOwner={false}
-                showRecordNotes={false}
-              />
-            </div>
-          </details>
         )}
       </div>
 

@@ -205,6 +205,7 @@ export default function DupeComparisonHeader({
                 season={sharedItemData.season}
                 level={sharedItemData.level}
                 className=""
+                tooltipSide="right"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">

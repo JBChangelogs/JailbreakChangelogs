@@ -16,11 +16,13 @@ export function ItemUnlockBadges({
   level,
   linkToSeason = false,
   className = "absolute right-2 bottom-2 z-10",
+  tooltipSide = "top",
 }: {
   season?: number | null;
   level?: number | string | null;
   linkToSeason?: boolean;
   className?: string;
+  tooltipSide?: "top" | "right" | "bottom" | "left";
 }) {
   const displayedLevel = unlockLevel(level);
   const hasLevel = hasUnlockLevel(displayedLevel);
@@ -56,7 +58,7 @@ export function ItemUnlockBadges({
           </div>
         )}
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent side={tooltipSide}>
         {formatUnlockRequirementsTooltip(season ?? undefined, displayedLevel)}
       </TooltipContent>
     </Tooltip>

@@ -258,6 +258,7 @@ test("shared header preserves the original owner, login guard, report payload, a
   expect(badges.props.season).toBe(8);
   expect(badges.props.level).toBe(10);
   expect(badges.props.className).toBe("");
+  expect(badges.props.tooltipSide).toBe("right");
   expect(
     nodes(view()).some(
       (node) =>
@@ -346,6 +347,19 @@ test("simplified summaries promote the tree without changing recorded history", 
     expect(nodes(root).some((node) => node.type === "details")).toBe(
       scenario === "shared",
     );
+    if (scenario === "shared") {
+      const dropdown = nodes(root).find((node) => node.type === "details")!;
+      expect(dropdown.props.open).toBeUndefined();
+      const trigger = nodes(dropdown).find((node) => node.type === "summary")!;
+      expect(JSON.stringify(trigger)).toContain(
+        "1 shared trade, then split at 456",
+      );
+      expect(
+        nodes(dropdown).some((node) => node.type === "./TradeHistoryList"),
+      ).toBe(true);
+      expect(nodes(trigger).some((node) => node.type === "Button")).toBe(false);
+      expect(text).not.toContain("group-open:hidden");
+    }
     if (scenario === "capped")
       expect(text).toContain("only keeps the latest 49");
   }
