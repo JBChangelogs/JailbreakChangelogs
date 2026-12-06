@@ -204,6 +204,18 @@ export function useInventoryScan(
     return () => window.removeEventListener("realtimeScan", onScan);
   }, [enabled, userId, status, queryClient, update, fail]);
 
+  // ponytail: same-tab only; read last_event from GET /v2/me/scan once Data PR #40 ships
+  const storageKey = `inventoryScan:${userId}`;
+  useEffect(() => {
+    if (status === "scanning")
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({ phase, message, progress, queuePosition }),
+      );
+    else if (status === "completed" || status === "error")
+      sessionStorage.removeItem(storageKey);
+  }, [storageKey, status, phase, message, progress, queuePosition]);
+
   useEffect(() => {
     const token = getJbclToken();
     if (!enabled || !ENABLE_WS_SCAN || !INVENTORY_API_URL || !token) return;
@@ -215,12 +227,27 @@ export function useInventoryScan(
       },
     )
       .then((response) => {
-        if (response.ok)
-          update("scanning", "requested", "Scan in progress...", 10);
+        if (!response.ok) {
+          sessionStorage.removeItem(storageKey);
+          return;
+        }
+        let saved: {
+          phase?: ScanPhase;
+          message?: string;
+          progress?: number;
+          queuePosition?: number;
+        } | null = null;
+        try {
+          saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
+        } catch {}
+        if (saved?.phase) {
+          setQueuePosition(saved.queuePosition);
+          update("scanning", saved.phase, saved.message ?? "", saved.progress);
+        } else update("scanning", "requested", "Scan in progress...", 10);
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [enabled, update]);
+  }, [enabled, storageKey, update]);
 
   const requestScan = useCallback(async () => {
     setStatus("connecting");
