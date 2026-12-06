@@ -6,12 +6,12 @@ import { fetchHomepageStats } from "@/utils/api/api";
 import { Icon } from "../components/ui/IconWrapper";
 import { DiscordIcon } from "@/components/Icons/DiscordIcon";
 import HeroBackgroundCarousel from "@/components/Home/HeroBackgroundCarousel";
-import PlayJailbreakButton from "@/components/Home/PlayJailbreakButton";
 import CountUpNumber from "@/components/Home/CountUpNumber";
 import InventoryHeroStat, {
   type InventoryHeroStatKey,
 } from "@/components/Home/InventoryHeroStat";
 import { Button } from "@/components/ui/button";
+import AppHeroButton from "@/app/app/AppHeroButton";
 import { getHomepageTestimonials } from "@/components/Testimonials/homepageTestimonials";
 import { badimoTestimonial } from "@/components/Testimonials/badimoTestimonial";
 import { highlightBrandName } from "@/components/Testimonials/testimonialText";
@@ -271,9 +271,14 @@ export default async function Home() {
                   </Link>
                 </Button>
                 <Button asChild variant="secondary" size="lg">
-                  <Link href="/inventories" prefetch={false}>
-                    Check Inventory
-                  </Link>
+                  <a
+                    href="https://discord.jailbreakchangelogs.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <DiscordIcon className="h-5 w-5" />
+                    Join the Discord
+                  </a>
                 </Button>
               </div>
             </div>
@@ -315,16 +320,15 @@ export default async function Home() {
             </div>
 
             <div className="order-3 flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-2">
-              <PlayJailbreakButton />
-              <a
-                href="https://discord.jailbreakchangelogs.com"
-                target="_blank"
-                rel="noopener noreferrer"
+              <AppHeroButton />
+              <Link
+                href="/bot"
+                prefetch={false}
                 className="inline-flex h-10 items-center gap-2 text-sm font-semibold text-white hover:underline"
               >
-                <DiscordIcon className="h-5 w-5" />
-                Join the Discord
-              </a>
+                <Icon icon="mdi:robot" className="h-5 w-5" />
+                Add the Discord Bot
+              </Link>
             </div>
 
             <div className="order-4 md:col-span-2">
@@ -474,27 +478,6 @@ export default async function Home() {
                 </div>
               </div>
             ))}
-          </div>
-          <div className="border-border-card mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-4">
-            <Button
-              asChild
-              variant="secondary"
-              className="hidden lg:inline-flex"
-            >
-              <Link href="/app" prefetch={false}>
-                <Icon
-                  icon="material-symbols:desktop-windows-rounded"
-                  className="h-4 w-4"
-                />
-                Get the Desktop App
-              </Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link href="/bot" prefetch={false}>
-                <Icon icon="mdi:robot" className="h-4 w-4" />
-                Add the Discord Bot
-              </Link>
-            </Button>
           </div>
         </div>
       </section>
