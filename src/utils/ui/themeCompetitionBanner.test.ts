@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { ModuleKind, transpileModule } from "typescript";
 
-const KEY = "theme_competition_banner_enabled";
+const KEY = "theme_competition_banner_dismissed_id";
 const code = transpileModule(
   readFileSync(new URL("./themeCompetitionBanner.ts", import.meta.url), "utf8"),
   { compilerOptions: { module: ModuleKind.CommonJS } },
@@ -36,6 +36,7 @@ function harness(
             safeLocalStorage: {
               getItem: (key: string) =>
                 options.blocked ? null : (stored.get(key) ?? null),
+              removeItem: (key: string) => stored.delete(key),
               setItem: (key: string, value: string) => {
                 if (!options.blocked) stored.set(key, value);
                 return !options.blocked;
@@ -56,73 +57,61 @@ function harness(
   };
 }
 
-test("competition banners default on and restore local or cached preferences", () => {
-  for (const options of [
-    {},
-    { saved: "true" },
-    { saved: "invalid" },
-    { blocked: true },
-  ])
-    expect(harness(options).getThemeCompetitionBannerEnabled()).toBe(true);
-  expect(harness({ saved: "false" }).getThemeCompetitionBannerEnabled()).toBe(
-    false,
-  );
+test("dismissals default to none and restore the competition ID from storage or account", () => {
+  expect(harness().getDismissedThemeCompetitionId()).toBeNull();
   expect(
-    harness({
-      saved: "true",
-      cached: false,
-    }).getThemeCompetitionBannerEnabled(),
-  ).toBe(false);
-  const view = harness({ saved: "false", synced: true });
-  const cleanup = view.syncThemeCompetitionBannerPreferences();
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(true);
-  cleanup();
+    harness({ blocked: true }).getDismissedThemeCompetitionId(),
+  ).toBeNull();
+  expect(harness({ saved: "7" }).getDismissedThemeCompetitionId()).toBe("7");
+  expect(
+    harness({ saved: "7", cached: "8" }).getDismissedThemeCompetitionId(),
+  ).toBe("8");
 });
 
-test("toggling updates subscribers immediately, persists across reloads and sends realtime preferences", () => {
+test("dismissing persists the ID, notifies subscribers, and syncs the account", () => {
   const view = harness();
   let updates = 0;
   const unsubscribe = view.subscribeThemeCompetitionBanner(() => updates++);
-  view.setThemeCompetitionBannerEnabled(false);
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(false);
+  view.dismissThemeCompetition("7");
+  expect(view.getDismissedThemeCompetitionId()).toBe("7");
   expect(updates).toBe(1);
   expect(
-    harness({ saved: view.stored.get(KEY) }).getThemeCompetitionBannerEnabled(),
-  ).toBe(false);
-  expect(view.outgoing).toEqual([{ key: KEY, value: false }]);
-  view.setThemeCompetitionBannerEnabled(true);
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(true);
-  expect(updates).toBe(2);
+    harness({ saved: view.stored.get(KEY) }).getDismissedThemeCompetitionId(),
+  ).toBe("7");
+  expect(view.outgoing).toEqual([{ key: KEY, value: "7" }]);
   unsubscribe();
-  view.setThemeCompetitionBannerEnabled(false);
-  expect(updates).toBe(2);
+  view.dismissThemeCompetition("8");
+  expect(updates).toBe(1);
   const blocked = harness({ blocked: true });
-  blocked.setThemeCompetitionBannerEnabled(false);
-  expect(blocked.getThemeCompetitionBannerEnabled()).toBe(false);
+  blocked.dismissThemeCompetition("7");
+  expect(blocked.getDismissedThemeCompetitionId()).toBe("7");
 });
 
-test("realtime changes and snapshots apply without echoing, and deletion restores the default", () => {
+test("account updates and deletion apply without echoing or accepting old boolean preferences", () => {
   const view = harness();
   const cleanup = view.syncThemeCompetitionBannerPreferences();
+  view.send("realtimePreference", { key: KEY, value: "7" });
+  expect(view.getDismissedThemeCompetitionId()).toBe("7");
+  view.send("realtimePreference", {
+    key: "theme_competition_banner_enabled",
+    value: false,
+  });
   view.send("realtimePreference", { key: KEY, value: false });
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(false);
-  view.send("realtimePreference", { key: "other", value: true });
-  view.send("realtimePreference", { key: KEY, value: "false" });
-  view.send("realtimePreferenceDeleted", { key: "other" });
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(false);
+  expect(view.getDismissedThemeCompetitionId()).toBe("7");
+  view.send("realtimePreferences", { [KEY]: "8" });
+  expect(view.getDismissedThemeCompetitionId()).toBe("8");
   view.send("realtimePreferenceDeleted", { key: KEY });
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(true);
-  view.send("realtimePreferences", { [KEY]: false });
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(false);
+  expect(view.getDismissedThemeCompetitionId()).toBeNull();
+  expect(view.stored.has(KEY)).toBe(false);
+  view.send("realtimePreferences", { [KEY]: "7" });
   view.send("realtimePreferences", {});
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(true);
-  expect(view.stored.get(KEY)).toBe("true");
+  expect(view.getDismissedThemeCompetitionId()).toBeNull();
   expect(view.outgoing).toEqual([]);
   cleanup();
-  view.send("realtimePreferences", { [KEY]: false });
-  expect(view.getThemeCompetitionBannerEnabled()).toBe(true);
-  const cached = harness({ cached: false, synced: true });
+  view.send("realtimePreferences", { [KEY]: "7" });
+  expect(view.getDismissedThemeCompetitionId()).toBeNull();
+  const cached = harness({ cached: "8", synced: true });
   const cleanupCached = cached.syncThemeCompetitionBannerPreferences();
-  expect(cached.getThemeCompetitionBannerEnabled()).toBe(false);
+  expect(cached.getDismissedThemeCompetitionId()).toBe("8");
   cleanupCached();
 });

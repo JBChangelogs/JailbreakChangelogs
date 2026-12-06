@@ -4,33 +4,35 @@ import {
 } from "@/utils/preferences/realtimePreferencesCache";
 import { safeLocalStorage } from "@/utils/storage/safeStorage";
 
-const PREFERENCE_KEY = "theme_competition_banner_enabled";
+const PREFERENCE_KEY = "theme_competition_banner_dismissed_id";
 const CHANGE_EVENT = "themeCompetitionBannerChanged";
-let enabled: boolean | undefined;
+let dismissedId: string | null | undefined;
 
-export function getThemeCompetitionBannerEnabled(): boolean {
-  if (enabled === undefined) {
+export function getDismissedThemeCompetitionId(): string | null {
+  if (dismissedId === undefined) {
     const cached = getCachedPreference(PREFERENCE_KEY);
-    enabled =
-      typeof cached === "boolean"
+    dismissedId =
+      typeof cached === "string"
         ? cached
-        : safeLocalStorage.getItem(PREFERENCE_KEY) !== "false";
+        : safeLocalStorage.getItem(PREFERENCE_KEY);
   }
-  return enabled;
+  return dismissedId;
 }
 
-function applyEnabled(value: unknown) {
-  if (value !== undefined && typeof value !== "boolean") return;
-  enabled = value ?? true;
-  safeLocalStorage.setItem(PREFERENCE_KEY, String(enabled));
+function applyDismissedId(value: unknown) {
+  if (value !== undefined && value !== null && typeof value !== "string")
+    return;
+  dismissedId = value ?? null;
+  if (dismissedId === null) safeLocalStorage.removeItem(PREFERENCE_KEY);
+  else safeLocalStorage.setItem(PREFERENCE_KEY, dismissedId);
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function setThemeCompetitionBannerEnabled(value: boolean) {
-  applyEnabled(value);
+export function dismissThemeCompetition(id: string) {
+  applyDismissedId(id);
   window.dispatchEvent(
     new CustomEvent("sendRealtimePreference", {
-      detail: { key: PREFERENCE_KEY, value },
+      detail: { key: PREFERENCE_KEY, value: id },
     }),
   );
 }
@@ -45,21 +47,22 @@ export function syncThemeCompetitionBannerPreferences() {
     const { key, value } = (
       event as CustomEvent<{ key: string; value?: unknown }>
     ).detail;
-    if (key === PREFERENCE_KEY) applyEnabled(value);
+    if (key === PREFERENCE_KEY) applyDismissedId(value);
   };
   const onSnapshot = (event: Event) => {
-    applyEnabled(
+    applyDismissedId(
       (event as CustomEvent<Record<string, unknown>>).detail[PREFERENCE_KEY],
     );
   };
   const onDelete = (event: Event) => {
     if ((event as CustomEvent<{ key: string }>).detail.key === PREFERENCE_KEY)
-      applyEnabled(true);
+      applyDismissedId(null);
   };
   window.addEventListener("realtimePreference", onSet);
   window.addEventListener("realtimePreferences", onSnapshot);
   window.addEventListener("realtimePreferenceDeleted", onDelete);
-  if (hasSyncedPreferences()) applyEnabled(getCachedPreference(PREFERENCE_KEY));
+  if (hasSyncedPreferences())
+    applyDismissedId(getCachedPreference(PREFERENCE_KEY));
   return () => {
     window.removeEventListener("realtimePreference", onSet);
     window.removeEventListener("realtimePreferences", onSnapshot);
