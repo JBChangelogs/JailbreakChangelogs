@@ -135,14 +135,20 @@ export function useInventoryScan(
       const response = await fetch(
         `${INVENTORY_API_URL}/v2/me/scan?token=${encodeURIComponent(token)}`,
       ).catch(() => null);
-      if (response?.status === 404) {
-        void queryClient.invalidateQueries({ queryKey: ["inventory"] });
-        setQueuePosition(undefined);
-        update("completed", "completed", "Scan finished", 100);
+      if (response?.status !== 404) return;
+      setQueuePosition(undefined);
+      const body = (await response.json().catch(() => null)) as {
+        detail?: unknown;
+      } | null;
+      if (body?.detail === "scan_timed_out") {
+        fail("Scan timed out. Please try again.");
+        return;
       }
+      void queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      update("completed", "completed", "Scan finished", 100);
     }, SCAN_CHECK_MS);
     return () => clearInterval(interval);
-  }, [status, phase, message, queryClient, update]);
+  }, [status, phase, message, queryClient, update, fail]);
 
   const applyScanEvent = useCallback(
     (action: string, data: ScanEventData) => {
