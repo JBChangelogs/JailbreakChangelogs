@@ -9,28 +9,30 @@ export default function ExperimentalFeatureBanner({
 }: ExperimentalFeatureBannerProps) {
   return (
     <div
-      className={`bg-button-info/10 border-button-info mb-2 flex items-start gap-4 rounded-lg border p-4 shadow-sm ${className}`}
+      className={`bg-button-info/10 border-button-info mb-2 flex items-start gap-4 rounded-lg border px-4 py-3 shadow-sm ${className}`}
     >
       <div className="relative z-10">
         <span className="text-primary-text text-base font-bold">
           Experimental Feature
         </span>
-        <div className="text-secondary-text mt-1">
-          This feature is experimental; information may be inaccurate or the
-          feature may break.
-          <br />
-          Help us improve it by reporting any issues you find.{" "}
+        <p className="text-secondary-text mt-1 text-sm leading-normal">
+          This feature is experimental and may be inaccurate or break. Report
+          issues on{" "}
           <a
             href="https://discord.jailbreakchangelogs.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary-text inline-flex items-center gap-1 font-semibold underline transition-opacity hover:opacity-80"
+            className="text-primary-text font-semibold underline transition-opacity hover:opacity-80"
           >
-            <Icon icon="akar-icons:link-out" className="h-4 w-4" />
-            Join our Discord
+            <Icon
+              icon="akar-icons:link-out"
+              className="mr-1 inline-block h-4 w-4 align-text-bottom"
+              aria-hidden="true"
+            />
+            our Discord
           </a>
           .
-        </div>
+        </p>
       </div>
     </div>
   );

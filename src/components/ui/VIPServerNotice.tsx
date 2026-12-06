@@ -9,36 +9,36 @@ export default function VIPServerNotice({
 }: VIPServerNoticeProps) {
   return (
     <div
-      className={`bg-button-info/10 border-button-info mb-2 flex items-start gap-4 rounded-lg border p-4 shadow-sm ${className}`}
+      className={`bg-button-info/10 border-button-info mb-2 flex items-start gap-4 rounded-lg border px-4 py-3 shadow-sm ${className}`}
     >
       <div className="relative z-10">
         <span className="text-primary-text text-base font-bold">
-          Important for Joining VIP Servers
+          Joining VIP servers
         </span>
-        <div className="text-secondary-text mt-1">
-          For you to join a VIP server link, please make sure you have your{" "}
-          <span className="text-primary-text font-semibold">
-            &apos;Who can invite me to private servers?&apos;
-          </span>{" "}
-          setting set to{" "}
-          <span className="text-primary-text font-semibold">Everyone</span>!
-          <br />
-          <span className="text-primary-text font-semibold">
-            You have to be 13 or over to change this setting.
-          </span>
-          <br />
-          You can change that setting here:{" "}
+        <p className="text-secondary-text mt-1 text-sm leading-normal">
+          Open{" "}
           <a
             href="https://www.roblox.com/my/account#!/privacy"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary-text inline-flex items-center gap-1 font-semibold underline transition-opacity hover:opacity-80"
+            className="text-primary-text font-semibold underline transition-opacity hover:opacity-80"
           >
-            <Icon icon="akar-icons:link-out" className="h-4 w-4" />
-            Roblox Privacy Settings
+            <Icon
+              icon="akar-icons:link-out"
+              className="mr-1 inline-block h-4 w-4 align-text-bottom"
+              aria-hidden="true"
+            />
+            Roblox privacy settings
           </a>
-          .
-        </div>
+          {" → "}
+          <span className="text-primary-text font-semibold">
+            Visibility &amp; private servers → Private servers
+          </span>{" "}
+          to review who can add you.
+        </p>
+        <p className="text-secondary-text mt-1 text-sm leading-normal">
+          Users under 13 can only join friends&apos; private servers.
+        </p>
       </div>
     </div>
   );

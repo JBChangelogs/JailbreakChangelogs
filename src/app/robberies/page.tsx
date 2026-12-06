@@ -16,6 +16,7 @@ import { useRobberyTrackerAirdropsWebSocket } from "@/hooks/useRobberyTrackerAir
 import { useExperimentAccess } from "@/hooks/useExperimentAccess";
 import { useQuery } from "@tanstack/react-query";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
+import ExplorePageLinks from "@/components/Layout/ExplorePageLinks";
 import {
   useRobberyTrackerWebSocket,
   getRobberyKey,
@@ -1051,11 +1052,17 @@ function RobberyTrackerContent() {
                 <h1 className="page-heading mb-2">
                   {isAirdrops ? "Airdrop Tracker" : "Robbery Tracker"}
                 </h1>
-                <p className="text-secondary-text mb-6">
+                <p className="text-secondary-text mb-3">
                   {isAirdrops
                     ? "Real-time tracking of airdrops across servers"
                     : "Real-time tracking of open and in-progress robberies"}
                 </p>
+                <div className="mb-6">
+                  <ExplorePageLinks
+                    label="Related server pages"
+                    links={[{ href: "/servers", title: "Private Servers" }]}
+                  />
+                </div>
 
                 {/* Search and Filters Row */}
                 <div className="flex flex-col gap-4 lg:flex-row lg:gap-4">

@@ -13,6 +13,7 @@ import {
   type CSSProperties,
 } from "react";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
+import ExplorePageLinks from "@/components/Layout/ExplorePageLinks";
 import {
   useRobberyTrackerBountiesWebSocket,
   type BountyData,
@@ -573,9 +574,15 @@ function BountyTrackerContent() {
         {/* Header */}
         <div className="mb-6">
           <h1 className="page-heading mb-2">Bounty Tracker</h1>
-          <p className="text-secondary-text mb-6">
+          <p className="text-secondary-text mb-3">
             Real-time tracking of high bounty players across servers
           </p>
+          <div className="mb-6">
+            <ExplorePageLinks
+              label="Related server pages"
+              links={[{ href: "/servers", title: "Private Servers" }]}
+            />
+          </div>
 
           <NitroRailFallbackAd adId="np-rail-left-bounties-fallback" />
 
