@@ -46,25 +46,10 @@ import { navigationSections } from "@/utils/ui/navigation-menu";
 import { getNavigationHref, getNavigationSection } from "@/utils/ui/navigation";
 import { cn } from "@/lib/utils";
 import { isGlobalSearchShortcut } from "@/utils/ui/searchShortcut";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useExperimentAccess } from "@/hooks/useExperimentAccess";
 
 const GlobalSearch = dynamic(() => import("./GlobalSearch"), { ssr: false });
 
-const ThemeShortcut = dynamic(
-  () =>
-    import("@/components/ui/animated-theme-toggler").then((mod) => ({
-      default: mod.ThemeShortcut,
-    })),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="text-primary-text hover:bg-quaternary-bg flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-200">
-        <div className="h-4 w-4" />
-      </div>
-    ),
-  },
-);
 import { NavbarModern } from "@/components/ui/navbar";
 import ServiceAvailabilityTicker from "./ServiceAvailabilityTicker";
 import NewsTicker from "./NewsTicker";
@@ -195,6 +180,7 @@ const MobileNavItem = ({
 
 const MobileDrawer = memo(function MobileDrawer({
   userData,
+  unreadMessageCount,
   openNavSection,
   currentSection,
   toggleNavSection,
@@ -202,6 +188,7 @@ const MobileDrawer = memo(function MobileDrawer({
   onLogout,
 }: {
   userData: UserData | null;
+  unreadMessageCount: number;
   openNavSection: string;
   currentSection: string | null;
   toggleNavSection: (title: string) => void;
@@ -211,21 +198,70 @@ const MobileDrawer = memo(function MobileDrawer({
   const { setLoginModal } = useAuthContext();
   const pathname = usePathname();
   const activeHref = getNavigationHref(pathname);
+  const settingsHash = useSyncExternalStore(
+    useCallback((onChange: () => void) => {
+      window.addEventListener("hashchange", onChange);
+      window.addEventListener("popstate", onChange);
+      return () => {
+        window.removeEventListener("hashchange", onChange);
+        window.removeEventListener("popstate", onChange);
+      };
+    }, []),
+    () => window.location.hash,
+    () => "",
+  );
+  const settingsHref =
+    settingsHash === "#themes"
+      ? "/settings?highlight=themes#themes"
+      : "/settings";
+
+  const utilityLinks = [
+    {
+      href: "/settings",
+      icon: "heroicons:cog-6-tooth-solid",
+      label: "Settings",
+    },
+    {
+      href: "/settings?highlight=themes#themes",
+      icon: "heroicons:paint-brush",
+      label: "Themes",
+    },
+    ...(userData
+      ? [
+          {
+            href: "/reports",
+            icon: "heroicons:flag-solid",
+            label: "My Reports",
+          },
+        ]
+      : []),
+    ...(canOverrideExperiments(userData)
+      ? [
+          {
+            href: "/experiments",
+            icon: "heroicons:beaker-solid",
+            label: "Experiments",
+          },
+        ]
+      : []),
+  ];
+  const utilityClassName =
+    "text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none";
 
   return (
-    <div className="flex h-full flex-col">
-      {userData ? (
-        <>
+    <div className="flex min-h-full flex-col p-3">
+      <div className="flex items-center gap-1 pb-3">
+        {userData ? (
           <Link
-            href={`/users/${userData?.id}`}
+            href={`/users/${userData.id}`}
             onClick={onClose}
-            className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link border-border-secondary flex w-full min-w-0 cursor-pointer items-center gap-3 border-b p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
           >
             <UserAvatar
               userId={userData.id}
               avatarUrl={userData.avatar_url}
               username={userData.username}
-              size={10}
+              size={9}
               showBadge={false}
               settings={userData.settings}
               premiumType={userData.premiumtype}
@@ -238,144 +274,20 @@ const MobileDrawer = memo(function MobileDrawer({
                 @{userData.username}
               </div>
             </div>
-            <Icon
-              icon="heroicons:chevron-right"
-              className="text-secondary-text h-4 w-4 shrink-0"
-              inline={true}
-            />
           </Link>
-          <div className="p-2">
-            {!userData.roblox_id && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  setLoginModal({ open: true });
-                }}
-                className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              >
-                <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-                  <RobloxIcon className="text-secondary-text h-5 w-5" />
-                </div>
-                <span className="text-primary-text text-sm font-semibold">
-                  Connect Roblox
-                </span>
-              </button>
-            )}
-            <Link
-              href="/settings"
-              onClick={onClose}
-              className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-                <Icon
-                  icon="heroicons:cog-6-tooth-solid"
-                  className="text-secondary-text h-5 w-5"
-                  inline={true}
-                />
-              </div>
-              <span className="text-primary-text text-sm font-semibold">
-                Settings
-              </span>
-            </Link>
-            {canOverrideExperiments(userData) && (
-              <Link
-                href="/experiments"
-                onClick={onClose}
-                className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              >
-                <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-                  <Icon
-                    icon="heroicons:beaker-solid"
-                    className="text-secondary-text h-5 w-5"
-                    inline={true}
-                  />
-                </div>
-                <span className="text-primary-text text-sm font-semibold">
-                  Experiments
-                </span>
-              </Link>
-            )}
-            <Link
-              href="/reports"
-              onClick={onClose}
-              className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-                <Icon
-                  icon="heroicons:flag-solid"
-                  className="text-secondary-text h-5 w-5"
-                  inline={true}
-                />
-              </div>
-              <span className="text-primary-text text-sm font-semibold">
-                My Reports
-              </span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                openReportIssue();
-              }}
-              className="hover:bg-quaternary-bg focus-visible:bg-quaternary-bg focus-visible:ring-link flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-                <Icon
-                  icon="heroicons:bug-ant-solid"
-                  className="text-secondary-text h-5 w-5"
-                  inline={true}
-                />
-              </div>
-              <span className="text-primary-text text-sm font-semibold">
-                Report an Issue
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="hover:bg-button-danger/10 focus-visible:bg-button-danger/10 focus-visible:ring-button-danger flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              data-rybbit-event="Logout"
-            >
-              <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-                <Icon
-                  icon="heroicons:arrow-right-on-rectangle-solid"
-                  className="text-button-danger h-5 w-5"
-                  inline={true}
-                />
-              </div>
-              <span className="text-button-danger text-sm font-semibold">
-                Logout
-              </span>
-            </button>
-          </div>
-        </>
-      ) : (
-        <div className="space-y-2 p-2">
-          <Link
-            href="/settings"
-            onClick={onClose}
-            className="text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none"
-          >
-            <Icon
-              icon="heroicons:cog-6-tooth-solid"
-              className="text-secondary-text h-5 w-5"
-            />
-            Settings
-          </Link>
-          <Button
-            className="min-h-11 w-full"
-            onClick={() => {
-              setLoginModal({ open: true });
-              onClose();
-            }}
-          >
-            Login
-          </Button>
-        </div>
-      )}
-
-      <div className="border-border-card space-y-1 border-t p-2">
+        ) : (
+          <div className="flex-1 px-3 text-sm font-semibold">Menu</div>
+        )}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close navigation menu"
+          className="text-secondary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg focus-visible:ring-2 focus-visible:outline-none"
+        >
+          <Icon icon="heroicons:x-mark" className="size-5" aria-hidden="true" />
+        </button>
+      </div>
+      <nav aria-label="Main" className="space-y-1 pb-4">
         {navigationSections.map((section) => (
           <MobileNavSection
             key={section.id}
@@ -405,9 +317,119 @@ const MobileDrawer = memo(function MobileDrawer({
             ))}
           </MobileNavSection>
         ))}
+        {userData && (
+          <Link
+            href="/messages"
+            onClick={onClose}
+            aria-current={pathname.startsWith("/messages") ? "page" : undefined}
+            className="text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <Icon
+              icon="ic:baseline-message"
+              className="text-secondary-text size-5"
+            />
+            Messages
+            {unreadMessageCount > 0 && (
+              <span className="bg-button-info text-form-button-text ml-auto rounded-full px-2 py-0.5 text-xs">
+                {unreadMessageCount} unread
+              </span>
+            )}
+          </Link>
+        )}
+      </nav>
+      <div className="border-border-card mt-auto border-t pt-4 pb-[env(safe-area-inset-bottom)]">
+        <p className="text-secondary-text px-3 pb-2 text-xs font-medium">
+          Preferences
+        </p>
+        <div className="grid grid-cols-2 gap-1">
+          {utilityLinks.map(({ href, icon, label }) => {
+            const current = href.startsWith("/settings")
+              ? pathname === "/settings" && href === settingsHref
+              : pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onClose}
+                aria-current={
+                  current
+                    ? href.includes("#") || pathname !== href
+                      ? "location"
+                      : "page"
+                    : undefined
+                }
+                className={cn(utilityClassName, current && "bg-button-info/10")}
+              >
+                <Icon
+                  icon={icon}
+                  className={cn(
+                    "size-5 shrink-0",
+                    current ? "text-primary-text" : "text-secondary-text",
+                  )}
+                  aria-hidden="true"
+                />
+                {label}
+              </Link>
+            );
+          })}
+          {userData && !userData.roblox_id && (
+            <button
+              type="button"
+              className={cn(utilityClassName, "col-span-2")}
+              onClick={() => {
+                onClose();
+                setLoginModal({ open: true });
+              }}
+            >
+              <RobloxIcon className="text-secondary-text size-5 shrink-0" />
+              Connect Roblox
+            </button>
+          )}
+          {userData && (
+            <button
+              type="button"
+              className={cn(utilityClassName, "col-span-2")}
+              onClick={() => {
+                onClose();
+                openReportIssue();
+              }}
+            >
+              <Icon
+                icon="heroicons:bug-ant-solid"
+                className="text-secondary-text size-5 shrink-0"
+                aria-hidden="true"
+              />
+              Report an Issue
+            </button>
+          )}
+        </div>
+        {userData ? (
+          <button
+            type="button"
+            onClick={onLogout}
+            data-rybbit-event="Logout"
+            className="text-button-danger hover:bg-button-danger/10 focus-visible:bg-button-danger/10 focus-visible:ring-button-danger mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <Icon
+              icon="heroicons:arrow-right-on-rectangle-solid"
+              className="size-4"
+              aria-hidden="true"
+            />
+            Logout
+          </button>
+        ) : (
+          <Button
+            className="mt-3 min-h-11 w-full"
+            onClick={() => {
+              setLoginModal({ open: true });
+              onClose();
+            }}
+          >
+            Login
+          </Button>
+        )}
+        <ExperimentOverridesBadge placement="header" />
       </div>
-
-      <div className="border-border-card my-4 border-t" />
     </div>
   );
 });
@@ -423,7 +445,6 @@ export default function Header({
   const isCollabPage = useIsCollabPage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const isDesktop = useMediaQuery("(min-width: 80rem)");
 
   const sidebarBehavior = useSyncExternalStore(
     subscribeDesktopNavigation,
@@ -460,7 +481,7 @@ export default function Header({
     "global_search",
     userData?.id,
     // Guests too: the API can give them a logged_out_variant.
-    isDesktop && mounted && !isLoading,
+    mounted && !isLoading,
   );
   useEffect(() => {
     if (!searchEnabled) {
@@ -827,7 +848,22 @@ export default function Header({
                   </Link>
                 </div>
                 <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-                  <ExperimentOverridesBadge placement="header" />
+                  {searchEnabled && (
+                    <button
+                      type="button"
+                      data-mobile-search
+                      onClick={() => setSearchOpen(true)}
+                      aria-label="Search the site"
+                      aria-haspopup="dialog"
+                      className="text-secondary-text hover:text-primary-text hover:bg-quaternary-bg focus-visible:ring-link flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                      <Icon
+                        icon="heroicons:magnifying-glass"
+                        className="size-5"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  )}
                   {/* Notification icon */}
                   <NotificationPopover
                     unreadCount={unreadCount}
@@ -835,42 +871,11 @@ export default function Header({
                     isAuthenticated={isAuthenticated}
                     variant="mobile"
                   />
-                  {showAuth && (
-                    <Link
-                      href="/messages"
-                      className={cn(
-                        "hover:text-primary-text hover:bg-quaternary-bg focus-visible:ring-link relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none",
-                        pathname.startsWith("/messages") ||
-                          unreadMessageCount > 0
-                          ? "text-primary-text"
-                          : "text-secondary-text",
-                      )}
-                      aria-label={`Messages${unreadMessageCount > 0 ? `, ${unreadMessageCount} unread` : ""}`}
-                    >
-                      <Icon
-                        icon="ic:baseline-message"
-                        className="h-4 w-4"
-                        inline={true}
-                      />
-                      {unreadMessageCount > 0 && (
-                        <UnreadBadge
-                          count={unreadMessageCount}
-                          variant="mobile"
-                        />
-                      )}
-                    </Link>
-                  )}
-                  <div className="flex items-center justify-center">
-                    <ThemeShortcut
-                      size="sm"
-                      className="focus-visible:ring-link data-[state=open]:bg-quaternary-bg border-0 bg-transparent transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                    />
-                  </div>
                   <button
                     type="button"
                     onClick={handleDrawerToggle}
-                    className="hover:bg-quaternary-bg focus-visible:ring-link flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none"
-                    aria-label="Open navigation menu"
+                    className="hover:bg-quaternary-bg focus-visible:ring-link relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none"
+                    aria-label={`Open navigation menu${showAuth && unreadMessageCount > 0 ? `, ${unreadMessageCount} unread messages` : ""}`}
                     aria-expanded={mobileOpen}
                   >
                     <svg
@@ -885,6 +890,12 @@ export default function Header({
                     >
                       <path d="M64,384H448V341.33H64Zm0-106.67H448V234.67H64ZM64,128v42.67H448V128Z" />
                     </svg>
+                    {showAuth && unreadMessageCount > 0 && (
+                      <UnreadBadge
+                        count={unreadMessageCount}
+                        variant="mobile"
+                      />
+                    )}
                   </button>
                 </div>
               </div>
@@ -896,10 +907,11 @@ export default function Header({
             <SheetContent
               side="right"
               overlayClassName="animation-duration-400 ease-in-out motion-reduce:animate-none"
-              className="bg-secondary-bg animation-duration-800 fill-mode-both w-72 overflow-y-auto p-0 backdrop-blur-none transition-none ease-in-out will-change-transform motion-reduce:animate-none"
+              className="bg-secondary-bg animation-duration-800 fill-mode-both w-80 max-w-[calc(100dvw-1.5rem)] overflow-y-auto p-0 backdrop-blur-none transition-none ease-in-out will-change-transform motion-reduce:animate-none"
             >
               <MobileDrawer
                 userData={userData}
+                unreadMessageCount={unreadMessageCount}
                 openNavSection={openNavSection}
                 currentSection={mounted ? getNavigationSection(pathname) : null}
                 toggleNavSection={toggleNavSection}

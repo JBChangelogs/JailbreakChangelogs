@@ -171,13 +171,13 @@ export function NotificationPopover({
         open || (isAuthenticated && unreadCount > 0)
           ? "text-primary-text"
           : "text-secondary-text",
-        isDesktop ? "h-10 w-10" : "h-8 w-8",
+        isDesktop ? "h-10 w-10" : "min-h-11 min-w-11",
       )}
       aria-label="Notifications"
     >
       <Icon
         icon="mingcute:notification-fill"
-        className={isDesktop ? "h-5 w-5" : "h-4 w-4"}
+        className="h-5 w-5"
         inline={true}
       />
       {isAuthenticated && unreadCount > 0 && (

@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  useCallback,
   useEffect,
   useMemo,
   useReducer,
@@ -258,7 +259,49 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const returnFocusRef = useRef(document.activeElement);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const attachResults = useCallback((node: HTMLDivElement | null) => {
+    resultsRef.current = node;
+    if (!node) return;
+    const updateFades = () => {
+      node.toggleAttribute("data-fade-start", node.scrollTop > 1);
+      node.toggleAttribute(
+        "data-fade-end",
+        node.scrollTop + node.clientHeight < node.scrollHeight - 1,
+      );
+    };
+    updateFades();
+    const observer = new ResizeObserver(updateFades);
+    observer.observe(node);
+    for (const child of node.children) observer.observe(child);
+    node.addEventListener("scroll", updateFades, { passive: true });
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("scroll", updateFades);
+      resultsRef.current = null;
+    };
+  }, []);
   const trackedOpenRef = useRef(false);
+  const [viewport, setViewport] = useState<{
+    height: number;
+    top: number;
+  } | null>(null);
+  useEffect(() => {
+    const visibleViewport = window.visualViewport;
+    if (!visibleViewport) return;
+    // Mobile keyboards can shrink the visual viewport without changing dvh.
+    const update = () =>
+      setViewport({
+        height: visibleViewport.height,
+        top: visibleViewport.offsetTop,
+      });
+    update();
+    visibleViewport.addEventListener("resize", update);
+    visibleViewport.addEventListener("scroll", update);
+    return () => {
+      visibleViewport.removeEventListener("resize", update);
+      visibleViewport.removeEventListener("scroll", update);
+    };
+  }, []);
   // Settings switched here, shown at once while the save runs.
   const [settingOverrides, setSettingOverrides] = useState<
     Record<string, boolean>
@@ -530,7 +573,15 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         data-global-search-dialog
-        className="top-[10dvh] flex h-[min(40rem,80dvh)] max-h-[80dvh] w-[calc(100%-2rem)] max-w-2xl translate-y-0 flex-col gap-0 overflow-hidden p-0"
+        className="top-[calc(var(--search-viewport-top,0px)+var(--search-viewport-height,100dvh)*0.5)] flex h-[min(36rem,calc(var(--search-viewport-height,100dvh)*0.75))] max-h-[calc(var(--search-viewport-height,100dvh)-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-y-1/2 flex-col gap-0 overflow-hidden p-0 xl:top-[10dvh] xl:h-[min(40rem,80dvh)] xl:max-h-[80dvh] xl:translate-y-0"
+        style={
+          viewport
+            ? ({
+                "--search-viewport-height": `${viewport.height}px`,
+                "--search-viewport-top": `${viewport.top}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
         aria-describedby={undefined}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -617,7 +668,7 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
                 ? `global-search-result-${activeIndex}`
                 : undefined
             }
-            className="text-primary-text placeholder:text-secondary-text h-16 min-w-0 flex-1 bg-transparent outline-none"
+            className="text-primary-text placeholder:text-secondary-text h-16 min-w-0 flex-1 bg-transparent text-base outline-none"
             placeholder={
               filter
                 ? `Search ${OMNI_GROUP_LABELS[filter].toLowerCase()}…`
@@ -672,14 +723,15 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="text-secondary-text hover:text-primary-text focus-visible:ring-link cursor-pointer rounded-md p-2 focus-visible:ring-2 focus-visible:outline-none"
+            className="text-secondary-text hover:text-primary-text focus-visible:ring-link flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
           >
             <Icon icon="heroicons:x-mark" className="size-5" />
           </button>
         </div>
         <div
-          ref={resultsRef}
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto p-2"
+          ref={attachResults}
+          data-slot="dialog-scroll-body"
+          className="flex min-h-0 flex-1 scroll-py-6 flex-col overflow-y-auto p-2"
         >
           <div
             id="global-search-results"
@@ -772,7 +824,7 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
                           id={`global-search-result-${position}`}
                           role="option"
                           aria-selected={position === activeIndex}
-                          className="relative"
+                          className={`relative ${result.shortcuts && !result.item && position === activeIndex ? "bg-tertiary-bg flex flex-wrap items-center rounded-lg" : ""}`}
                         >
                           <ResultRow
                             result={result}
@@ -818,7 +870,7 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
                             }
                             onFocus={() => setHighlighted(position)}
                             onPointerMove={() => setHighlighted(position)}
-                            className={`text-primary-text focus-visible:ring-link flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg py-2 pr-3 pl-3 text-left focus-visible:ring-2 focus-visible:outline-none ${result.shortcuts ? (result.item || position !== activeIndex ? "pr-20" : result.shortcuts.length > 1 ? "pr-[22rem]" : "pr-56") : ""} ${position === activeIndex ? "bg-tertiary-bg" : ""}`}
+                            className={`text-primary-text focus-visible:ring-link flex min-h-14 cursor-pointer items-center gap-3 rounded-lg py-2 pr-3 pl-3 text-left focus-visible:ring-2 focus-visible:outline-none ${result.shortcuts && !result.item && position === activeIndex ? "min-w-0 flex-[1_1_16rem]" : "w-full"} ${result.shortcuts && (result.item || position !== activeIndex) ? "pr-20" : ""} ${position === activeIndex ? "bg-tertiary-bg" : ""}`}
                           >
                             {result.user ? (
                               <UserAvatar
@@ -1056,22 +1108,37 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
                             )}
                           </ResultRow>
                           {result.shortcuts && position !== activeIndex && (
-                            // Idle: a quiet hint that highlighting shows more.
-                            <span
-                              aria-hidden="true"
-                              className="text-tertiary-text pointer-events-none absolute inset-y-0 right-3 flex items-center gap-1 text-xs"
+                            <button
+                              type="button"
+                              aria-label={`More actions for ${result.title}`}
+                              onClick={() => {
+                                setHighlighted(position);
+                                requestAnimationFrame(() => {
+                                  resultsRef.current
+                                    ?.querySelector<HTMLElement>(
+                                      `#global-search-result-${position} [data-search-shortcuts] :is(a, button)`,
+                                    )
+                                    ?.focus();
+                                });
+                              }}
+                              className="text-secondary-text hover:text-primary-text focus-visible:ring-link absolute inset-y-0 right-3 flex min-h-11 cursor-pointer items-center gap-1 rounded-md text-xs focus-visible:ring-2 focus-visible:outline-none"
                             >
                               More
                               <Icon
                                 icon="lucide:chevron-right"
                                 className="size-3.5"
                               />
-                            </span>
+                            </button>
                           )}
                           {result.shortcuts && position === activeIndex && (
-                            // Shown on the highlighted quick link; Tab reaches
-                            // them after the link itself.
-                            <div className="absolute inset-y-0 right-3 flex items-center gap-1.5">
+                            <div
+                              data-search-shortcuts
+                              className={
+                                result.item
+                                  ? "absolute inset-y-0 right-3 flex items-center gap-1.5"
+                                  : "flex max-w-full flex-wrap items-center gap-1.5 px-3 py-2"
+                              }
+                            >
                               {result.shortcuts.map((shortcut) =>
                                 shortcut.query ? (
                                   <Button
@@ -1198,7 +1265,7 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
         <div className="text-secondary-text border-border-card flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-xs">
           <p
             id="global-search-hint"
-            className="flex flex-wrap items-center gap-1"
+            className="hidden flex-wrap items-center gap-1 sm:flex"
           >
             <kbd className="border-border-card bg-secondary-bg text-primary-text shrink-0 rounded border px-1.5 py-1 font-sans text-xs leading-none">
               ↑

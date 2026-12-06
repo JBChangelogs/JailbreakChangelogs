@@ -6,6 +6,7 @@ import * as jsxRuntime from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ModuleKind, transpileModule } from "typescript";
 import { canOverrideExperiments } from "@/utils/api/experiments";
+import { cn } from "@/lib/utils";
 
 test("owners get an Experiments link in the mobile drawer", () => {
   const actions: string[] = [];
@@ -13,7 +14,7 @@ test("owners get an Experiments link in the mobile drawer", () => {
   const source = readFileSync(new URL("./Header.tsx", import.meta.url), "utf8");
   const drawer = source.slice(
     source.indexOf("const MobileDrawer ="),
-    source.indexOf("export default function Header()"),
+    source.indexOf("export default function Header("),
   );
   const component = runInNewContext(
     transpileModule(drawer, {
@@ -23,6 +24,9 @@ test("owners get an Experiments link in the mobile drawer", () => {
       exports: {},
       require: () => jsxRuntime,
       memo: React.memo,
+      useCallback: (callback: unknown) => callback,
+      useSyncExternalStore: () => "",
+      cn,
       useAuthContext: () => ({ setLoginModal() {} }),
       usePathname: () => "/seasons",
       getNavigationHref: () => "/seasons",
@@ -36,6 +40,7 @@ test("owners get an Experiments link in the mobile drawer", () => {
       }) => <a href={href}>{children}</a>,
       UserAvatar: () => null,
       Icon: () => null,
+      ExperimentOverridesBadge: () => null,
       canOverrideExperiments,
       openReportIssue: () => actions.push("report"),
     },
@@ -50,6 +55,8 @@ test("owners get an Experiments link in the mobile drawer", () => {
         flags: [{ flag, enabled: true }],
       },
       onClose: () => actions.push("close"),
+      onLogout: () => actions.push("logout"),
+      unreadMessageCount: 0,
     };
     const markup = renderToStaticMarkup(React.createElement(component, props));
     expect(markup.includes("Experiments")).toBe(flag === "is_owner");

@@ -5,6 +5,7 @@ import {
   getGlobalCheckQuery,
   getGlobalUserQuery,
   parseSearchFilter,
+  OMNI_GROUP_LABELS,
   type GlobalSearchResult,
 } from "@/utils/ui/globalSearch";
 import { readFileSync } from "node:fs";
@@ -20,12 +21,15 @@ type KeyEvent = {
   preventDefault: () => void;
 };
 
-function setupSearch() {
+function setupSearch(visualViewport?: unknown, resizeObserver?: unknown) {
+  const effects: (() => void | (() => void))[] = [];
   const state: unknown[] = [];
   const refs: { current: unknown }[] = [];
   let stateIndex = 0;
   let refIndex = 0;
   let focuses = 0;
+  let closes = 0;
+  const frames: (() => void)[] = [];
   const events: string[] = [];
   const clicks: string[] = [];
   const input = { focus: () => focuses++ };
@@ -52,6 +56,9 @@ function setupSearch() {
     {
       exports,
       document: { activeElement: input },
+      window: { visualViewport },
+      ResizeObserver: resizeObserver,
+      requestAnimationFrame: (callback: () => void) => frames.push(callback),
       require: (name: string) => {
         if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
         if (name === "react")
@@ -72,8 +79,10 @@ function setupSearch() {
               return (refs[index] ??= { current: initial });
             },
             useMemo: (get: () => unknown) => get(),
+            useCallback: (callback: unknown) => callback,
             useReducer: () => [0, () => {}],
-            useEffect: () => {},
+            useEffect: (effect: () => void | (() => void)) =>
+              effects.push(effect),
           };
         if (name === "@/contexts/AuthContext")
           return { useAuthContext: () => ({ user: null }) };
@@ -108,6 +117,7 @@ function setupSearch() {
             parseSearchFilter,
             filteredQuery,
             SEARCH_FILTERS: {},
+            OMNI_GROUP_LABELS,
             searchResultKey: (result: { title: string }) => result.title,
             getSearchHistory: () => [],
             rememberSearch: () => [],
@@ -125,11 +135,12 @@ function setupSearch() {
   );
   const render = () => {
     stateIndex = refIndex = 0;
-    const root = exports.default({ onClose: () => {} });
+    const root = exports.default({ onClose: () => closes++ });
     refs[0].current = input;
     refs[2].current = {
       querySelector: (selector: string) => ({
         click: () => clicks.push(selector),
+        focus: () => focuses++,
         getAttribute: () => null,
       }),
     };
@@ -137,6 +148,7 @@ function setupSearch() {
   };
   return {
     render,
+    effects,
     events,
     clicks,
     input,
@@ -147,6 +159,8 @@ function setupSearch() {
     },
     highlighted: () => state[1],
     focuses: () => focuses,
+    closes: () => closes,
+    flushFrames: () => frames.splice(0).forEach((callback) => callback()),
     key: (
       key: string,
       target: unknown = input,
@@ -169,6 +183,108 @@ function setupSearch() {
     },
   };
 }
+
+test("search follows the visible viewport when the mobile keyboard opens and closes", () => {
+  const listeners = new Map<string, () => void>();
+  const viewport = {
+    height: 800,
+    offsetTop: 0,
+    addEventListener: (event: string, callback: () => void) =>
+      listeners.set(event, callback),
+    removeEventListener: (event: string) => listeners.delete(event),
+  };
+  const search = setupSearch(viewport);
+  search.render();
+  const cleanup = search.effects[0]();
+  expect(search.render().props.style).toMatchObject({
+    "--search-viewport-height": "800px",
+  });
+  viewport.height = 360;
+  listeners.get("resize")!();
+  expect(search.render().props.style).toMatchObject({
+    "--search-viewport-height": "360px",
+  });
+  viewport.offsetTop = 40;
+  listeners.get("scroll")!();
+  expect(search.render().props.style).toMatchObject({
+    "--search-viewport-top": "40px",
+  });
+  viewport.height = 800;
+  viewport.offsetTop = 0;
+  listeners.get("resize")!();
+  expect(search.render().props.style).toMatchObject({
+    "--search-viewport-height": "800px",
+    "--search-viewport-top": "0px",
+  });
+  if (cleanup) cleanup();
+  expect(listeners.size).toBe(0);
+  const fallback = setupSearch();
+  fallback.render();
+  expect(fallback.effects[0]()).toBeUndefined();
+  expect(fallback.render().props.style).toBeUndefined();
+});
+
+test("only search results fade at overflowing edges and update as content or viewport resizes", () => {
+  let resize = () => {};
+  let disconnected = false;
+  const observed: unknown[] = [];
+  const search = setupSearch(
+    undefined,
+    class {
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+      observe(node: unknown) {
+        observed.push(node);
+      }
+      disconnect() {
+        disconnected = true;
+      }
+    },
+  );
+  const dialog = search.render();
+  const body = (dialog.props.children as Node[]).find(
+    (node) => node.props["data-slot"] === "dialog-scroll-body",
+  )!;
+  expect(body).toBeDefined();
+  expect(body.props.className).toContain("scroll-py-6");
+  const attributes = new Set<string>();
+  const listeners = new Map<string, () => void>();
+  const node = {
+    scrollTop: 0,
+    clientHeight: 200,
+    scrollHeight: 600,
+    children: [{}, {}],
+    toggleAttribute: (name: string, enabled: boolean) =>
+      enabled ? attributes.add(name) : attributes.delete(name),
+    addEventListener: (name: string, callback: () => void) =>
+      listeners.set(name, callback),
+    removeEventListener: (name: string) => listeners.delete(name),
+  };
+  const cleanup = (body.props.ref as (node: unknown) => () => void)(node);
+  expect([...attributes]).toEqual(["data-fade-end"]);
+  expect(observed).toEqual([node, ...node.children]);
+  node.scrollTop = 100;
+  listeners.get("scroll")!();
+  expect(attributes.has("data-fade-start")).toBe(true);
+  expect(attributes.has("data-fade-end")).toBe(true);
+  node.scrollTop = 400;
+  listeners.get("scroll")!();
+  expect([...attributes]).toEqual(["data-fade-start"]);
+  node.scrollTop = 0;
+  node.scrollHeight = 150;
+  resize();
+  expect(attributes.size).toBe(0);
+  node.scrollHeight = 600;
+  resize();
+  expect([...attributes]).toEqual(["data-fade-end"]);
+  node.clientHeight = 600;
+  resize();
+  expect(attributes.size).toBe(0);
+  cleanup();
+  expect(disconnected).toBe(true);
+  expect(listeners.size).toBe(0);
+});
 
 test("arrows work from dialog controls, wrap, and preserve rapid key repeats", () => {
   const search = setupSearch();
@@ -288,6 +404,81 @@ test("item search rows pass unlock metadata and show the item type icon", () => 
   search.results[0].item!.season = null;
   expect(textContent(search.render())).not.toContain("Limited");
   expect(textContent(search.render())).not.toContain("Seasonal");
+});
+
+test("quick link shortcuts preserve their link destinations and query actions", () => {
+  const search = setupSearch();
+  search.results.splice(0, search.results.length, {
+    group: "Quick links",
+    title: "Inventory Checker",
+    description: "View any player's full inventory",
+    href: "/inventories",
+    shortcuts: [{ title: "View my inventory", href: "/inventories/1" }],
+  });
+  const collect = (value: unknown): Node[] => {
+    if (Array.isArray(value)) return value.flatMap(collect);
+    if (!value || typeof value !== "object") return [];
+    const node = value as Node;
+    return [node, ...collect(node.props.children)];
+  };
+  for (const shortcuts of [
+    search.results[0].shortcuts!,
+    [
+      { title: "Configure settings", query: "setting:" },
+      { title: "Choose a theme", query: "theme:" },
+    ],
+  ]) {
+    search.results[0].shortcuts = shortcuts;
+    const nodes = collect(search.render());
+    const row = nodes.find((node) => node.props.result === search.results[0])!;
+    expect(textContent(row)).toContain("Inventory Checker");
+    const actions = nodes.find(
+      (node) => "data-search-shortcuts" in node.props,
+    )!;
+    expect(
+      collect(actions).some((node) => node.props.href === "/inventories/1"),
+    ).toBe(shortcuts.length === 1);
+  }
+  const queryButton = collect(search.render()).find(
+    (node) => node.props.children === "Choose a theme",
+  )!;
+  (queryButton.props.onClick as () => void)();
+  expect(
+    collect(search.render()).find((node) => node.props.role === "combobox")
+      ?.props.placeholder,
+  ).toBe("Search themes…");
+  expect(search.focuses()).toBe(1);
+});
+
+test("tapping More reveals shortcuts and focuses the first action without navigating", () => {
+  const search = setupSearch();
+  search.results[1] = {
+    group: "Pages",
+    title: "Inventory Checker",
+    description: "View inventories",
+    href: "/inventories",
+    shortcuts: [{ title: "View my inventory", href: "/inventories/1" }],
+  };
+  const collect = (value: unknown): Node[] => {
+    if (Array.isArray(value)) return value.flatMap(collect);
+    if (!value || typeof value !== "object") return [];
+    const node = value as Node;
+    return [node, ...collect(node.props.children)];
+  };
+  const more = collect(search.render()).find(
+    (node) => node.props["aria-label"] === "More actions for Inventory Checker",
+  )!;
+  expect(more.type).toBe("button");
+  (more.props.onClick as () => void)();
+  expect(search.highlighted()).toBe(1);
+  const revealed = collect(search.render());
+  expect(revealed.some((node) => node.props.href === "/inventories/1")).toBe(
+    true,
+  );
+  search.flushFrames();
+  expect(search.focuses()).toBe(1);
+  expect(search.closes()).toBe(0);
+  expect(search.clicks).toEqual([]);
 });
 
 test("bare @ shows account guidance even while unrelated catalogs load or fail", () => {
