@@ -19,7 +19,8 @@ export default function PlayJailbreakButton() {
 
   return (
     <Button
-      size="lg"
+      variant="link"
+      className="px-0! text-white!"
       disabled={isJoining}
       onClick={() => {
         setIsJoining(true);

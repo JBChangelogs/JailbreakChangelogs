@@ -7,13 +7,11 @@ import { Icon } from "../components/ui/IconWrapper";
 import { DiscordIcon } from "@/components/Icons/DiscordIcon";
 import HeroBackgroundCarousel from "@/components/Home/HeroBackgroundCarousel";
 import PlayJailbreakButton from "@/components/Home/PlayJailbreakButton";
-import NitroHomepageAd from "@/components/Ads/NitroHomepageAd";
 import CountUpNumber from "@/components/Home/CountUpNumber";
 import InventoryHeroStat, {
   type InventoryHeroStatKey,
 } from "@/components/Home/InventoryHeroStat";
 import { Button } from "@/components/ui/button";
-import AppHeroButton from "@/app/app/AppHeroButton";
 import { getHomepageTestimonials } from "@/components/Testimonials/homepageTestimonials";
 import { badimoTestimonial } from "@/components/Testimonials/badimoTestimonial";
 import { highlightBrandName } from "@/components/Testimonials/testimonialText";
@@ -49,6 +47,18 @@ const quickLinks = [
     icon: "mdi:shield-alert",
     title: "Dupe Finder",
     description: "Check for duplicated items",
+  },
+  {
+    href: "/robberies",
+    icon: "material-symbols:money-bag-rounded",
+    title: "Robbery Tracker",
+    description: "See which robberies are open",
+  },
+  {
+    href: "/bounties",
+    icon: "mdi:currency-usd",
+    title: "Bounty Tracker",
+    description: "Find high bounties across servers",
   },
 ] as const;
 
@@ -154,7 +164,7 @@ const liveTrackers = [
 ] as const;
 
 const heroQuickCardClass =
-  "group relative block overflow-hidden rounded-2xl border border-white/20 bg-black/35 p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:bg-black/40 [[data-scheme=light]_&]:border-white/15 [[data-scheme=light]_&]:bg-white/[0.04] [[data-scheme=light]_&]:backdrop-blur-sm [[data-scheme=light]_&]:hover:border-white/25 [[data-scheme=light]_&]:hover:bg-white/[0.08]";
+  "group relative block overflow-hidden rounded-2xl border border-white/20 bg-[#17181d]/90 p-3 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:bg-[#1c1e24]/95 sm:p-4";
 
 const platformGroupClass =
   "rounded-2xl border border-border-card bg-secondary-bg p-5";
@@ -205,7 +215,7 @@ export default async function Home() {
 
   return (
     <main className="bg-primary-bg min-h-screen">
-      <section className="relative overflow-hidden pt-16 pb-8 md:py-20">
+      <section className="relative overflow-hidden pt-8 pb-8 md:py-20">
         <div className="absolute inset-0 z-0">
           <HeroBackgroundCarousel initialImage={initialImage} />
           <div className="bg-hero-overlay absolute inset-0 z-10" />
@@ -218,80 +228,58 @@ export default async function Home() {
         </div>
 
         <div className="relative z-10 container mx-auto px-4">
-          <div className="grid items-stretch gap-6 md:grid-cols-2 lg:gap-8">
+          <div className="grid items-stretch gap-6 md:grid-cols-2 md:gap-y-3 lg:gap-x-8">
             <div className="order-1 md:pt-2">
               <a
                 href={badimoTestimonial.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-1 text-sm text-white backdrop-blur-sm transition-colors hover:bg-black/55"
+                className="mb-5 inline-flex max-w-full flex-col items-start gap-1 rounded-2xl border border-white/15 bg-black/40 px-4 py-2 text-sm text-white backdrop-blur-sm transition-colors hover:bg-black/55 sm:flex-row sm:items-center sm:gap-3 sm:rounded-full sm:py-1"
               >
-                <span className="font-semibold whitespace-nowrap">
-                  Trusted by
+                <span className="inline-flex shrink-0 items-center gap-2">
+                  <span className="font-semibold whitespace-nowrap">
+                    Trusted by
+                  </span>
+                  {/* Wordmark has ~30% transparent padding; cover-crop it to the lettering and pull in the side padding */}
+                  <Image
+                    src={badimoTestimonial.avatarUrl}
+                    alt="Badimo"
+                    width={1000}
+                    height={563}
+                    className="-mx-2 h-8 w-24 object-cover"
+                  />
+                  <Icon
+                    icon="mdi:open-in-new"
+                    className="h-4 w-4 shrink-0 text-white/70"
+                    inline={true}
+                  />
                 </span>
-                {/* Wordmark has ~30% transparent padding; cover-crop it to the lettering and pull in the side padding */}
-                <Image
-                  src={badimoTestimonial.avatarUrl}
-                  alt="Badimo"
-                  width={1000}
-                  height={563}
-                  className="-mx-2 h-8 w-24 object-cover"
-                />
-                <span
-                  aria-hidden="true"
-                  className="hidden h-4 w-px bg-white/25 sm:block"
-                />
-                <span className="hidden text-white/75 sm:inline">
-                  the developers of Jailbreak
+                <span className="text-xs text-white/75 sm:border-l sm:border-white/25 sm:pl-3 sm:text-sm">
+                  the creators of Roblox Jailbreak
                 </span>
-                <Icon
-                  icon="mdi:open-in-new"
-                  className="h-4 w-4 shrink-0 text-white/70"
-                  inline={true}
-                />
               </a>
               <h1 className="hero-title mb-5 max-w-3xl text-3xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] md:text-5xl lg:text-6xl">
-                Jailbreak Changelogs: The All-in-One Platform
+                Jailbreak Changelogs
               </h1>
-              <p className="mb-6 max-w-2xl text-base text-white/95 drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] md:text-lg">
-                Your all-in-one Roblox Jailbreak platform for changelogs and
-                game update tracking, values, trading, inventory lookups, OG
-                item tracking, dupe detection, and more.
+              <p className="mb-6 max-w-2xl text-lg text-white/95 drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] md:text-xl">
+                Your all-in-one Roblox Jailbreak website.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <PlayJailbreakButton />
-                <Button asChild variant="secondary" size="lg">
-                  <a
-                    href="https://discord.jailbreakchangelogs.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2"
-                  >
-                    <DiscordIcon className="h-5 w-5" />
-                    Join the Discord
-                  </a>
+                <Button asChild size="lg">
+                  <Link href="/values" prefetch={false}>
+                    Browse Item Values
+                  </Link>
                 </Button>
-              </div>
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <AppHeroButton />
-                <Link
-                  href="/bot"
-                  className="group inline-flex h-10 items-center gap-2 text-sm font-semibold text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)]"
-                >
-                  <Icon icon="mdi:robot" className="h-5 w-5" />
-                  <span className="group-hover:underline">
-                    Add the Discord Bot
-                  </span>
-                  <Icon
-                    icon="material-symbols:arrow-forward-rounded"
-                    className="h-5 w-5 transition-transform group-hover:translate-x-0.5"
-                  />
-                </Link>
+                <Button asChild variant="secondary" size="lg">
+                  <Link href="/inventories" prefetch={false}>
+                    Check Inventory
+                  </Link>
+                </Button>
               </div>
             </div>
 
-            <div className="order-3 md:order-2">
-              <div className="grid gap-3 sm:grid-cols-2 md:mb-4">
+            <div className="order-2">
+              <div className="grid grid-cols-2 gap-3 md:mb-4">
                 {quickLinks.map((link, i) => (
                   <Link
                     key={link.href}
@@ -304,19 +292,19 @@ export default async function Home() {
                       } as React.CSSProperties
                     }
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+                    <div className="flex items-center gap-2 sm:items-start sm:gap-3">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white sm:h-9 sm:w-9">
                         <Icon
                           icon={link.icon}
                           className="h-5 w-5"
                           inline={true}
                         />
                       </div>
-                      <div className="flex-1">
+                      <div className="min-w-0 flex-1">
                         <h3 className="text-sm font-bold text-white">
                           {link.title}
                         </h3>
-                        <p className="mt-1 text-xs text-white/80">
+                        <p className="mt-1 hidden text-xs text-white/80 sm:block">
                           {link.description}
                         </p>
                       </div>
@@ -326,7 +314,20 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="order-2 md:order-3 md:col-span-2 md:pt-6">
+            <div className="order-3 flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-2">
+              <PlayJailbreakButton />
+              <a
+                href="https://discord.jailbreakchangelogs.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 text-sm font-semibold text-white hover:underline"
+              >
+                <DiscordIcon className="h-5 w-5" />
+                Join the Discord
+              </a>
+            </div>
+
+            <div className="order-4 md:col-span-2">
               <div className="border-border-card bg-secondary-bg/95 rounded-2xl border p-5 md:p-6">
                 <div className="lg:divide-border-card grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4 lg:gap-x-8 lg:divide-x">
                   {heroStats.map((stat, i) => (
@@ -373,87 +374,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="py-8">
-        <div className="container mx-auto px-4">
-          <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h2 className="text-primary-text text-xl font-bold md:text-2xl">
-                Loved by the Jailbreak Community
-              </h2>
-              <p className="text-secondary-text mt-1">
-                Join thousands of Jailbreak players
-              </p>
-            </div>
-            <Button
-              asChild
-              variant="secondary"
-              className="hidden md:inline-flex"
-            >
-              <Link href="/testimonials" prefetch={false}>
-                View All Testimonials
-              </Link>
-            </Button>
-          </div>
-          <div className="group hidden overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] md:block">
-            <div
-              className="animate-marquee flex w-max group-hover:[animation-play-state:paused] motion-reduce:animate-none"
-              style={{ animationDuration: `${testimonials.length * 20}s` }}
-            >
-              {[false, true].flatMap((isCopy) =>
-                testimonials.map((testimonial) => (
-                  <blockquote
-                    key={`${isCopy}-${testimonial.id}`}
-                    aria-hidden={isCopy || undefined}
-                    className="border-border-card bg-secondary-bg/95 mr-3 flex w-96 shrink-0 flex-col rounded-2xl border p-4 text-left"
-                  >
-                    <p className="text-secondary-text line-clamp-5 text-sm leading-relaxed">
-                      &ldquo;{highlightBrandName(testimonial.quote)}&rdquo;
-                    </p>
-                    <footer className="mt-auto flex items-center gap-3 pt-4">
-                      {testimonial.id === "badimo" ? (
-                        <Image
-                          src={testimonial.avatarUrl}
-                          alt={testimonial.name}
-                          width={40}
-                          height={40}
-                          className="h-10 w-10 object-contain"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <UserAvatar
-                          userId={testimonial.userId}
-                          avatarUrl={testimonial.avatarUrl}
-                          username={testimonial.name}
-                          size={10}
-                          showBadge={false}
-                        />
-                      )}
-                      <div>
-                        <p className="text-primary-text text-sm font-bold">
-                          {testimonial.name}
-                        </p>
-                        <p className="text-secondary-text text-xs">
-                          {testimonial.role}
-                        </p>
-                      </div>
-                    </footer>
-                  </blockquote>
-                )),
-              )}
-            </div>
-          </div>
-          <Button asChild variant="secondary" className="md:hidden">
-            <Link href="/testimonials" prefetch={false}>
-              View Testimonials
-            </Link>
-          </Button>
-        </div>
-      </section>
-
       <section className="py-4">
-        <div className="px-4 pb-6 empty:hidden">
-          <NitroHomepageAd />
-        </div>
         <div className="container mx-auto px-4">
           <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -554,6 +475,104 @@ export default async function Home() {
               </div>
             ))}
           </div>
+          <div className="border-border-card mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-4">
+            <Button
+              asChild
+              variant="secondary"
+              className="hidden lg:inline-flex"
+            >
+              <Link href="/app" prefetch={false}>
+                <Icon
+                  icon="material-symbols:desktop-windows-rounded"
+                  className="h-4 w-4"
+                />
+                Get the Desktop App
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/bot" prefetch={false}>
+                <Icon icon="mdi:robot" className="h-4 w-4" />
+                Add the Discord Bot
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-8">
+        <div className="container mx-auto px-4">
+          <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="text-primary-text text-xl font-bold md:text-2xl">
+                Loved by the Jailbreak Community
+              </h2>
+              <p className="text-secondary-text mt-1">
+                Join thousands of Jailbreak players
+              </p>
+            </div>
+            <Button
+              asChild
+              variant="secondary"
+              className="hidden md:inline-flex"
+            >
+              <Link href="/testimonials" prefetch={false}>
+                View All Testimonials
+              </Link>
+            </Button>
+          </div>
+          <div className="group hidden overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] md:block">
+            <div
+              className="animate-marquee flex w-max group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+              style={{ animationDuration: `${testimonials.length * 20}s` }}
+            >
+              {[false, true].flatMap((isCopy) =>
+                testimonials.map((testimonial) => (
+                  <blockquote
+                    key={`${isCopy}-${testimonial.id}`}
+                    aria-hidden={isCopy || undefined}
+                    className="border-border-card bg-secondary-bg/95 mr-3 flex w-96 shrink-0 flex-col rounded-2xl border p-4 text-left"
+                  >
+                    <p className="text-secondary-text line-clamp-5 text-sm leading-relaxed">
+                      &ldquo;{highlightBrandName(testimonial.quote)}&rdquo;
+                    </p>
+                    <footer className="mt-auto flex items-center gap-3 pt-4">
+                      {testimonial.id === "badimo" ? (
+                        <Image
+                          src={testimonial.avatarUrl}
+                          alt={testimonial.name}
+                          width={40}
+                          height={40}
+                          className="h-10 w-10 object-contain"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <UserAvatar
+                          userId={testimonial.userId}
+                          avatarUrl={testimonial.avatarUrl}
+                          username={testimonial.name}
+                          size={10}
+                          showBadge={false}
+                        />
+                      )}
+                      <div>
+                        <p className="text-primary-text text-sm font-bold">
+                          {testimonial.name}
+                        </p>
+                        <p className="text-secondary-text text-xs">
+                          {testimonial.role}
+                        </p>
+                      </div>
+                    </footer>
+                  </blockquote>
+                )),
+              )}
+            </div>
+          </div>
+          <Button asChild variant="secondary" className="md:hidden">
+            <Link href="/testimonials" prefetch={false}>
+              View Testimonials
+            </Link>
+          </Button>
         </div>
       </section>
 

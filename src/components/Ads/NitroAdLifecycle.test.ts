@@ -393,42 +393,6 @@ test("fallback registers successful placements for SPA navigation refresh", asyn
   expect(app.calls).toEqual(["register", "remove"]);
 });
 
-test("homepage reselects billboard and mobile rectangle sizes as viewport dimensions change", () => {
-  const app = mount("./NitroHomepageAd.tsx");
-  app.auth.isLoading = false;
-  const placements = new Map<string, string[][]>();
-  app.browser.nitroAds = {
-    createAd: (id: string, config: { sizes: string[][] }) =>
-      placements.set(id, config.sizes),
-    removeAd() {},
-  };
-  app.render();
-  expect(placements.get("np-homepage-desktop")).toContainEqual(["970", "250"]);
-  expect(placements.get("np-homepage-mobile")).toContainEqual(["336", "280"]);
-  app.height(700);
-  app.render();
-  expect(placements.get("np-homepage-desktop")).not.toContainEqual([
-    "970",
-    "250",
-  ]);
-  app.height(500);
-  app.render();
-  expect(placements.get("np-homepage-mobile")).toEqual([
-    ["320", "50"],
-    ["320", "100"],
-  ]);
-  app.height(900);
-  app.resize("mobile");
-  app.render();
-  expect(placements.get("np-homepage-desktop")).not.toContainEqual([
-    "970",
-    "250",
-  ]);
-  app.resize("wide");
-  app.render();
-  expect(placements.get("np-homepage-desktop")).toContainEqual(["970", "250"]);
-});
-
 for (const filename of ["./NitroItemMobileAd.tsx", "./NitroGridAd.tsx"]) {
   test(`${filename} replaces tall creatives with compact banners on short windows`, () => {
     const app = mount(filename);
