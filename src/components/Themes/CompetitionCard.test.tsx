@@ -74,7 +74,7 @@ test("running competitions hide scores and ranks without fetching standings", ()
   expect(html).toContain("Fall Theme Competition");
   expect(html).toContain('href="/themes/competitions/7"');
   expect(html).toContain('href="/themes/competitions/7#submit"');
-  expect(html).toContain("Rules &amp; prizes");
+  expect(html).toContain("View details");
   expect(html).toContain("Standings are revealed when the competition ends");
   expect(html).not.toContain("Top themes");
   expect(html).not.toContain("#1");
@@ -92,7 +92,7 @@ test("upcoming competitions show information without fetching standings or offer
   });
   expect(html).toContain("Upcoming theme competition");
   expect(html).toContain("Starts");
-  expect(html).toContain("Rules &amp; prizes");
+  expect(html).toContain("View details");
   expect(html).not.toContain("Enter competition");
   expect(queries).toHaveLength(1);
 });

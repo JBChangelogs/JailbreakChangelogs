@@ -79,7 +79,7 @@ export default function CompetitionCard() {
           )}
           <Button asChild size="sm" variant="secondary">
             <Link href={href}>
-              Rules &amp; prizes
+              View details
               <span className="sr-only"> for {competition.title}</span>
             </Link>
           </Button>
