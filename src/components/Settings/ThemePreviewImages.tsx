@@ -20,11 +20,13 @@ export default function ThemePreviewImages({
   label,
   onDelete,
   disabled = false,
+  eager = false,
 }: {
   previews: ThemePreviewImage[];
   label: string;
   onDelete?: (id: string) => void;
   disabled?: boolean;
+  eager?: boolean;
 }) {
   const [api, setApi] = useState<CarouselApi>();
   const [selected, setSelected] = useState(0);
@@ -65,6 +67,7 @@ export default function ThemePreviewImages({
           alt={images[index].alt}
           fill
           unoptimized
+          loading={eager && index === 0 ? "eager" : undefined}
           sizes={
             onDelete
               ? preview.kind === "desktop"

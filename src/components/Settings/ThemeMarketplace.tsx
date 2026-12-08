@@ -603,7 +603,7 @@ export default function ThemeMarketplace({
                 <Skeleton className="h-8 w-28" />
               </div>
             ))
-          : data?.items.map((theme) => {
+          : data?.items.map((theme, themeIndex) => {
               const author =
                 theme.user?.global_name && theme.user.global_name !== "None"
                   ? theme.user.global_name
@@ -619,6 +619,7 @@ export default function ThemeMarketplace({
                       <ThemePreviewImages
                         previews={theme.previews}
                         label={theme.label}
+                        eager={themeIndex === 0}
                       />
                     </div>
                   ) : (

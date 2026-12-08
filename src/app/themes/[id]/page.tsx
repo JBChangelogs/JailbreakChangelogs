@@ -103,6 +103,7 @@ export default async function ThemeDetailsPage({ params }: Props) {
               <ThemePreviewImages
                 previews={theme.previews}
                 label={theme.label}
+                eager
               />
             ) : (
               <CustomThemePreview
