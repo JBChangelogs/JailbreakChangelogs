@@ -198,7 +198,7 @@ function WinnerBanner({
           <span className="truncate">{theme.label}</span>
         </h2>
         {theme.description && (
-          <p className="text-secondary-text line-clamp-3 text-sm wrap-break-word whitespace-pre-line">
+          <p className="text-secondary-text line-clamp-3 text-sm wrap-break-word">
             {theme.description}
           </p>
         )}
@@ -269,7 +269,7 @@ function EntryCard({ theme }: { theme: MarketplaceTheme }) {
           </Link>
         </h3>
         {theme.description && (
-          <p className="text-secondary-text mt-1 line-clamp-3 text-sm wrap-break-word whitespace-pre-line">
+          <p className="text-secondary-text mt-1 line-clamp-3 text-sm wrap-break-word">
             {theme.description}
           </p>
         )}
