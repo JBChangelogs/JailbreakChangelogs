@@ -137,9 +137,6 @@ export function ReportSuggestionModal({
                   </p>
                   <p className="text-secondary-text truncate text-xs">
                     Posted on {formatMessageDate(suggestion.created_at)}
-                    {suggestion.updated_at !== suggestion.created_at
-                      ? " (Updated)"
-                      : ""}
                   </p>
                 </div>
               </div>

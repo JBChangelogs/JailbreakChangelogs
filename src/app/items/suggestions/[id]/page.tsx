@@ -1365,9 +1365,6 @@ export default function ValueSuggestionDetailPage() {
                         </UserProfilePopover>
                         <p className="text-secondary-text mt-1 text-xs">
                           Posted on {formatMessageDate(suggestion.created_at)}
-                          {suggestion.updated_at !== suggestion.created_at
-                            ? " (Updated)"
-                            : ""}
                         </p>
                       </div>
                     </div>

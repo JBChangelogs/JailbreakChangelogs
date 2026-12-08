@@ -599,9 +599,6 @@ export default function ItemSuggestionsTab({
                       </UserProfilePopover>
                       <p className="text-secondary-text text-xs">
                         {formatMessageDate(suggestion.created_at)}
-                        {suggestion.updated_at !== suggestion.created_at
-                          ? " (Updated)"
-                          : ""}
                       </p>
                     </div>
                   </div>

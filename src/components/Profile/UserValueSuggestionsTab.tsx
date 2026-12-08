@@ -806,9 +806,6 @@ export default function UserValueSuggestionsTab({
                           {formatCustomDate(suggestion.created_at)}
                         </TooltipContent>
                       </Tooltip>
-                      {suggestion.updated_at !== suggestion.created_at
-                        ? " (Updated)"
-                        : ""}
                     </p>
                   </div>
                 </div>
