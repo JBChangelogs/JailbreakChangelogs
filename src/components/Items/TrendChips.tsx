@@ -76,23 +76,32 @@ export function SuggestionValueChange({
   valueClassName?: string;
 }) {
   const large = size === "lg";
+  const labelClass = "text-secondary-text text-xs";
+  // Grid so both labels share a row when the values differ in size.
   return (
-    <div className={cn("flex min-w-0 items-end gap-3 sm:gap-4", className)}>
-      <div className="min-w-0">
-        <p className="text-secondary-text text-xs">
-          {variant === "changes" ? "Previous" : "Current"}
-        </p>
-        <p
-          className={cn(
-            "text-secondary-text font-semibold tabular-nums line-through",
-            large ? "text-lg" : "text-sm",
-            valueClassName,
-          )}
-          style={{ overflowWrap: "anywhere" }}
-        >
-          <SuggestionValue value={current} format={format} />
-        </p>
-      </div>
+    <div
+      className={cn(
+        "grid min-w-0 grid-cols-[minmax(0,auto)_auto_minmax(0,auto)] items-baseline gap-x-3 sm:gap-x-4",
+        className,
+      )}
+    >
+      <p className={labelClass}>
+        {variant === "changes" ? "Previous" : "Current"}
+      </p>
+      <span />
+      <p className={labelClass}>
+        {variant === "changes" ? "Updated" : "Suggested"}
+      </p>
+      <p
+        className={cn(
+          "text-secondary-text min-w-0 font-semibold tabular-nums line-through",
+          large ? "text-lg" : "text-sm",
+          valueClassName,
+        )}
+        style={{ overflowWrap: "anywhere" }}
+      >
+        <SuggestionValue value={current} format={format} />
+      </p>
       <Icon
         icon="material-symbols:arrow-forward-rounded"
         className={cn(
@@ -101,21 +110,16 @@ export function SuggestionValueChange({
         )}
         inline
       />
-      <div className="min-w-0">
-        <p className="text-secondary-text text-xs">
-          {variant === "changes" ? "Updated" : "Suggested"}
-        </p>
-        <p
-          className={cn(
-            "text-primary-text font-bold tabular-nums",
-            large ? "text-2xl" : "text-base",
-            valueClassName,
-          )}
-          style={{ overflowWrap: "anywhere" }}
-        >
-          <SuggestionValue value={suggested} format={format} />
-        </p>
-      </div>
+      <p
+        className={cn(
+          "text-primary-text min-w-0 font-bold tabular-nums",
+          large ? "text-2xl" : "text-base",
+          valueClassName,
+        )}
+        style={{ overflowWrap: "anywhere" }}
+      >
+        <SuggestionValue value={suggested} format={format} />
+      </p>
     </div>
   );
 }

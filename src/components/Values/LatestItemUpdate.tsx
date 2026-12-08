@@ -1,8 +1,5 @@
 import Link from "next/link";
-import {
-  SuggestionValue,
-  suggestionValueText,
-} from "@/components/Items/TrendChips";
+import { SuggestionValueChange } from "@/components/Items/TrendChips";
 import { Icon } from "@/components/ui/IconWrapper";
 import type { Item, RecentChange } from "@/types";
 import { getCategoryColor, getCategoryIcon } from "@/utils/items/categoryIcons";
@@ -64,54 +61,14 @@ export default function LatestItemUpdate({ item }: { item: Item }) {
           )}
           {item.type}
         </span>
-        {latest && (
-          <span className="text-secondary-text text-xs">
-            {fieldLabel(latest.field)}
-          </span>
-        )}
       </div>
 
-      {latest ? (
-        <div className="flex w-full min-w-0 items-end gap-3 sm:gap-4 lg:order-last">
-          <div className="min-w-0 flex-1">
-            <p className="text-secondary-text text-xs">Previous</p>
-            {/* Clamped here; the changelog has the full text. */}
-            <p
-              className="text-secondary-text line-clamp-2 text-sm font-semibold break-words line-through sm:block sm:truncate"
-              title={suggestionValueText(latest.current_value)}
-              style={{ overflowWrap: "anywhere" }}
-            >
-              <SuggestionValue value={latest.current_value} />
-            </p>
-          </div>
-          <Icon
-            icon="material-symbols:arrow-forward-rounded"
-            className="text-secondary-text mb-0.5 h-4 w-4 shrink-0"
-            inline
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-secondary-text text-xs">Updated</p>
-            <p
-              className="text-primary-text line-clamp-2 text-base font-bold break-words sm:block sm:truncate"
-              title={suggestionValueText(latest.suggested_value)}
-              style={{ overflowWrap: "anywhere" }}
-            >
-              <SuggestionValue value={latest.suggested_value} />
-            </p>
-          </div>
-        </div>
-      ) : (
-        <span className="text-secondary-text text-xs">
-          No value changes recorded yet.
-        </span>
-      )}
-
-      <div className="text-secondary-text flex w-full items-center justify-between gap-3 text-xs lg:ml-auto lg:w-auto lg:justify-start">
+      <div className="text-secondary-text order-last flex w-full items-center justify-between gap-3 text-xs sm:order-none sm:ml-auto sm:w-auto">
         <time
           dateTime={new Date(toMs(item.last_updated)).toISOString()}
           title={`Last updated ${formatMessageDate(item.last_updated)}`}
         >
-          Updated {formatRelativeDate(item.last_updated)}
+          {formatRelativeDate(item.last_updated)}
         </time>
         <Link
           href={
@@ -125,6 +82,28 @@ export default function LatestItemUpdate({ item }: { item: Item }) {
           <Icon icon="heroicons:arrow-right" className="h-3.5 w-3.5" inline />
         </Link>
       </div>
+
+      {latest ? (
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-6">
+          <div className="flex shrink-0 items-baseline gap-2 sm:block">
+            <p className="text-secondary-text text-xs">Field</p>
+            <p className="text-primary-text text-sm font-semibold">
+              {fieldLabel(latest.field)}
+            </p>
+          </div>
+          <SuggestionValueChange
+            current={latest.current_value}
+            suggested={latest.suggested_value}
+            variant="changes"
+            valueClassName="line-clamp-2"
+            className="border-border-card sm:border-l sm:pl-6"
+          />
+        </div>
+      ) : (
+        <span className="text-secondary-text w-full text-xs">
+          No value changes recorded yet.
+        </span>
+      )}
     </div>
   );
 }
@@ -136,9 +115,9 @@ export function LatestItemUpdateSkeleton() {
       aria-hidden
       className="border-border-card bg-tertiary-bg flex animate-pulse flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-2.5"
     >
-      <div className="bg-button-secondary h-6 w-56 rounded" />
-      <div className="bg-button-secondary h-5 w-72 rounded" />
-      <div className="bg-button-secondary h-4 w-full rounded lg:ml-auto lg:w-48" />
+      <div className="bg-button-secondary h-6 w-72 rounded" />
+      <div className="bg-button-secondary ml-auto h-4 w-40 rounded" />
+      <div className="bg-button-secondary h-5 w-full max-w-md rounded" />
     </div>
   );
 }

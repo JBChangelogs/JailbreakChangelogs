@@ -166,26 +166,36 @@ function TradingGuides({
           }
           setIsExpanded(newExpanded);
         }}
-        className="border-border-card bg-tertiary-bg flex w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-2.5 transition-colors"
+        aria-expanded={isExpanded}
+        className="border-border-card bg-tertiary-bg hover:bg-quaternary-bg group flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors"
       >
-        <div className="flex items-center gap-3">
-          <h3 className="text-primary-text text-base font-semibold">
-            Trading Guides & Information
-          </h3>
+        <div className="flex min-w-0 items-center gap-3">
+          <Icon
+            icon="heroicons:book-open"
+            className="text-link h-5 w-5 shrink-0"
+            inline={true}
+          />
+          <div className="min-w-0">
+            <h3 className="text-primary-text text-base font-semibold">
+              Trading Guides & Information
+            </h3>
+            <p className="text-secondary-text text-xs">
+              Demand levels, trend levels, trading terms and trader notes
+            </p>
+          </div>
         </div>
-        {isExpanded ? (
+        <span className="text-link group-hover:text-link-hover inline-flex shrink-0 items-center gap-1 text-sm font-medium">
+          {isExpanded ? "Hide" : "Show"}
           <Icon
-            icon="heroicons-outline:chevron-up"
-            className="text-secondary-text h-5 w-5"
+            icon={
+              isExpanded
+                ? "heroicons-outline:chevron-up"
+                : "heroicons-outline:chevron-down"
+            }
+            className="h-4 w-4"
             inline={true}
           />
-        ) : (
-          <Icon
-            icon="heroicons-outline:chevron-down"
-            className="text-secondary-text h-5 w-5"
-            inline={true}
-          />
-        )}
+        </span>
       </button>
 
       {isExpanded && (
