@@ -84,37 +84,27 @@ export default function DupeUserInfo({
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {/* Discord Profile */}
               {userConnectionData && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Link
-                      href={`https://discord.com/users/${userConnectionData.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary-text bg-quaternary-bg border-border-card hover:bg-quaternary-bg/80 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-all"
-                    >
-                      <DiscordIcon className="h-3.5 w-3.5 shrink-0" />
-                      <span>Discord</span>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">Discord profile</TooltipContent>
-                </Tooltip>
+                <Link
+                  href={`https://discord.com/users/${userConnectionData.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-text bg-quaternary-bg border-border-card hover:bg-quaternary-bg/80 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-all"
+                >
+                  <DiscordIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span>Discord</span>
+                </Link>
               )}
 
               {/* Roblox Profile */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link
-                    href={`https://www.roblox.com/users/${robloxId}/profile`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-quaternary-bg border-border-card text-primary-text inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
-                  >
-                    <RobloxIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span>Roblox</span>
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Roblox profile</TooltipContent>
-              </Tooltip>
+              <Link
+                href={`https://www.roblox.com/users/${robloxId}/profile`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-quaternary-bg border-border-card text-primary-text inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
+              >
+                <RobloxIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>Roblox</span>
+              </Link>
 
               {/* Website Profile */}
               {userConnectionData && (

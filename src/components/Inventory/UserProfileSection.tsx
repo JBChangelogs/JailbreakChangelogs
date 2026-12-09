@@ -16,11 +16,6 @@ import { getScanActiveButtonLabel } from "@/utils/notifications/scanProgressMess
 import { Button } from "../ui/button";
 import { Icon } from "@/components/ui/IconWrapper";
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { Spinner } from "../ui/Spinner";
 import { UserProfilePopover } from "@/components/Users/UserProfilePopover";
 
@@ -113,39 +108,29 @@ export default function UserProfileSection({
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {/* Discord Profile */}
             {userConnectionData && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link
-                    href={`https://discord.com/users/${userConnectionData.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    prefetch={false}
-                    className="text-primary-text bg-quaternary-bg border-border-card hover:bg-quaternary-bg/80 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-all"
-                  >
-                    <DiscordIcon className="h-3.5 w-3.5 shrink-0" />
-                    Discord
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Discord profile</TooltipContent>
-              </Tooltip>
+              <Link
+                href={`https://discord.com/users/${userConnectionData.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                prefetch={false}
+                className="text-primary-text bg-quaternary-bg border-border-card hover:bg-quaternary-bg/80 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-all"
+              >
+                <DiscordIcon className="h-3.5 w-3.5 shrink-0" />
+                Discord
+              </Link>
             )}
 
             {/* Roblox Profile */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href={`https://www.roblox.com/users/${userId}/profile`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  prefetch={false}
-                  className="text-primary-text bg-quaternary-bg border-border-card hover:bg-quaternary-bg/80 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-all"
-                >
-                  <RobloxIcon className="h-3.5 w-3.5 shrink-0" />
-                  Roblox
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">Roblox profile</TooltipContent>
-            </Tooltip>
+            <Link
+              href={`https://www.roblox.com/users/${userId}/profile`}
+              target="_blank"
+              rel="noopener noreferrer"
+              prefetch={false}
+              className="text-primary-text bg-quaternary-bg border-border-card hover:bg-quaternary-bg/80 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-sm transition-all"
+            >
+              <RobloxIcon className="h-3.5 w-3.5 shrink-0" />
+              Roblox
+            </Link>
 
             {/* Website Profile */}
             {userConnectionData && (
