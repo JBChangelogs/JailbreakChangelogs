@@ -51,9 +51,6 @@ for (const path of paths) {
           if (name === "@/components/Layout/Breadcrumb") {
             return { default: "Breadcrumb" };
           }
-          if (name === "@/utils/analytics/rybbit") {
-            return { trackEvent: () => {} };
-          }
           if (name === "@/utils/analytics/reportAppError") {
             return {
               reportAppError: (...args: unknown[]) => {

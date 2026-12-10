@@ -36,10 +36,6 @@ export function useUpdateAvailable() {
     };
   }, []);
 
-  useEffect(() => {
-    if (available) trackEvent("Update Banner Shown");
-  }, [available]);
-
   return available;
 }
 

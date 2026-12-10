@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { ModuleKind, transpileModule } from "typescript";
 
-test("layout usage waits for analytics, excludes smaller screens, deduplicates and cleans up", () => {
+test("layout usage waits for analytics, excludes smaller screens, reports once per session and cleans up", () => {
   const browser = new EventTarget();
   const document = new EventTarget();
   const largeScreen = Object.assign(new EventTarget(), { matches: false });
@@ -13,6 +13,15 @@ test("layout usage waits for analytics, excludes smaller screens, deduplicates a
       return largeScreen;
     },
     rybbit: undefined as { event: (name: string) => void } | undefined,
+    sessionStorage: {
+      store: new Map<string, string>(),
+      getItem(key: string) {
+        return this.store.get(key) ?? null;
+      },
+      setItem(key: string, value: string) {
+        this.store.set(key, value);
+      },
+    },
   };
   let layout = "sidebar";
   const events: string[] = [];
@@ -59,14 +68,16 @@ test("layout usage waits for analytics, excludes smaller screens, deduplicates a
     "Top Bar Navigation Used",
   ]);
 
-  const count = events.length;
+  // A new page load in the same session does not report again.
   cleanup();
   const stop = exports.trackDesktopNavigationUsage();
-  expect(events).toHaveLength(count + 1);
+  expect(events).toHaveLength(2);
+
+  window.sessionStorage.store.clear();
   stop();
   layout = "top-bar";
   browser.dispatchEvent(new Event("desktopNavigationChanged"));
   largeScreen.dispatchEvent(new Event("change"));
   document.dispatchEvent(new Event("load"));
-  expect(events).toHaveLength(count + 1);
+  expect(events).toHaveLength(2);
 });

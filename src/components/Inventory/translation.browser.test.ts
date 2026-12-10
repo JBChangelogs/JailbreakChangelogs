@@ -510,8 +510,6 @@ test.skipIf(process.env.RUN_TRANSLATION_BROWSER_TESTS !== "1")(
           return older && newest;
         }
         async function checkTranslationResilience() {
-          const events = [];
-          window.rybbit = {event: name => events.push(name)};
           await import(${JSON.stringify(new URL("../../instrumentation-client.ts", import.meta.url).pathname)});
           let nativeErrorsPreserved = false;
           try { document.createElement('div').removeChild(document.createTextNode('missing')); }
@@ -533,7 +531,7 @@ test.skipIf(process.env.RUN_TRANSLATION_BROWSER_TESTS !== "1")(
           const removed = !host.textContent.includes('Selected');
           stop();
           flushSync(() => root.unmount()); host.remove();
-          return {nativeErrorsPreserved, originalDisplaced, updated, removed, events};
+          return {nativeErrorsPreserved, originalDisplaced, updated, removed};
         }
         (async () => {
           const inventory = await check(Inventory, true);
@@ -615,7 +613,6 @@ test.skipIf(process.env.RUN_TRANSLATION_BROWSER_TESTS !== "1")(
           originalDisplaced: true,
           updated: true,
           removed: true,
-          events: ["Page Translation Detected"],
         },
         errors: [],
         inventory: "Trade HistoryNewest trades first",

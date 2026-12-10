@@ -6,7 +6,6 @@ import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
 import { reportAppError } from "@/utils/analytics/reportAppError";
 import { createLogger } from "@/services/logger";
-import { trackEvent } from "@/utils/analytics/rybbit";
 
 const log = createLogger("UI");
 
@@ -19,7 +18,6 @@ export default function Error({
 }) {
   useEffect(() => {
     log.error("Trading error", error);
-    trackEvent("Error", { message: error.message });
     return reportAppError(error, "trading");
   }, [error]);
 

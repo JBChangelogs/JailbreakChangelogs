@@ -43,18 +43,23 @@ export function trackEvent(
 
 export function trackDesktopNavigationUsage() {
   const largeScreen = window.matchMedia("(min-width: 1536px)");
-  const recorded = new Set<DesktopNavigation>();
   const track = () => {
     if (!largeScreen.matches || typeof window.rybbit?.event !== "function")
       return;
-    const layout = getDesktopNavigation();
-    if (recorded.has(layout)) return;
+    const layout: DesktopNavigation = getDesktopNavigation();
+    // Once per layout per session, so the count reads as visitors, not page loads.
+    const key = `rybbit-nav-${layout}`;
+    try {
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      return;
+    }
     trackEvent(
       layout === "sidebar"
         ? "Sidebar Navigation Used"
         : "Top Bar Navigation Used",
     );
-    recorded.add(layout);
   };
 
   const unsubscribe = subscribeDesktopNavigation(track);
