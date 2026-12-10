@@ -355,6 +355,24 @@ export default function MoneyLeaderboardClient() {
     cashSnapshot?.previousTotal == null
       ? null
       : cashSnapshot.total - cashSnapshot.previousTotal;
+  const cashRef = useRef<HTMLSpanElement>(null);
+  // Each refresh: fade the indicator in; flash the total green/red if it moved.
+  useEffect(() => {
+    const el = cashRef.current;
+    if (!el || cashChange === null) return;
+    if (cashChange) {
+      const color = `var(--color-status-${cashChange > 0 ? "success" : "error"})`;
+      el.animate([{ color }, { color }, {}], {
+        duration: 2500,
+        easing: "ease-in",
+        fill: "forwards",
+      });
+    }
+    el.querySelector("[data-cash-arrow]")?.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 400, easing: "ease-out" },
+    );
+  }, [cashSnapshot?.updatedAt, cashChange]);
 
   const userIds = leaderboard.map((user) => user.user_id);
 
@@ -515,21 +533,27 @@ export default function MoneyLeaderboardClient() {
           <dl className="flex flex-wrap items-baseline gap-x-2">
             <dt>{`Top ${leaderboard.length.toLocaleString()} total cash:`}</dt>
             <dd className="text-primary-text flex items-baseline gap-2 font-semibold">
-              <span>
+              <span ref={cashRef} className="inline-flex items-baseline">
                 $<CountUpNumber value={totalCash} />
+                {cashChange !== null && (
+                  <span
+                    data-cash-arrow
+                    className={`ml-0.5 text-xs ${cashChange > 0 ? "text-status-success" : cashChange < 0 ? "text-status-error" : "text-secondary-text"}`}
+                  >
+                    <span aria-hidden>
+                      {cashChange > 0 ? "▲" : cashChange < 0 ? "▼" : "–"}
+                    </span>
+                    <span className="sr-only">
+                      {cashChange > 0
+                        ? "up"
+                        : cashChange < 0
+                          ? "down"
+                          : "no change"}{" "}
+                      since previous refresh
+                    </span>
+                  </span>
+                )}
               </span>
-              {cashChange !== null && cashSnapshot && (
-                <ChangeChip
-                  earned={cashChange}
-                  percent={
-                    cashSnapshot.previousTotal
-                      ? (cashChange / cashSnapshot.previousTotal) * 100
-                      : null
-                  }
-                  rankChange={null}
-                  comparisonLabel="since previous refresh"
-                />
-              )}
             </dd>
           </dl>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
