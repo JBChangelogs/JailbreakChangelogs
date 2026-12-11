@@ -167,7 +167,7 @@ test("mounting preserves saved themes before and after effects replay", () => {
     expect(restored.resolvedTheme).toBe(
       saved === "light" || saved === "catppuccin-latte" ? "light" : "dark",
     );
-    expect(writes).toEqual([saved]);
+    expect(writes).toEqual([]);
     expect(dataset.scheme).toBe(restored.resolvedTheme);
     expect(classes.has("halloween")).toBe(false);
 

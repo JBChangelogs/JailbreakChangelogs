@@ -19,6 +19,7 @@ import SharedThemeDialog from "@/components/Settings/SharedThemeDialog";
 import EmbedWarmer from "@/components/Layout/EmbedWarmer";
 import ThemeEditorHost from "@/components/Settings/ThemeEditorHost";
 import CompetitionBanner from "@/components/Themes/CompetitionBanner";
+import FeaturedThemeBanner from "@/components/Themes/FeaturedThemeBanner";
 import { Toaster } from "@/components/ui/sonner";
 import NextTopLoader from "nextjs-toploader";
 import OfflineNavigationRecovery from "@/components/Layout/OfflineNavigationRecovery";
@@ -413,7 +414,11 @@ export default async function RootLayout({
                       }
                     >
                       <Header
-                        banner={<CompetitionBanner />}
+                        banner={
+                          <FeaturedThemeBanner>
+                            <CompetitionBanner />
+                          </FeaturedThemeBanner>
+                        }
                         releaseAnnouncement={
                           <Suspense fallback={null}>
                             <LatestReleaseDialog />

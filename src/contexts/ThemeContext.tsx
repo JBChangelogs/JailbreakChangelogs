@@ -43,6 +43,7 @@ interface ThemeContextType {
   themes: ThemeOption[];
   /** A user-made theme drawn over `theme`, or null. Picking a site theme clears it. */
   customTheme: CustomTheme | null;
+  defaultTheme: Theme;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -80,6 +81,11 @@ export function ThemeProvider({
   defaultTheme: Theme;
 }) {
   const [theme, setThemeState] = useState<Theme | null>(null);
+  // Only picked themes are saved, so unsaved visitors follow the default.
+  const pickTheme = useCallback((picked: Theme) => {
+    safeLocalStorage.setItem("theme", picked);
+    setThemeState(picked);
+  }, []);
   const isTheme = useCallback(
     (value: unknown): value is Theme =>
       themes.some((option) => option.value === value),
@@ -113,12 +119,12 @@ export function ThemeProvider({
   useEffect(() => {
     const cached = getCachedPreference("theme");
     if (isTheme(cached)) {
-      setThemeState(cached);
+      pickTheme(cached);
       return;
     }
     const savedTheme = getInitialTheme(isTheme, defaultTheme);
     setThemeState(savedTheme);
-  }, [isTheme, defaultTheme]);
+  }, [isTheme, defaultTheme, pickTheme]);
 
   useEffect(() => {
     if (theme === null) return;
@@ -127,7 +133,6 @@ export function ThemeProvider({
     root.classList.add(theme);
     // A previewed theme (editor, shared link) keeps its own light/dark.
     root.dataset.scheme = getPreviewScheme() ?? resolvedTheme;
-    safeLocalStorage.setItem("theme", theme);
   }, [theme, themes, resolvedTheme]);
 
   useEffect(syncCustomThemePreferences, []);
@@ -143,7 +148,7 @@ export function ThemeProvider({
       const { key, value } = (e as CustomEvent<{ key: string; value: unknown }>)
         .detail;
       if (key === "theme" && !isBlocked() && isTheme(value)) {
-        setThemeState(value);
+        pickTheme(value);
       }
     };
     const handlePreferences = (e: Event) => {
@@ -151,7 +156,7 @@ export function ThemeProvider({
       const prefs = (e as CustomEvent<Record<string, unknown>>).detail;
       const incoming = prefs?.theme;
       if (isTheme(incoming)) {
-        setThemeState(incoming);
+        pickTheme(incoming);
       } else {
         safeLocalStorage.removeItem("theme");
         setThemeState(defaultTheme);
@@ -177,15 +182,14 @@ export function ThemeProvider({
         handlePreferenceDeleted,
       );
     };
-  }, [isTheme, defaultTheme]);
+  }, [isTheme, defaultTheme, pickTheme]);
 
   // User-initiated theme change — apply locally right away, stamp the change
   // time so WS echoes can't revert it, and debounce the actual WS dispatch.
   const setTheme = (newTheme: Theme) => {
     if (getCustomTheme()) setCustomTheme(null);
-    if (newTheme === theme) return;
     lastUserChangeRef.current = Date.now();
-    setThemeState(newTheme);
+    pickTheme(newTheme);
     dispatchThemeSyncRef.current(newTheme);
   };
 
@@ -197,6 +201,7 @@ export function ThemeProvider({
         resolvedTheme,
         themes,
         customTheme,
+        defaultTheme,
       }}
     >
       {children}
