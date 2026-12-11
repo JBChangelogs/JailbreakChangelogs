@@ -8,24 +8,6 @@ import OGFinderClient from "./OGFinderClient";
 
 const ONCE = { staleTime: Infinity, refetchOnWindowFocus: false } as const;
 
-// Hide these users' own infinite tire stickers from their OG results.
-const tireStickerFilteredUsers: Record<string, string> = {
-  "371668828": "NoobFreak",
-  "159606072": "HelloItsVG",
-};
-
-function withoutOwnTireSticker(
-  robloxId: string,
-  data: OGSearchData,
-): OGSearchData {
-  const name = tireStickerFilteredUsers[robloxId];
-  if (!name || !Array.isArray(data.results)) return data;
-  const results = data.results.filter(
-    (item) => !(item.categoryTitle === "Tire Sticker" && item.title === name),
-  );
-  return { ...data, results, count: results.length };
-}
-
 export default function OGFinderDataStreamer({
   robloxId,
 }: {
@@ -88,10 +70,7 @@ export default function OGFinderDataStreamer({
 
   return (
     <OGFinderResults
-      initialData={withoutOwnTireSticker(
-        id ?? robloxId,
-        result as OGSearchData,
-      )}
+      initialData={result as OGSearchData}
       robloxId={id ?? robloxId}
       robloxUsers={robloxUsers}
       userConnectionData={connectionQuery.data ?? null}
