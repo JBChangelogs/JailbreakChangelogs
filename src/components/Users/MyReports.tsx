@@ -25,11 +25,7 @@ import type { UserData } from "@/types/auth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Button } from "@/components/ui/button";
 import { useAuthContext } from "@/contexts/AuthContext";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import CopyIdentifierButton from "@/components/Users/CopyIdentifierButton";
 import { humanizeIdentifier } from "@/utils/humanizeIdentifier";
 import { getCategoryColor, getCategoryIcon } from "@/utils/items/categoryIcons";
 import SubmissionTabs from "@/components/Users/SubmissionTabs";
@@ -228,45 +224,6 @@ function getTypeLabel(type: string) {
 
 function getSortLabel(sort: string) {
   return humanizeIdentifier(sort);
-}
-
-function CopyIdentifierButton({
-  value,
-  label,
-}: {
-  value: string;
-  label: string;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  const copyReference = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard access may be unavailable in an insecure context.
-    }
-  };
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          onClick={copyReference}
-          className="text-secondary-text hover:bg-quaternary-bg hover:text-primary-text flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
-          aria-label={copied ? `${label} copied` : `Copy ${label}`}
-        >
-          <Icon
-            icon={copied ? "heroicons:check" : "heroicons:clipboard-document"}
-            className={copied ? "text-button-success h-4 w-4" : "h-4 w-4"}
-          />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent>{copied ? "Copied" : `Copy ${label}`}</TooltipContent>
-    </Tooltip>
-  );
 }
 
 function ItemTypeBadge({ type }: { type: string }) {
@@ -1066,7 +1023,7 @@ export default function MyReports() {
                 return (
                   <article
                     key={String(report.id)}
-                    className="border-border-card bg-secondary-bg hover:border-border-focus relative flex h-full flex-col overflow-hidden rounded-xl border p-4 transition-colors sm:p-5"
+                    className="group border-border-card bg-secondary-bg hover:bg-tertiary-bg relative flex h-full flex-col overflow-hidden rounded-xl border p-4 transition-colors sm:p-5"
                   >
                     <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-wrap items-center gap-2.5">
@@ -1133,7 +1090,7 @@ export default function MyReports() {
                         {report.content}
                       </p>
                     </div>
-                    <footer className="bg-tertiary-bg -mx-4 mt-4 -mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:-mx-5 sm:-mb-5 sm:pr-5 sm:pl-16">
+                    <footer className="bg-tertiary-bg group-hover:bg-quaternary-bg -mx-4 mt-4 -mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors sm:-mx-5 sm:-mb-5 sm:pr-5 sm:pl-16">
                       <div className="flex shrink-0 items-center gap-1.5">
                         <span className="text-secondary-text text-[10px] font-semibold tracking-wide uppercase">
                           Report

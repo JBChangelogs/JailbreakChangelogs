@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/IconWrapper";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/Pagination";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
+import CopyIdentifierButton from "@/components/Users/CopyIdentifierButton";
 import SubmissionTabs from "@/components/Users/SubmissionTabs";
 import { getResponseErrorMessage, PUBLIC_API_URL } from "@/utils/api/api";
 import { buildApiFetchRequest } from "@/utils/api/apiDevToken";
@@ -363,17 +364,21 @@ export default function MyIssues() {
               {filteredIssues.map((issue) => (
                 <article
                   key={issue.id}
-                  className="border-border-card bg-secondary-bg hover:border-border-focus relative h-full rounded-xl border p-4 transition-colors sm:p-5"
+                  className="border-border-card bg-secondary-bg hover:bg-tertiary-bg relative flex h-full flex-col overflow-hidden rounded-xl border p-4 transition-colors sm:p-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                       <span className="bg-icon-tile-bg text-icon-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
                         <Icon icon="heroicons:flag" className="h-4.5 w-4.5" />
                       </span>
-                      <div>
+                      <div className="flex items-center gap-1.5">
                         <p className="text-primary-text text-sm font-semibold">
                           Issue #{issue.id}
                         </p>
+                        <CopyIdentifierButton
+                          value={String(issue.id)}
+                          label="issue number"
+                        />
                       </div>
                       <span
                         className={`inline-flex h-5 items-center rounded-md border px-2 text-[10px] leading-none font-medium backdrop-blur-xl sm:h-6 sm:px-2.5 sm:text-xs ${getStatusStyle(issue.status)}`}
@@ -385,7 +390,7 @@ export default function MyIssues() {
                       {formatCustomDate(issue.created_at * 1000)}
                     </time>
                   </div>
-                  <div className="relative z-10 mt-3 sm:pl-11">
+                  <div className="relative z-10 mt-3 flex-1 sm:pl-11">
                     <h2 className="text-primary-text text-base font-semibold break-words">
                       {issue.title}
                     </h2>
