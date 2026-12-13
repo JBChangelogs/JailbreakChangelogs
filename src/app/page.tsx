@@ -234,28 +234,29 @@ export default async function Home() {
                 href={badimoTestimonial.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mb-5 inline-flex max-w-full flex-col items-start gap-1 rounded-2xl border border-white/15 bg-black/40 px-4 py-2 text-sm text-white backdrop-blur-sm transition-colors hover:bg-black/55 sm:flex-row sm:items-center sm:gap-3 sm:rounded-full sm:py-1"
+                className="group mb-6 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 <span className="inline-flex shrink-0 items-center gap-2">
-                  <span className="font-semibold whitespace-nowrap">
-                    Trusted by
-                  </span>
+                  <span className="whitespace-nowrap">Trusted by</span>
                   {/* Wordmark has ~30% transparent padding; cover-crop it to the lettering and pull in the side padding */}
                   <Image
                     src={badimoTestimonial.avatarUrl}
                     alt="Badimo"
                     width={1000}
                     height={563}
-                    className="-mx-2 h-8 w-24 object-cover"
-                  />
-                  <Icon
-                    icon="mdi:open-in-new"
-                    className="h-4 w-4 shrink-0 text-white/70"
-                    inline={true}
+                    className="-mx-1.5 h-6 w-18 object-cover"
                   />
                 </span>
-                <span className="text-xs text-white/75 sm:border-l sm:border-white/25 sm:pl-3 sm:text-sm">
-                  the creators of Roblox Jailbreak
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="underline-offset-4 group-hover:underline group-focus-visible:underline">
+                    creators of Jailbreak
+                  </span>
+                  <Icon
+                    icon="mdi:open-in-new"
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only">(opens in a new tab)</span>
                 </span>
               </a>
               <h1 className="hero-title mb-5 max-w-3xl text-3xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] md:text-5xl lg:text-6xl">
