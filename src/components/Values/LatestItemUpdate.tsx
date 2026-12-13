@@ -35,14 +35,14 @@ export default function LatestItemUpdate({ item }: { item: Item }) {
   const CategoryIcon = getCategoryIcon(item.type)?.Icon;
 
   return (
-    <div className="border-border-card bg-tertiary-bg flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-2.5 text-sm">
+    <div className="border-border-card bg-tertiary-bg hover:bg-quaternary-bg relative flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-2.5 text-sm transition-colors">
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span className="text-secondary-text shrink-0 text-xs whitespace-nowrap">
           Latest update
         </span>
         <Link
           href={itemUrl}
-          className="text-link hover:text-link-hover min-w-0 font-semibold break-words transition-colors"
+          className="text-link hover:text-link-hover relative z-10 min-w-0 font-semibold break-words transition-colors"
         >
           {item.name}
         </Link>
@@ -76,7 +76,7 @@ export default function LatestItemUpdate({ item }: { item: Item }) {
               ? `/items/changelogs/${latest.changelog_id}`
               : `${itemUrl}?tab=changes`
           }
-          className="text-link hover:text-link-hover inline-flex items-center gap-1 font-medium transition-colors"
+          className="text-link hover:text-link-hover focus-visible:after:ring-border-focus inline-flex items-center gap-1 font-medium transition-colors after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2"
         >
           View changelog
           <Icon icon="heroicons:arrow-right" className="h-3.5 w-3.5" inline />
