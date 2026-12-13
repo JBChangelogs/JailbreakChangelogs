@@ -235,7 +235,7 @@ export default function ValuesChangelogPage() {
                             className="absolute inset-0 z-0"
                             aria-label={`View changelog #${changelog.id}`}
                           />
-                          <div className="border-border-card bg-secondary-bg group-hover:border-border-focus rounded-xl border p-4 transition-colors duration-200">
+                          <div className="border-border-card bg-secondary-bg group-hover:bg-tertiary-bg rounded-xl border p-4 transition-colors duration-200">
                             <div className="mb-3">
                               <div className="flex items-center gap-2">
                                 <h3 className="text-primary-text group-hover:text-link text-base font-bold transition-colors">

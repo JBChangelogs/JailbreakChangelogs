@@ -257,7 +257,7 @@ function TradeItemSummary({
       )}
       <div className="min-w-0 flex-1">
         <p
-          className={`truncate ${showValues ? "text-base font-semibold" : "text-sm font-medium"} ${itemHref ? "text-primary-text group-hover:text-link transition-colors" : "text-primary-text"}`}
+          className={`text-primary-text truncate ${showValues ? "text-base font-semibold" : "text-sm font-medium"}`}
         >
           {item.name ?? `Item #${item.id ?? "Unknown"}`}
           {amount > 1 && (
@@ -377,7 +377,7 @@ function TradeItemSummary({
     return (
       <Link
         href={itemHref}
-        className={`group border-border-card hover:border-button-info/50 min-w-0 items-center gap-2.5 rounded-lg border p-2 transition-colors ${showValues ? "bg-tertiary-bg grid grid-cols-[auto_minmax(0,1fr)]" : "bg-secondary-bg flex"}`}
+        className={`border-border-card min-w-0 items-center gap-2.5 rounded-lg border p-2 transition-colors ${showValues ? "bg-tertiary-bg hover:bg-quaternary-bg grid grid-cols-[auto_minmax(0,1fr)]" : "bg-secondary-bg hover:bg-tertiary-bg flex"}`}
       >
         {content}
       </Link>

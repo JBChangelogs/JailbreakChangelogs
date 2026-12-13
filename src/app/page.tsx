@@ -407,7 +407,7 @@ export default async function Home() {
                   key={tracker.href}
                   href={tracker.href}
                   prefetch={false}
-                  className="group border-border-card bg-tertiary-bg hover:border-border-focus flex items-start gap-4 rounded-xl border p-4 transition-colors"
+                  className="group border-border-card bg-tertiary-bg hover:bg-quaternary-bg flex items-start gap-4 rounded-xl border p-4 transition-colors"
                 >
                   <div className="bg-icon-tile-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-lg">
                     <Icon
@@ -417,7 +417,7 @@ export default async function Home() {
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-card-headline group-hover:text-link font-semibold transition-colors">
+                    <p className="text-card-headline font-semibold">
                       {tracker.title}
                     </p>
                     <p className="text-card-paragraph mt-1 text-sm leading-relaxed">

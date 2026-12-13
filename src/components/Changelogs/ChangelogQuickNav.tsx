@@ -25,7 +25,7 @@ const ChangelogQuickNav: React.FC<ChangelogQuickNavProps> = ({
             onChangelogSelect(prevChangelog.id.toString());
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="group border-border-card bg-secondary-bg hover:border-border-focus flex w-full cursor-pointer items-center gap-2 rounded-lg border p-4 transition-colors sm:w-auto"
+          className="group border-border-card bg-secondary-bg hover:bg-tertiary-bg flex w-full cursor-pointer items-center gap-2 rounded-lg border p-4 transition-colors sm:w-auto"
         >
           <Icon
             icon="heroicons-outline:chevron-left"
@@ -51,7 +51,7 @@ const ChangelogQuickNav: React.FC<ChangelogQuickNavProps> = ({
             onChangelogSelect(nextChangelog.id.toString());
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="group border-border-card bg-secondary-bg hover:border-border-focus flex w-full cursor-pointer items-center gap-2 rounded-lg border p-4 text-right transition-colors sm:w-auto"
+          className="group border-border-card bg-secondary-bg hover:bg-tertiary-bg flex w-full cursor-pointer items-center gap-2 rounded-lg border p-4 text-right transition-colors sm:w-auto"
         >
           <div className="flex flex-col items-end">
             <span className="text-secondary-text text-sm">Next</span>

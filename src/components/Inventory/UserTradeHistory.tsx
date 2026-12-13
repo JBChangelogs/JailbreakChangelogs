@@ -258,7 +258,7 @@ function TradeItem({
         {requirementBadges}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center p-2.5 min-[400px]:block">
-        <p className="text-primary-text group-hover:text-link group-focus-visible:text-link line-clamp-2 text-sm leading-5 font-semibold wrap-break-word transition-colors">
+        <p className="text-primary-text group-focus-visible:text-link line-clamp-2 text-sm leading-5 font-semibold wrap-break-word transition-colors">
           {item.title}
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
@@ -342,7 +342,7 @@ function TradeItem({
 }
 
 const TRADE_ITEM_CARD_CLASS =
-  "border-border-card bg-tertiary-bg hover:border-button-info/40 flex w-full min-w-0 self-start overflow-hidden rounded-lg border transition-colors min-[400px]:block min-[400px]:w-40 sm:w-48 xl:w-40";
+  "border-border-card bg-tertiary-bg hover:bg-quaternary-bg flex w-full min-w-0 self-start overflow-hidden rounded-lg border transition-colors min-[400px]:block min-[400px]:w-40 sm:w-48 xl:w-40";
 
 function TradeItemSkeleton() {
   return (
