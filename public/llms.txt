@@ -58,8 +58,8 @@ JailbreakChangelogs is a comprehensive fan-made platform by Jakobiis and Jalenzz
 
 ### Items & Values
 - Item details: `/item/[type]/[name]`
-- Value changelogs listing: `/values/changelogs`
-- Individual value changelog: `/values/changelogs/[id]`
+- Value changelogs listing: `/items/changelogs`
+- Individual value changelog: `/items/changelogs/[id]`
 - Trading guides and calculators available
 
 ### User Profiles

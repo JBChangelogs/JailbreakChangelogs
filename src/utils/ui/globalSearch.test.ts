@@ -403,7 +403,7 @@ test("quick links carry shortcuts, with yours only when Roblox is connected", ()
         ]),
     );
   expect(shortcuts("123")).toEqual({
-    "/values": ["/values/changelogs"],
+    "/values": ["/items/changelogs"],
     "/inventories": ["/inventories/123"],
     "/og": ["/og/123"],
     "/changelogs": ["/changelogs/timeline"],
@@ -411,7 +411,7 @@ test("quick links carry shortcuts, with yours only when Roblox is connected", ()
   });
   for (const unlinked of [undefined, null, "None"])
     expect(shortcuts(unlinked)).toEqual({
-      "/values": ["/values/changelogs"],
+      "/values": ["/items/changelogs"],
       "/changelogs": ["/changelogs/timeline"],
       "/settings": ["?setting:", "?theme:"],
     });

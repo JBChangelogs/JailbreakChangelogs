@@ -214,7 +214,7 @@ const QUICK_LINK_CHILDREN: Record<
   "/values": [
     {
       title: "Value changelogs",
-      href: "/values/changelogs",
+      href: "/items/changelogs",
     },
   ],
   "/inventories": [
