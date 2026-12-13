@@ -92,7 +92,7 @@ export default async function CompetitionsPage() {
             {competitions.map((c) => {
               return (
                 <li key={c.id}>
-                  <article className="border-border-card bg-secondary-bg hover:border-border-focus group relative isolate flex h-full flex-col gap-4 rounded-xl border p-5 transition-colors">
+                  <article className="border-border-card bg-secondary-bg hover:bg-tertiary-bg group relative isolate flex h-full flex-col gap-4 rounded-xl border p-5 transition-colors">
                     <div className="min-w-0">
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-secondary-text text-xs font-semibold tracking-widest uppercase">
@@ -100,7 +100,7 @@ export default async function CompetitionsPage() {
                         </p>
                         <CompetitionStatusBadge status={competitionStatus(c)} />
                       </div>
-                      <h2 className="group-hover:text-link mt-1 text-lg font-semibold transition-colors">
+                      <h2 className="mt-1 text-lg font-semibold">
                         <Link
                           href={`/themes/competitions/${c.id}`}
                           className="focus-visible:after:ring-button-info after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2"

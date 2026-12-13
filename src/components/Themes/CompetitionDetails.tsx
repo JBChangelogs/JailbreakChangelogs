@@ -241,7 +241,7 @@ function WinnerBanner({
 
 function EntryCard({ theme }: { theme: MarketplaceTheme }) {
   return (
-    <article className="border-border-card bg-secondary-bg relative isolate flex min-w-0 flex-col gap-3 rounded-xl border p-4">
+    <article className="border-border-card bg-secondary-bg hover:bg-tertiary-bg relative isolate flex min-w-0 flex-col gap-3 rounded-xl border p-4 transition-colors">
       {theme.previews?.length ? (
         <div className="relative z-10">
           <ThemePreviewImages previews={theme.previews} label={theme.label} />
@@ -263,7 +263,7 @@ function EntryCard({ theme }: { theme: MarketplaceTheme }) {
           />
           <Link
             href={`/themes/${theme.share_code}`}
-            className="hover:text-link focus-visible:after:ring-button-info min-w-0 transition-colors after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2"
+            className="focus-visible:after:ring-button-info min-w-0 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2"
           >
             <span className="block truncate">{theme.label}</span>
           </Link>
@@ -441,7 +441,7 @@ function EnterPicker({ competition }: { competition: Competition }) {
             return (
               <article
                 key={theme.share_code}
-                className={`bg-secondary-bg relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl border transition-colors ${
+                className={`bg-secondary-bg hover:bg-tertiary-bg relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl border transition-colors ${
                   isIn ? "border-button-info" : "border-border-card"
                 }`}
               >
@@ -495,7 +495,7 @@ function EnterPicker({ competition }: { competition: Competition }) {
                       />
                       <Link
                         href={`/themes/${theme.share_code}`}
-                        className="hover:text-link focus-visible:after:ring-button-info block min-w-0 truncate font-medium transition-colors after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2"
+                        className="focus-visible:after:ring-button-info block min-w-0 truncate font-medium after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2"
                       >
                         {theme.label}
                       </Link>
