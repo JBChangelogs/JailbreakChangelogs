@@ -111,7 +111,7 @@ export default function DiscordUserCard({
           ) : null}
         </div>
         <div className="mt-2 flex h-6 min-w-0 items-center gap-2">
-          <h2 className="text-primary-text group-hover:text-link min-w-0 truncate text-base font-semibold transition-colors">
+          <h2 className="text-primary-text min-w-0 truncate text-base font-semibold">
             {user.global_name && user.global_name !== "None"
               ? user.global_name
               : user.username}

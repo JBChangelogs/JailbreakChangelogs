@@ -281,7 +281,7 @@ export default function UserSearch() {
                 key={user.id}
                 href={`/users/${user.id}`}
                 prefetch={false}
-                className="border-border-card group bg-secondary-bg hover:border-border-focus/60 relative block h-full overflow-hidden rounded-xl border shadow-md transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="border-border-card group bg-secondary-bg hover:bg-tertiary-bg relative block h-full overflow-hidden rounded-xl border shadow-md transition-[background-color,box-shadow,translate,filter] duration-200 hover:-translate-y-0.5 hover:shadow-lg data-[accent-cards]:hover:brightness-110 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 data-accent-cards={accent?.style}
                 style={accent ? accentCardTheme(accent) : undefined}
               >
