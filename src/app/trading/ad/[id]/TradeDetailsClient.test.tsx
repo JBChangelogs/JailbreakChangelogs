@@ -128,10 +128,8 @@ test("trade labels and numeric offer statuses share badge colors", () => {
 
 test("one item uses a horizontal card with visible market details and its listing link", () => {
   const markup = render([item]);
-  expect(markup).toContain("ml-3 w-2/5");
-  expect(markup).toContain(
-    "grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))]",
-  );
+  expect(markup).toContain("aspect-video w-2/5");
+  expect(markup).toContain("grid-cols-1");
   expect(markup).not.toContain("max-w-md");
   expect(markup).toContain("Listed total");
   expect(markup).toContain("30,000,000");
@@ -139,22 +137,20 @@ test("one item uses a horizontal card with visible market details and its listin
   expect(markup).toContain(">Stable<");
   expect(markup).toContain('href="/item/Vehicle/Torpedo"');
   expect(markup).toContain("group/item-card");
-  expect(markup).toContain("group-hover/item-card:text-link-hover");
+  expect(markup).not.toContain("group-hover/item-card:text-link-hover");
   expect(markup).toContain("group-focus-visible/item-card:text-link-hover");
 });
 
-test("two grouped cards share the panel width and totals retain condition and quantity", () => {
+test("two grouped cards stack horizontally and totals retain condition and quantity", () => {
   const markup = render(
     [item, { ...item, isDuped: true }, { ...item, isDuped: true }],
     "Requesting",
   );
-  expect(markup).toContain(
-    "grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))]",
-  );
+  expect(markup).toContain("grid-cols-1");
   expect(markup).not.toContain("w-44");
-  expect(markup).toContain("max-h-32 w-full");
-  expect(markup).toContain('class="object-contain"');
-  expect(markup).not.toContain("ml-3 w-2/5");
+  expect(markup).not.toContain("max-h-32");
+  expect(markup).toContain('class="object-cover"');
+  expect(markup).toContain("aspect-video w-2/5");
   expect(markup).toContain("70,000,000");
   expect(markup).toContain("Duped: 40,000,000");
   expect(markup).toContain(">Low<");

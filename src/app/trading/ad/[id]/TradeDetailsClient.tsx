@@ -174,6 +174,7 @@ const TradeSidePreview = ({
   items: TradeItem[];
 }) => {
   const previewItems = groupTradeItems(items);
+  const useHorizontalCards = previewItems.length <= 2;
   const standardItems = items.filter((item) => !isCustomTradeItem(item));
   const valuedItemCount = standardItems.filter((item) =>
     hasItemValue(item.isDuped ? item.duped_value : item.cash_value),
@@ -188,7 +189,7 @@ const TradeSidePreview = ({
   }, 0);
 
   return (
-    <section className="border-border-card bg-tertiary-bg @container flex min-w-0 flex-col overflow-hidden rounded-xl border p-3 sm:p-4">
+    <section className="@container flex min-w-0 flex-col">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
@@ -361,7 +362,9 @@ const TradeSidePreview = ({
       {/* Desktop card grid */}
       <div className="hidden lg:block">
         {previewItems.length > 0 ? (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] items-start gap-3">
+          <div
+            className={`grid items-start gap-3 ${useHorizontalCards ? "grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))]"}`}
+          >
             {previewItems.map((item) => {
               const itemKey = `${item.id}-${item.name}-${item.type}-${item.isDuped ? "duped" : "clean"}-${item.isOG ? "og" : "regular"}-grid`;
               const itemHref = getTradeItemDetailHref(item);
@@ -375,10 +378,10 @@ const TradeSidePreview = ({
 
               const cardInner = (
                 <div
-                  className={`bg-secondary-bg hover:border-border-focus/50 overflow-hidden rounded-lg border border-white/5 transition-colors ${previewItems.length === 1 ? "flex items-center" : ""}`}
+                  className={`bg-tertiary-bg hover:bg-quaternary-bg overflow-hidden rounded-lg border border-white/5 transition-colors ${useHorizontalCards || isCustomTradeItem(item) ? "flex items-center" : ""}`}
                 >
                   <div
-                    className={`bg-quaternary-bg relative aspect-video overflow-hidden ${previewItems.length === 1 ? "my-3 ml-3 w-2/5 shrink-0 rounded-lg" : previewItems.length === 2 ? "max-h-32 w-full" : "w-full"}`}
+                    className={`bg-quaternary-bg relative overflow-hidden ${isCustomTradeItem(item) ? "my-3 ml-3 size-16 shrink-0 rounded-lg" : useHorizontalCards ? "my-3 ml-3 aspect-video w-2/5 shrink-0 rounded-lg" : "aspect-video w-full"}`}
                   >
                     <Image
                       placeholder={IMAGE_PLACEHOLDER}
@@ -388,9 +391,7 @@ const TradeSidePreview = ({
                       className={
                         isCustomTradeItem(item)
                           ? "object-contain p-2"
-                          : previewItems.length === 2
-                            ? "object-contain"
-                            : "object-cover"
+                          : "object-cover"
                       }
                       onError={handleImageError}
                       draggable={false}
@@ -406,7 +407,7 @@ const TradeSidePreview = ({
                   </div>
                   <div className="min-w-0 flex-1 p-3">
                     <div className="flex min-w-0 items-start gap-1.5">
-                      <p className="text-primary-text group-hover/item-card:text-link-hover group-focus-visible/item-card:text-link-hover line-clamp-2 min-w-0 flex-1 text-sm leading-5 font-semibold wrap-break-word transition-colors">
+                      <p className="text-primary-text group-focus-visible/item-card:text-link-hover line-clamp-2 min-w-0 flex-1 text-sm leading-5 font-semibold wrap-break-word transition-colors">
                         {item.name}
                       </p>
                       {item.count > 1 && (
