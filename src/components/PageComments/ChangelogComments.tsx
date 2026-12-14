@@ -153,7 +153,6 @@ function CommentsLayout() {
             }
           />
 
-          {/* Rate Limit / Ban Banners */}
           <RateLimitBanner
             until={rateLimitUntil}
             label={rateLimitLabel}
@@ -167,12 +166,10 @@ function CommentsLayout() {
           {commentBan && <BanBanner ban={commentBan} className="px-3 py-2" />}
           {reactionBan && <BanBanner ban={reactionBan} className="px-3 py-2" />}
 
-          {/* New Comment Form */}
           {(!profileCommentsDisabled || filteredComments.length > 0) && (
             <CommentForm />
           )}
 
-          {/* Comments List */}
           {isRefreshingComments ? (
             <CommentSkeletonList />
           ) : verificationRequired && filteredComments.length === 0 ? (
@@ -302,7 +299,6 @@ function CommentsLayout() {
         </div>
       </div>
 
-      {/* Report Comment Modal */}
       <ReportCommentModal
         open={reportModalOpen}
         onClose={() => {
@@ -345,7 +341,6 @@ function CommentsLayout() {
         commentSettings={userData[reportingComment?.user_id || ""]?.settings}
       />
 
-      {/* Supporter Modal */}
       <SupporterModal
         isOpen={modalState.isOpen}
         onClose={closeModal}

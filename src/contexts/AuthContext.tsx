@@ -396,22 +396,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     let idleTimeout: NodeJS.Timeout;
     let authInterval: NodeJS.Timeout;
 
-    // Function to mark user as active
     const markUserActive = () => {
       isUserActiveRef.current = true;
 
-      // Clear existing idle timeout
       if (idleTimeout) {
         clearTimeout(idleTimeout);
       }
 
-      // Set new idle timeout (8 minutes of inactivity - shorter than auth check interval)
+      // Shorter than the auth check interval, so idle users skip checks.
       idleTimeout = setTimeout(() => {
         isUserActiveRef.current = false;
       }, 480000); // 8 minutes
     };
 
-    // Function to start auth interval
     const startAuthInterval = () => {
       if (authInterval) {
         clearInterval(authInterval);
@@ -423,10 +420,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
             log.error("Auth validation error", error);
           });
         }
-      }, 600000); // Check every 10 minutes when active (reduced frequency)
+      }, 600000); // 10 minutes
     };
 
-    // Set up activity listeners
     const activityEvents = [
       "mousedown",
       "mousemove",
@@ -440,7 +436,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       document.addEventListener(event, markUserActive, true);
     });
 
-    // Mark user as initially active and start auth interval
     markUserActive();
     startAuthInterval();
 
@@ -474,7 +469,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         clearTimeout(idleTimeout);
       }
 
-      // Remove activity listeners
       activityEvents.forEach((event) => {
         document.removeEventListener(event, markUserActive, true);
       });
@@ -551,7 +545,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       router.refresh();
     } catch (err) {
       log.error("Logout error", err);
-      // Errors are now handled by toast.promise in authLogout()
+      // authLogout() already shows the error toast.
     }
   }, [router, setSiteBan]);
 
@@ -613,7 +607,6 @@ export function useSafeAuthContext(): AuthContextType | undefined {
   return useContext(AuthContext);
 }
 
-// Hook for components that only need to check if user is authenticated
 export function useIsAuthenticated(): boolean {
   const { isAuthenticated } = useAuthContext();
   return isAuthenticated;
