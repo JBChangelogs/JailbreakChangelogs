@@ -5,10 +5,13 @@ import { Slider as SliderPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
-const Slider = React.forwardRef<
-  React.ComponentRef<typeof SliderPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>
->(({ className, ...props }, ref) => (
+const Slider = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> & {
+  ref?: React.Ref<React.ComponentRef<typeof SliderPrimitive.Root>>;
+}) => (
   <SliderPrimitive.Root
     ref={ref}
     className={cn(
@@ -29,7 +32,7 @@ const Slider = React.forwardRef<
       />
     ))}
   </SliderPrimitive.Root>
-));
+);
 Slider.displayName = SliderPrimitive.Root.displayName;
 
 export { Slider };

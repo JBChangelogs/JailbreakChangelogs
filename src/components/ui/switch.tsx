@@ -5,10 +5,15 @@ import { Switch as SwitchPrimitives } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
-const Switch = React.forwardRef<
-  React.ElementRef<typeof SwitchPrimitives.Root>,
-  React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>
->(({ className, style, checked, ...props }, ref) => {
+const Switch = ({
+  ref,
+  className,
+  style,
+  checked,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root> & {
+  ref?: React.Ref<React.ElementRef<typeof SwitchPrimitives.Root>>;
+}) => {
   const hasControlledChecked = typeof checked === "boolean";
   const rootStyle = hasControlledChecked
     ? {
@@ -40,7 +45,7 @@ const Switch = React.forwardRef<
       />
     </SwitchPrimitives.Root>
   );
-});
+};
 Switch.displayName = SwitchPrimitives.Root.displayName;
 
 export { Switch };

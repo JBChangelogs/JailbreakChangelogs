@@ -6,10 +6,14 @@ import { Icon } from "@/components/ui/IconWrapper";
 
 import { cn } from "@/lib/utils";
 
-const Checkbox = React.forwardRef<
-  React.ComponentRef<typeof CheckboxPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
->(({ className, checked, ...props }, ref) => {
+const Checkbox = ({
+  ref,
+  className,
+  checked,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> & {
+  ref?: React.Ref<React.ComponentRef<typeof CheckboxPrimitive.Root>>;
+}) => {
   return (
     <CheckboxPrimitive.Root
       ref={ref}
@@ -25,7 +29,7 @@ const Checkbox = React.forwardRef<
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );
-});
+};
 Checkbox.displayName = CheckboxPrimitive.Root.displayName;
 
 export { Checkbox };

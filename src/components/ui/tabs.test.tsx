@@ -6,14 +6,11 @@ import { Tabs, TabsList, TabsTrigger } from "./tabs";
 test("pointer focus survives a window switch but clears for keyboard navigation", () => {
   let handlers!: ComponentProps<"button">;
   // Capture the primitive's handlers while React provides the context dispatcher.
-  const { render: renderTrigger } = TabsTrigger as unknown as {
-    render: (
-      props: ComponentProps<typeof TabsTrigger>,
-      ref: null,
-    ) => ReactElement<ComponentProps<"button">>;
-  };
+  const renderTrigger = TabsTrigger as unknown as (
+    props: ComponentProps<typeof TabsTrigger>,
+  ) => ReactElement<ComponentProps<"button">>;
   function Probe() {
-    handlers = renderTrigger({ value: "a" }, null).props;
+    handlers = renderTrigger({ value: "a" }).props;
     return null;
   }
   renderToStaticMarkup(<Probe />);

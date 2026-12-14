@@ -22,8 +22,7 @@ test("mobile context triggers preserve native text selection and desktop trigger
       exports,
       require: (name: string) => {
         if (name === "@/lib/utils") return { cn };
-        if (name === "react")
-          return { forwardRef: (render: unknown) => render };
+        if (name === "react") return {};
         if (name === "react/jsx-runtime")
           return { jsx: (type: unknown, props: unknown) => ({ type, props }) };
         if (name === "radix-ui")

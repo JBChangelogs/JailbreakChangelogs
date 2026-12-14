@@ -46,61 +46,68 @@ const DropdownMenu = ({
   );
 };
 
-const DropdownMenuTrigger = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
->(
-  (
-    { className, onPointerDown, onClick, onKeyDown, disabled, ...props },
-    ref,
-  ) => {
-    const menu = React.useContext(DropdownMenuTouchContext);
-    const touch = React.useRef(false);
-    // Radix closes an open menu on any pointerdown outside its content, the
-    // trigger included, so read the state before that and flip it on click.
-    const wasOpen = React.useRef(false);
-    return (
-      <DropdownMenuPrimitive.Trigger
-        {...props}
-        ref={ref}
-        className={cn("enabled:cursor-pointer", className)}
-        disabled={disabled}
-        onPointerDown={(event) => {
-          onPointerDown?.(event);
-          touch.current =
-            event.pointerType === "touch" && !event.defaultPrevented;
-          wasOpen.current = menu?.open ?? false;
-          // Wait for a native click: scrolling cancels it, unlike pointerdown.
-          if (touch.current) event.preventDefault();
-        }}
-        onKeyDown={(event) => {
-          // Enter/Space also fire a click, which Radix already handles.
-          touch.current = false;
-          onKeyDown?.(event);
-        }}
-        onClick={(event) => {
-          onClick?.(event);
-          // Not event.detail: Samsung Internet sends some taps with detail 0.
-          if (!event.defaultPrevented && !disabled && touch.current) {
-            menu?.setOpen(!wasOpen.current);
-          }
-        }}
-      />
-    );
-  },
-);
+const DropdownMenuTrigger = ({
+  ref,
+  className,
+  onPointerDown,
+  onClick,
+  onKeyDown,
+  disabled,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger> & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.Trigger>>;
+}) => {
+  const menu = React.useContext(DropdownMenuTouchContext);
+  const touch = React.useRef(false);
+  // Radix closes an open menu on any pointerdown outside its content, the
+  // trigger included, so read the state before that and flip it on click.
+  const wasOpen = React.useRef(false);
+  return (
+    <DropdownMenuPrimitive.Trigger
+      {...props}
+      ref={ref}
+      className={cn("enabled:cursor-pointer", className)}
+      disabled={disabled}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        touch.current =
+          event.pointerType === "touch" && !event.defaultPrevented;
+        wasOpen.current = menu?.open ?? false;
+        // Wait for a native click: scrolling cancels it, unlike pointerdown.
+        if (touch.current) event.preventDefault();
+      }}
+      onKeyDown={(event) => {
+        // Enter/Space also fire a click, which Radix already handles.
+        touch.current = false;
+        onKeyDown?.(event);
+      }}
+      onClick={(event) => {
+        onClick?.(event);
+        // Not event.detail: Samsung Internet sends some taps with detail 0.
+        if (!event.defaultPrevented && !disabled && touch.current) {
+          menu?.setOpen(!wasOpen.current);
+        }
+      }}
+    />
+  );
+};
 DropdownMenuTrigger.displayName = DropdownMenuPrimitive.Trigger.displayName;
 
 const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
-const DropdownMenuSubTrigger = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
-    inset?: boolean;
-  }
->(({ className, inset, children, ...props }, ref) => (
+const DropdownMenuSubTrigger = ({
+  ref,
+  className,
+  inset,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
+  inset?: boolean;
+} & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>>;
+}) => (
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
@@ -113,14 +120,17 @@ const DropdownMenuSubTrigger = React.forwardRef<
     {children}
     <Icon icon="lucide:chevron-right" className="ml-auto" inline={true} />
   </DropdownMenuPrimitive.SubTrigger>
-));
+);
 DropdownMenuSubTrigger.displayName =
   DropdownMenuPrimitive.SubTrigger.displayName;
 
-const DropdownMenuSubContent = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
+const DropdownMenuSubContent = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent> & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.SubContent>>;
+}) => (
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
@@ -129,7 +139,7 @@ const DropdownMenuSubContent = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 DropdownMenuSubContent.displayName =
   DropdownMenuPrimitive.SubContent.displayName;
 
@@ -142,49 +152,54 @@ const scrollToChecked = (menu: HTMLDivElement | null) => {
   }
 };
 
-const DropdownMenuContent = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
-    container?: HTMLElement | null;
-  }
->(
-  (
-    { className, sideOffset = 8, collisionPadding = 16, container, ...props },
-    ref,
-  ) => {
-    const setRef = React.useCallback(
-      (node: HTMLDivElement | null) => {
-        scrollToChecked(node);
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
-      },
-      [ref],
-    );
-    return (
-      <DropdownMenuPrimitive.Portal container={container ?? undefined}>
-        <DropdownMenuPrimitive.Content
-          ref={setRef}
-          sideOffset={sideOffset}
-          collisionPadding={collisionPadding}
-          className={cn(
-            "border-border-card bg-secondary-bg text-primary-text z-[10001] max-h-(--radix-dropdown-menu-content-available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md",
-            "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-dropdown-menu-content-transform-origin]",
-            className,
-          )}
-          {...props}
-        />
-      </DropdownMenuPrimitive.Portal>
-    );
-  },
-);
+const DropdownMenuContent = ({
+  ref,
+  className,
+  sideOffset = 8,
+  collisionPadding = 16,
+  container,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
+  container?: HTMLElement | null;
+} & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.Content>>;
+}) => {
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      scrollToChecked(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  return (
+    <DropdownMenuPrimitive.Portal container={container ?? undefined}>
+      <DropdownMenuPrimitive.Content
+        ref={setRef}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
+        className={cn(
+          "border-border-card bg-secondary-bg text-primary-text z-[10001] max-h-(--radix-dropdown-menu-content-available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md",
+          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-dropdown-menu-content-transform-origin]",
+          className,
+        )}
+        {...props}
+      />
+    </DropdownMenuPrimitive.Portal>
+  );
+};
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
-const DropdownMenuItem = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
-    inset?: boolean;
-  }
->(({ className, inset, ...props }, ref) => (
+const DropdownMenuItem = ({
+  ref,
+  className,
+  inset,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+  inset?: boolean;
+} & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.Item>>;
+}) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
@@ -194,13 +209,18 @@ const DropdownMenuItem = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 
-const DropdownMenuCheckboxItem = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
+const DropdownMenuCheckboxItem = ({
+  ref,
+  className,
+  children,
+  checked,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>>;
+}) => (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
@@ -217,14 +237,18 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     </span>
     {children}
   </DropdownMenuPrimitive.CheckboxItem>
-));
+);
 DropdownMenuCheckboxItem.displayName =
   DropdownMenuPrimitive.CheckboxItem.displayName;
 
-const DropdownMenuRadioItem = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+const DropdownMenuRadioItem = ({
+  ref,
+  className,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem> & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>>;
+}) => (
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
@@ -240,15 +264,19 @@ const DropdownMenuRadioItem = React.forwardRef<
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
   </DropdownMenuPrimitive.RadioItem>
-));
+);
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
-const DropdownMenuLabel = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
-    inset?: boolean;
-  }
->(({ className, inset, ...props }, ref) => (
+const DropdownMenuLabel = ({
+  ref,
+  className,
+  inset,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
+  inset?: boolean;
+} & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.Label>>;
+}) => (
   <DropdownMenuPrimitive.Label
     ref={ref}
     className={cn(
@@ -258,19 +286,22 @@ const DropdownMenuLabel = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
 
-const DropdownMenuSeparator = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
->(({ className, ...props }, ref) => (
+const DropdownMenuSeparator = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator> & {
+  ref?: React.Ref<React.ElementRef<typeof DropdownMenuPrimitive.Separator>>;
+}) => (
   <DropdownMenuPrimitive.Separator
     ref={ref}
     className={cn("bg-border-primary/60 -mx-1 my-1 h-px", className)}
     {...props}
   />
-));
+);
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
 export {

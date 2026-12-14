@@ -48,7 +48,6 @@ function harness() {
             useContext: () => menu,
             useRef: (initial: unknown) =>
               (refs[refIndex++] ??= { current: initial }),
-            forwardRef: (render: unknown) => render,
             useState: (initial: boolean) => {
               state ??= initial;
               return [

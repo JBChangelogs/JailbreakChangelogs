@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  forwardRef,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -45,23 +44,18 @@ type CommentTextareaProps = {
   "value" | "onChange" | "onKeyDown"
 >;
 
-export const CommentTextarea = forwardRef<
-  HTMLTextAreaElement,
-  CommentTextareaProps
->(function CommentTextarea(
-  {
-    value,
-    onChange,
-    emojiMap,
-    onKeyDown,
-    className,
-    mentionUsers = NO_USERS,
-    onEmojiPicked,
-    onScroll,
-    ...props
-  },
+export const CommentTextarea = function CommentTextarea({
   ref,
-) {
+  value,
+  onChange,
+  emojiMap,
+  onKeyDown,
+  className,
+  mentionUsers = NO_USERS,
+  onEmojiPicked,
+  onScroll,
+  ...props
+}: CommentTextareaProps & { ref?: React.Ref<HTMLTextAreaElement> }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const mirrorRef = useRef<HTMLDivElement>(null);
   const [mentionMatches, setMentionMatches] = useState<MessageUser[]>([]);
@@ -479,4 +473,4 @@ export const CommentTextarea = forwardRef<
       />
     </div>
   );
-});
+};

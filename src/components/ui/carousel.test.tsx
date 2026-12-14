@@ -75,7 +75,6 @@ test("horizontal wheels navigate slides without capturing vertical scrolling or 
         if (name === "react")
           return {
             createContext: () => ({ Provider: "provider" }),
-            forwardRef: (render: unknown) => render,
             useState: (initial: unknown) => [initial, () => {}],
             useCallback: (callback: unknown) => callback,
             useEffect: (effect: () => (() => void) | undefined) => {

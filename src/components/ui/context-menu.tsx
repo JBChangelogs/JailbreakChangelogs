@@ -7,10 +7,14 @@ import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 const ContextMenu = ContextMenuPrimitive.Root;
-const ContextMenuTrigger = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Trigger>
->(({ disabled, style, ...props }, ref) => {
+const ContextMenuTrigger = ({
+  ref,
+  disabled,
+  style,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Trigger> & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Trigger>>;
+}) => {
   const isMobile = useMediaQuery("(max-width: 1023px)");
   return (
     <ContextMenuPrimitive.Trigger
@@ -20,13 +24,16 @@ const ContextMenuTrigger = React.forwardRef<
       style={{ WebkitTouchCallout: "default", ...style }}
     />
   );
-});
+};
 ContextMenuTrigger.displayName = "ContextMenuTrigger";
 
-const ContextMenuContent = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>
->(({ className, ...props }, ref) => (
+const ContextMenuContent = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content> & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Content>>;
+}) => (
   <ContextMenuPrimitive.Portal>
     <ContextMenuPrimitive.Content
       ref={ref}
@@ -38,15 +45,19 @@ const ContextMenuContent = React.forwardRef<
       {...props}
     />
   </ContextMenuPrimitive.Portal>
-));
+);
 ContextMenuContent.displayName = ContextMenuPrimitive.Content.displayName;
 
-const ContextMenuItem = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & {
-    inset?: boolean;
-  }
->(({ className, inset, ...props }, ref) => (
+const ContextMenuItem = ({
+  ref,
+  className,
+  inset,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & {
+  inset?: boolean;
+} & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Item>>;
+}) => (
   <ContextMenuPrimitive.Item
     ref={ref}
     className={cn(
@@ -56,15 +67,19 @@ const ContextMenuItem = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 ContextMenuItem.displayName = ContextMenuPrimitive.Item.displayName;
 
 const ContextMenuSub = ContextMenuPrimitive.Sub;
 
-const ContextMenuSubTrigger = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.SubTrigger>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger>
->(({ className, children, ...props }, ref) => (
+const ContextMenuSubTrigger = ({
+  ref,
+  className,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger> & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.SubTrigger>>;
+}) => (
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
@@ -87,13 +102,16 @@ const ContextMenuSubTrigger = React.forwardRef<
       />
     </svg>
   </ContextMenuPrimitive.SubTrigger>
-));
+);
 ContextMenuSubTrigger.displayName = ContextMenuPrimitive.SubTrigger.displayName;
 
-const ContextMenuSubContent = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.SubContent>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
+const ContextMenuSubContent = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent> & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.SubContent>>;
+}) => (
   <ContextMenuPrimitive.Portal>
     <ContextMenuPrimitive.SubContent
       ref={ref}
@@ -105,19 +123,22 @@ const ContextMenuSubContent = React.forwardRef<
       {...props}
     />
   </ContextMenuPrimitive.Portal>
-));
+);
 ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
 
-const ContextMenuSeparator = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator>
->(({ className, ...props }, ref) => (
+const ContextMenuSeparator = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator> & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Separator>>;
+}) => (
   <ContextMenuPrimitive.Separator
     ref={ref}
     className={cn("bg-border-primary/60 -mx-1 my-1 h-px", className)}
     {...props}
   />
-));
+);
 ContextMenuSeparator.displayName = ContextMenuPrimitive.Separator.displayName;
 
 export {

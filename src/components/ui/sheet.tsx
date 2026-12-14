@@ -10,10 +10,13 @@ const Sheet = SheetPrimitive.Root;
 
 const SheetPortal = SheetPrimitive.Portal;
 
-const SheetOverlay = React.forwardRef<
-  React.ComponentRef<typeof SheetPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
->(({ className, ...props }, ref) => (
+const SheetOverlay = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay> & {
+  ref?: React.Ref<React.ComponentRef<typeof SheetPrimitive.Overlay>>;
+}) => (
   <SheetPrimitive.Overlay
     className={cn(
       "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-2000 bg-black/40 backdrop-blur-sm",
@@ -22,7 +25,7 @@ const SheetOverlay = React.forwardRef<
     {...props}
     ref={ref}
   />
-));
+);
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
@@ -52,51 +55,46 @@ interface SheetContentProps
   overlayClassName?: string;
 }
 
-const SheetContent = React.forwardRef<
-  React.ComponentRef<typeof SheetPrimitive.Content>,
-  SheetContentProps
->(
-  (
-    {
-      side = "right",
-      className,
-      children,
-      hideOverlay = false,
-      overlayClassName,
-      onInteractOutside,
-      ...props
-    },
-    ref,
-  ) => (
-    <SheetPortal>
-      {!hideOverlay && <SheetOverlay className={overlayClassName} />}
-      <SheetPrimitive.Content
-        ref={ref}
-        data-sheet=""
-        data-sheet-side={side}
-        className={cn(sheetVariants({ side }), className)}
-        // Toasts move beside right-hand sheets (see the Toaster).
-        {...(side === "right" ? { "data-toast-avoid": "" } : {})}
-        {...props}
-        onInteractOutside={(event) => {
-          onInteractOutside?.(event);
-          if (
-            event.target instanceof Element &&
-            event.target.closest("[data-sonner-toaster]")
-          )
-            event.preventDefault();
-        }}
-      >
-        <SheetPrimitive.Title className="sr-only">
-          Navigation Menu
-        </SheetPrimitive.Title>
-        <SheetPrimitive.Description className="sr-only">
-          Navigation links and actions for this panel
-        </SheetPrimitive.Description>
-        {children}
-      </SheetPrimitive.Content>
-    </SheetPortal>
-  ),
+const SheetContent = ({
+  ref,
+  side = "right",
+  className,
+  children,
+  hideOverlay = false,
+  overlayClassName,
+  onInteractOutside,
+  ...props
+}: SheetContentProps & {
+  ref?: React.Ref<React.ComponentRef<typeof SheetPrimitive.Content>>;
+}) => (
+  <SheetPortal>
+    {!hideOverlay && <SheetOverlay className={overlayClassName} />}
+    <SheetPrimitive.Content
+      ref={ref}
+      data-sheet=""
+      data-sheet-side={side}
+      className={cn(sheetVariants({ side }), className)}
+      // Toasts move beside right-hand sheets (see the Toaster).
+      {...(side === "right" ? { "data-toast-avoid": "" } : {})}
+      {...props}
+      onInteractOutside={(event) => {
+        onInteractOutside?.(event);
+        if (
+          event.target instanceof Element &&
+          event.target.closest("[data-sonner-toaster]")
+        )
+          event.preventDefault();
+      }}
+    >
+      <SheetPrimitive.Title className="sr-only">
+        Navigation Menu
+      </SheetPrimitive.Title>
+      <SheetPrimitive.Description className="sr-only">
+        Navigation links and actions for this panel
+      </SheetPrimitive.Description>
+      {children}
+    </SheetPrimitive.Content>
+  </SheetPortal>
 );
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
@@ -114,28 +112,34 @@ const SheetHeader = ({
 );
 SheetHeader.displayName = "SheetHeader";
 
-const SheetTitle = React.forwardRef<
-  React.ComponentRef<typeof SheetPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
->(({ className, ...props }, ref) => (
+const SheetTitle = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title> & {
+  ref?: React.Ref<React.ComponentRef<typeof SheetPrimitive.Title>>;
+}) => (
   <SheetPrimitive.Title
     ref={ref}
     className={cn("text-primary-text text-lg font-semibold", className)}
     {...props}
   />
-));
+);
 SheetTitle.displayName = SheetPrimitive.Title.displayName;
 
-const SheetDescription = React.forwardRef<
-  React.ComponentRef<typeof SheetPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>
->(({ className, ...props }, ref) => (
+const SheetDescription = ({
+  ref,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description> & {
+  ref?: React.Ref<React.ComponentRef<typeof SheetPrimitive.Description>>;
+}) => (
   <SheetPrimitive.Description
     ref={ref}
     className={cn("text-secondary-text text-sm", className)}
     {...props}
   />
-));
+);
 SheetDescription.displayName = SheetPrimitive.Description.displayName;
 
 export { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription };
