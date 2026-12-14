@@ -14,7 +14,6 @@ export default function HeroBackgroundCarousel({
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [isFirstRender, setIsFirstRender] = useState(true);
 
   const backgroundImages = useMemo(() => {
     // Keep ordering deterministic to avoid server/client hydration mismatches.
@@ -30,7 +29,6 @@ export default function HeroBackgroundCarousel({
     setCurrentImageIndex((prevIndex) =>
       prevIndex + 1 >= backgroundImages.length ? 0 : prevIndex + 1,
     );
-    setIsFirstRender(false);
   }, [backgroundImages.length]);
 
   useEffect(() => {
@@ -72,7 +70,6 @@ export default function HeroBackgroundCarousel({
         fill
         sizes="100vw"
         quality={85}
-        priority={isFirstRender && isActive}
         fetchPriority={isActive ? "high" : "auto"}
         loading="eager"
         className={`object-cover object-[60%_50%] transition-opacity duration-1000 md:object-[center_70%] ${
