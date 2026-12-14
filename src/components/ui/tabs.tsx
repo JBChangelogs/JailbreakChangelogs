@@ -27,7 +27,7 @@ const Tabs = React.forwardRef<
     // when it's uncontrolled (defaultValue).
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
     return (
-      <RadioContext.Provider
+      <RadioContext
         value={radio ? { value: props.value ?? uncontrolled } : null}
       >
         <TabsPrimitive.Root
@@ -41,7 +41,7 @@ const Tabs = React.forwardRef<
           }}
           {...props}
         />
-      </RadioContext.Provider>
+      </RadioContext>
     );
   },
 );

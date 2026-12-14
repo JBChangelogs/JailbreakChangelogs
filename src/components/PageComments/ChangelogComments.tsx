@@ -27,13 +27,11 @@ export default function ChangelogComments(
 ) {
   const state = useCommentState(props);
   return (
-    <CommentsContext.Provider
-      value={{ ...state, pinnedTitle: props.pinnedTitle }}
-    >
+    <CommentsContext value={{ ...state, pinnedTitle: props.pinnedTitle }}>
       {props.previewContainer &&
         createPortal(<ProfileCommentsPreview />, props.previewContainer)}
       <CommentsLayout />
-    </CommentsContext.Provider>
+    </CommentsContext>
   );
 }
 

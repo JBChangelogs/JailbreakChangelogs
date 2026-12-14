@@ -35,14 +35,14 @@ const DropdownMenu = ({
   };
 
   return (
-    <DropdownMenuTouchContext.Provider value={{ open, setOpen: changeOpen }}>
+    <DropdownMenuTouchContext value={{ open, setOpen: changeOpen }}>
       <DropdownMenuPrimitive.Root
         modal={modal}
         open={open}
         onOpenChange={changeOpen}
         {...props}
       />
-    </DropdownMenuTouchContext.Provider>
+    </DropdownMenuTouchContext>
   );
 };
 

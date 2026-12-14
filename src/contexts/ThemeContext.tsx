@@ -194,7 +194,7 @@ export function ThemeProvider({
   };
 
   return (
-    <ThemeContext.Provider
+    <ThemeContext
       value={{
         theme: theme ?? defaultTheme,
         setTheme,
@@ -205,7 +205,7 @@ export function ThemeProvider({
       }}
     >
       {children}
-    </ThemeContext.Provider>
+    </ThemeContext>
   );
 }
 

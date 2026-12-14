@@ -54,11 +54,7 @@ export function InventoryScanProvider({
     }
   }, [status, phase, message, progress, error]);
 
-  return (
-    <InventoryScanContext.Provider value={scan}>
-      {children}
-    </InventoryScanContext.Provider>
-  );
+  return <InventoryScanContext value={scan}>{children}</InventoryScanContext>;
 }
 
 export function useInventoryScanContext(): UseInventoryScanReturn {

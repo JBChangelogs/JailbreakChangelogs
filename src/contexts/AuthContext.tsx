@@ -588,12 +588,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   return (
-    <AuthContext.Provider value={contextValue}>
+    <AuthContext value={contextValue}>
       <Suspense fallback={null}>
         <LocationTracker onLocationChange={setLocationString} />
       </Suspense>
       {children}
-    </AuthContext.Provider>
+    </AuthContext>
   );
 }
 
