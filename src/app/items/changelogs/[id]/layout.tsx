@@ -2,12 +2,17 @@ import { withDiscordEmbed } from "@/lib/discord-embed";
 import { Metadata } from "next";
 import { getMaintenanceMetadata } from "@/utils/api/maintenance";
 
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  // Check for maintenance mode first
   const maintenanceMetadata = await getMaintenanceMetadata();
   if (maintenanceMetadata) {
     return withDiscordEmbed(

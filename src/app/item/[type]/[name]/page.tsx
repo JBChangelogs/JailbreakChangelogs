@@ -8,7 +8,11 @@ interface Props {
   }>;
 }
 
-export const revalidate = 0;
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export default async function ItemDetailsPage({ params }: Props) {
   const { type, name } = await params;

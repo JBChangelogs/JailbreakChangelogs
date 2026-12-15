@@ -7,6 +7,12 @@ interface Props {
   }>;
 }
 
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function SeasonDetailsPage({ params }: Props) {
   const { id } = await params;
 
