@@ -34,7 +34,7 @@ test("activity cards distinguish replies, link to the exact comment, and keep me
         if (name === "next/link") return { default: "Link" };
         if (name === "next/image") return { default: "Image" };
         if (name === "@/utils/items/categoryIcons")
-          return { getCategoryColor: () => "#708090" };
+          return { getCategoryColor: () => "#7b8a99" };
         if (name === "@/utils/ui/images")
           return {
             getItemImagePath: () => "/item.webp",

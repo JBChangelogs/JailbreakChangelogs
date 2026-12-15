@@ -95,7 +95,7 @@ function setupSearch(visualViewport?: unknown, resizeObserver?: unknown) {
         if (name === "@/utils/items/categoryIcons")
           return {
             CategoryIconBadge: "CategoryIconBadge",
-            getCategoryColor: () => "#c82c2c",
+            getCategoryColor: () => "#dd6464",
           };
         if (name === "@/utils/ui/images")
           return { getItemImagePath: () => "/item.webp" };

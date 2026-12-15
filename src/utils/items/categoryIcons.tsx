@@ -7,7 +7,6 @@ interface CategoryIcon {
   }>;
 }
 
-// Enhanced Iconify icon mapping following best practices
 // Memoize icon components to prevent stuttering during virtualization
 const iconCache = new Map<
   string,
@@ -85,22 +84,22 @@ export const getCategoryColor = (type: string): string => {
   switch (normalizedType) {
     case "vehicles":
     case "vehicle":
-      return "#c82c2c";
+      return "#dd6464";
     case "hyperchromes":
     case "hyperchrome":
-      return "#e91e63";
+      return "#ee4c83";
     case "rims":
     case "rim":
-      return "#6335b1";
+      return "#9a76d6";
     case "spoilers":
     case "spoiler":
       return "#c18800";
     case "body colors":
     case "body color":
-      return "#8a2be2";
+      return "#ad6aeb";
     case "textures":
     case "texture":
-      return "#708090";
+      return "#7b8a99";
     case "tire stickers":
     case "tire sticker":
       return "#1ca1bd";
@@ -111,15 +110,15 @@ export const getCategoryColor = (type: string): string => {
     case "drift":
       return "#ff4500";
     case "furniture":
-      return "#9c6644";
+      return "#b67c58";
     case "horns":
     case "horn":
       return "#4a90e2";
     case "weapon skins":
     case "weapon skin":
-      return "#4a6741";
+      return "#69935d";
     default:
-      return "#708090"; // Default gray
+      return "#7b8a99";
   }
 };
 
@@ -145,7 +144,6 @@ export const CategoryIconBadge = ({
       <>{node}</>
     );
 
-  // If preferItemType is true, show item type icon first
   if (preferItemType) {
     const categoryIcon = getCategoryIcon(type);
     if (categoryIcon) {
@@ -199,7 +197,6 @@ export const CategoryIconBadge = ({
       );
     }
 
-    // Show category icon
     const categoryIcon = getCategoryIcon(type);
     if (categoryIcon) {
       return wrap(

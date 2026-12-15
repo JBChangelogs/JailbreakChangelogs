@@ -85,7 +85,7 @@ test("shared dupe check preserves results, reporting, retry, and comparison acti
           return { getDupeComparisonUrl };
         if (name === "@/utils/items/categoryIcons")
           return {
-            getCategoryColor: () => "#6335b1",
+            getCategoryColor: () => "#9a76d6",
             getCategoryIcon: () => ({ Icon: "CategoryIcon" }),
           };
         if (name === "@/components/ui/dialog")
@@ -140,8 +140,8 @@ test("shared dupe check preserves results, reporting, retry, and comparison acti
       element.props.children.includes("Rim"),
   )!;
   expect(categoryBadge.props.style).toEqual({
-    borderColor: "#6335b1",
-    backgroundColor: "#6335b122",
+    borderColor: "#9a76d6",
+    backgroundColor: "#9a76d622",
   });
   expect(
     flatten(categoryBadge).some((element) => element.type === "CategoryIcon"),
