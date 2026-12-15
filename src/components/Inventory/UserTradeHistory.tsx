@@ -322,7 +322,7 @@ function TradeItem({
 
   return (
     <div className={`${cardClassName} group relative`}>
-      <Tooltip delayDuration={150}>
+      <Tooltip delayDuration={400}>
         <TooltipTrigger asChild>
           <Link
             href={itemHref}
@@ -333,7 +333,6 @@ function TradeItem({
         </TooltipTrigger>
         <TradeItemHoverTooltip
           item={{ ...catalogItem, isDuped: item.is_duplicate }}
-          className="bg-tertiary-bg/55 [&_svg>path:first-child]:fill-tertiary-bg"
         />
       </Tooltip>
       {content}
