@@ -2,10 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import {
-  BACKGROUNDS_BASE_URL,
-  TOTAL_BACKGROUND_IMAGES,
-} from "@/utils/helpers/backgroundImages";
+import { HERO_BACKGROUND_IMAGES } from "@/utils/helpers/backgroundImages";
 
 export default function HeroBackgroundCarousel({
   initialImage,
@@ -17,11 +14,9 @@ export default function HeroBackgroundCarousel({
 
   const backgroundImages = useMemo(() => {
     // Keep ordering deterministic to avoid server/client hydration mismatches.
-    const allImages = Array.from(
-      { length: TOTAL_BACKGROUND_IMAGES },
-      (_, i) => `${BACKGROUNDS_BASE_URL}/background${i + 1}.webp`,
+    const remainingImages = HERO_BACKGROUND_IMAGES.filter(
+      (img) => img !== initialImage,
     );
-    const remainingImages = allImages.filter((img) => img !== initialImage);
     return [initialImage, ...remainingImages];
   }, [initialImage]);
 

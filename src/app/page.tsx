@@ -182,6 +182,7 @@ type HeroStatCard = {
 
 export default async function Home() {
   const initialImage = getRandomBackgroundImage();
+  const isHolidaySeason = new Date().getMonth() === 11;
   const [homepageStats, testimonials] = await Promise.all([
     fetchHomepageStats(),
     getHomepageTestimonials(),
@@ -225,6 +226,12 @@ export default async function Home() {
             aria-hidden="true"
             className="from-primary-bg via-primary-bg/60 pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t to-transparent md:h-32"
           />
+          {isHolidaySeason && (
+            <div
+              aria-hidden="true"
+              className="holiday-snow absolute inset-0 z-10"
+            />
+          )}
         </div>
 
         <div className="relative z-10 container mx-auto px-4">
@@ -291,7 +298,7 @@ export default async function Home() {
                     key={link.href}
                     href={link.href}
                     prefetch={false}
-                    className={heroQuickCardClass}
+                    className={`${heroQuickCardClass} ${isHolidaySeason ? "holiday-frost" : ""}`}
                     style={
                       {
                         viewTransitionName: `hero-card-${i + 1}`,
@@ -333,7 +340,9 @@ export default async function Home() {
             </div>
 
             <div className="order-4 md:col-span-2">
-              <div className="border-border-card bg-secondary-bg/95 rounded-2xl border p-5 md:p-6">
+              <div
+                className={`border-border-card bg-secondary-bg/95 relative rounded-2xl border p-5 md:p-6 ${isHolidaySeason ? "holiday-frost" : ""}`}
+              >
                 <div className="lg:divide-border-card grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4 lg:gap-x-8 lg:divide-x">
                   {heroStats.map((stat, i) => (
                     <div

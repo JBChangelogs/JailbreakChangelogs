@@ -813,6 +813,12 @@ export default function Header({
             setUnreadCount={setUnreadCount}
             onUserMenuOpenChange={setDesktopUserMenuOpen}
           />
+          {new Date().getMonth() === 11 && (
+            <div
+              aria-hidden="true"
+              className="holiday-lights pointer-events-none absolute inset-x-0 top-full"
+            />
+          )}
         </div>
       </div>
 
@@ -839,6 +845,12 @@ export default function Header({
           <NewsTicker announcement={tickerFlags.newsAnnouncement} />
           {updateAvailable ? <UpdateAvailableNotice /> : releaseAnnouncement}
           <div className="relative z-10">
+            {new Date().getMonth() === 11 && (
+              <div
+                aria-hidden="true"
+                className="holiday-lights pointer-events-none absolute inset-x-0 top-full"
+              />
+            )}
             <div className="bg-secondary-bg border-border-card border-b">
               <div className="flex items-center justify-between px-4 py-2">
                 <div className="flex min-w-0 flex-1 items-center pr-2">

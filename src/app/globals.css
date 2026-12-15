@@ -1174,3 +1174,91 @@ html[data-profile-underglow] [data-profile-preview-banner] {
   background-clip: text;
   color: transparent;
 }
+
+.holiday-snow::before,
+.holiday-snow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: holiday-snow-fall linear infinite;
+}
+.holiday-snow::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 40px, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 110px 160px, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 190px 80px, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 60px 230px, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 230px 200px, #fff 50%, transparent 100%);
+  background-size: 260px 260px;
+  opacity: 0.6;
+  animation-duration: 26s;
+  --snow-fall: 260px;
+}
+.holiday-snow::after {
+  background-image:
+    radial-gradient(2.5px 2.5px at 50px 70px, #fff 50%, transparent 100%),
+    radial-gradient(3px 3px at 260px 30px, #fff 50%, transparent 100%),
+    radial-gradient(2px 2px at 170px 250px, #fff 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 320px 330px, #fff 50%, transparent 100%);
+  background-size: 400px 400px;
+  opacity: 0.8;
+  animation-duration: 18s;
+  --snow-fall: 400px;
+}
+@keyframes holiday-snow-fall {
+  to {
+    background-position: 0 var(--snow-fall);
+  }
+}
+
+.holiday-lights {
+  height: 18px;
+  background: linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.15)) 0
+    4px / 100% 1px no-repeat;
+}
+.holiday-lights::before,
+.holiday-lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  animation: holiday-twinkle 1.8s ease-in-out infinite alternate;
+}
+.holiday-lights::before {
+  background:
+    radial-gradient(circle, #ff5a5a 0 3px, rgb(255 90 90 / 0.35) 4px, transparent 8px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle, #4ade80 0 3px, rgb(74 222 128 / 0.35) 4px, transparent 8px) 48px 0 / 96px 18px repeat-x;
+}
+.holiday-lights::after {
+  background:
+    radial-gradient(circle, #60a5fa 0 3px, rgb(96 165 250 / 0.35) 4px, transparent 8px) 24px 0 / 96px 18px repeat-x,
+    radial-gradient(circle, #facc15 0 3px, rgb(250 204 21 / 0.35) 4px, transparent 8px) 72px 0 / 96px 18px repeat-x;
+  animation-delay: -0.9s;
+}
+@keyframes holiday-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.holiday-frost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  background: linear-gradient(rgb(210 230 255 / 0.12), transparent 35%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-snow::before,
+  .holiday-snow::after,
+  .holiday-lights::before,
+  .holiday-lights::after {
+    animation: none;
+  }
+}
