@@ -943,7 +943,14 @@ export default function Header({
         </>
       </div>
 
-      <div data-header-banner>{banner}</div>
+      <div
+        data-header-banner
+        className={
+          new Date().getMonth() === 11 ? "holiday-banner-gap" : undefined
+        }
+      >
+        {banner}
+      </div>
 
       <LoginModal />
       {searchOpen && searchEnabled && (

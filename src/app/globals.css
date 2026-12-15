@@ -1235,6 +1235,9 @@ html[data-profile-underglow] [data-profile-preview-banner] {
     radial-gradient(circle, #facc15 0 3px, rgb(250 204 21 / 0.35) 4px, transparent 8px) 72px 0 / 96px 18px repeat-x;
   animation-delay: -0.9s;
 }
+.holiday-banner-gap:not(:empty) {
+  padding-top: 18px;
+}
 @keyframes holiday-twinkle {
   from {
     opacity: 0.35;
