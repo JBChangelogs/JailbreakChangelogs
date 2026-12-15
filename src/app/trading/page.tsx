@@ -4,8 +4,6 @@ import Breadcrumb from "@/components/Layout/Breadcrumb";
 import TradeAds from "@/components/trading/TradeAds";
 import NitroRailAd from "@/components/Ads/NitroRailAd";
 
-export const dynamic = "force-dynamic";
-
 export default function TradingPage() {
   return (
     <>

@@ -14,10 +14,9 @@ import PremiumAwareLayout from "@/components/Layout/PremiumAwareLayout";
 import NitroRailAd from "@/components/Ads/NitroRailAd";
 import NitroInlineVideoPlayer from "@/components/Ads/NitroInlineVideoPlayer";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function InventoriesPage() {
-  // Check for inventory maintenance mode
   const { isInventoryMaintenanceMode } = await checkInventoryMaintenanceMode();
   if (isInventoryMaintenanceMode) {
     return (
@@ -86,7 +85,6 @@ export default async function InventoriesPage() {
   );
 }
 
-// Skeleton loader for leaderboard section
 function LeaderboardSkeleton() {
   return (
     <div className="mt-8">

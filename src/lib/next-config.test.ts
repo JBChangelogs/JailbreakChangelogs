@@ -23,10 +23,7 @@ test("ISR expiry keeps the five-minute origin cache and bounds stale serving", a
   const rules = await nextConfig.headers();
   expect(
     rules.find((rule) => rule.source === "/:path*")?.headers,
-  ).toContainEqual({
-    key: "Expires",
-    value: "Thu, 01 Jan 1970 00:00:00 GMT",
-  });
+  ).not.toContainEqual(expect.objectContaining({ key: "Expires" }));
 });
 
 test("deployment protection uses the commit SHA when Railway has no deployment ID", () => {
