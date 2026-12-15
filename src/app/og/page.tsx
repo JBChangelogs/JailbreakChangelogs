@@ -11,10 +11,9 @@ import { Suspense } from "react";
 import PremiumAwareLayout from "@/components/Layout/PremiumAwareLayout";
 import NitroRailAd from "@/components/Ads/NitroRailAd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function OGFinderPage() {
-  // Check for OG Finder maintenance mode
   const { isOGFinderMaintenanceMode } = await checkOGFinderMaintenanceMode();
   if (isOGFinderMaintenanceMode) {
     return (

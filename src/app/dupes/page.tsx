@@ -13,10 +13,9 @@ import NitroRailAd from "@/components/Ads/NitroRailAd";
 import NitroInlineVideoPlayer from "@/components/Ads/NitroInlineVideoPlayer";
 import RelatedInventoryPages from "@/components/Inventory/RelatedInventoryPages";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function DupeFinderPage() {
-  // Check for Dupe Finder maintenance mode
   const { isDupeFinderMaintenanceMode } =
     await checkDupeFinderMaintenanceMode();
   if (isDupeFinderMaintenanceMode) {
