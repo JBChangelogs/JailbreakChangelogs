@@ -261,6 +261,62 @@ body:has([data-sheet-side="right"][data-state="open"])
     }
   }
 
+  /* Top nav dropdown (Radix NavigationMenu) */
+  --animate-scaleIn: nav-drop-in 200ms ease-out;
+  --animate-scaleOut: nav-drop-out 150ms ease-in forwards;
+  --animate-fadeIn: nav-fade-in 200ms ease-out;
+  --animate-fadeOut: nav-fade-out 150ms ease-in forwards;
+  --animate-enterFromLeft: nav-enter-left 200ms ease-out;
+  --animate-enterFromRight: nav-enter-right 200ms ease-out;
+  --animate-exitToLeft: nav-exit-left 200ms ease-in forwards;
+  --animate-exitToRight: nav-exit-right 200ms ease-in forwards;
+  @keyframes nav-drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scaleY(0.96);
+    }
+  }
+  @keyframes nav-drop-out {
+    to {
+      opacity: 0;
+      transform: translateY(-8px) scaleY(0.96);
+    }
+  }
+  @keyframes nav-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes nav-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes nav-enter-left {
+    from {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+  }
+  @keyframes nav-enter-right {
+    from {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+  }
+  @keyframes nav-exit-left {
+    to {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+  }
+  @keyframes nav-exit-right {
+    to {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+  }
+
   /* DARK THEME - Default (current theme) */
   /* Background Colors - Comprehensive Gray Scale */
   --color-primary-bg: #121317; /* Main page background */
@@ -923,6 +979,9 @@ img.twemoji {
 @media (prefers-reduced-motion: reduce) {
   .navigation-section-content {
     transition: none;
+  }
+  [data-desktop-top-navigation] * {
+    animation: none !important;
   }
 }
 

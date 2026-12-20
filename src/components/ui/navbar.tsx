@@ -341,8 +341,6 @@ export const NavbarModern = ({
                       position: "absolute",
                       top: 0,
                       left: 0,
-                      animationDuration: "0ms",
-                      animationTimingFunction: "ease",
                     }}
                     onClick={() => setNavMenuValue("")}
                     className="data-[motion=from-start]:animate-enterFromLeft data-[motion=from-end]:animate-enterFromRight data-[motion=to-start]:animate-exitToLeft data-[motion=to-end]:animate-exitToRight"
