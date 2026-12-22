@@ -19,6 +19,8 @@ import { Icon } from "@/components/ui/IconWrapper";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
 import CreatorLink from "@/components/Items/CreatorLink";
 import ItemValues from "@/components/Items/ItemValues";
+import StardustSaleCard from "@/components/Items/StardustSaleCard";
+import { STARDUST_ITEM_ID } from "@/utils/items/stardustSale";
 import { getCategoryColor } from "@/utils/items/categoryIcons";
 import NitroInlineVideoPlayer from "@/components/Ads/NitroInlineVideoPlayer";
 import NitroItemMobileAd from "@/components/Ads/NitroItemMobileAd";
@@ -920,6 +922,9 @@ export default function ItemDetailsClient({
                 >
                   {activeTab === 0 && (
                     <div className="space-y-6">
+                      {currentItem.id === STARDUST_ITEM_ID && (
+                        <StardustSaleCard />
+                      )}
                       {!hasItemValue(currentItem.description) ? (
                         <div className="space-y-3">
                           <h3 className="text-primary-text text-lg font-semibold">

@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import NumberFlow from "@number-flow/react";
+import { formatTime, TimeBlocks } from "@/components/Seasons/SeasonCountdown";
+import {
+  DAILY_DROP,
+  getStardustSale,
+  SALE_DAYS,
+  SALE_END,
+} from "@/utils/items/stardustSale";
+
+const dateFormat = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+export default function StardustSaleCard() {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const tick = () => setNow(Math.floor(Date.now() / 1000));
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const sale = now === null ? null : getStardustSale(now);
+  if (now === null || !sale) return null;
+
+  return (
+    <section
+      aria-labelledby="stardust-sale-title"
+      className="border-border-card bg-secondary-bg rounded-lg border p-4"
+    >
+      <h3
+        id="stardust-sale-title"
+        className="text-secondary-text text-sm font-medium"
+      >
+        Estimated in-game price right now
+      </h3>
+      <NumberFlow
+        translate="no"
+        value={sale.price}
+        trend={-1}
+        locales="en-US"
+        format={{
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0,
+        }}
+        className="text-primary-text text-4xl font-bold tabular-nums"
+      />
+      <p className="text-secondary-text text-sm">
+        Drops about ${(DAILY_DROP / 86400).toFixed(2)} every second
+      </p>
+
+      <div className="border-border-card mt-3 border-t pt-3">
+        <span className="text-secondary-text text-sm font-medium">
+          Leaves in
+        </span>
+        <TimeBlocks time={formatTime(SALE_END - now)} />
+      </div>
+
+      <p className="text-secondary-text mt-3 text-sm">
+        <span className="text-primary-text font-semibold">
+          Day {sale.day} bonuses:
+        </span>{" "}
+        {SALE_DAYS[sale.day - 1].bonuses.join(", ") || "None"}
+      </p>
+
+      <details className="mt-3">
+        <summary className="text-link hover:text-link-hover w-fit cursor-pointer text-sm font-medium">
+          All 6 days and bonuses (your local time)
+        </summary>
+        <ol className="divide-border-card mt-2 divide-y">
+          {SALE_DAYS.map(({ day, startsAt, price, bonuses }) => (
+            <li
+              key={day}
+              aria-current={day === sale.day ? "date" : undefined}
+              className={`py-2 text-sm ${day < sale.day ? "opacity-60" : ""}`}
+            >
+              <div className="text-primary-text flex flex-wrap justify-between gap-x-3 font-semibold">
+                <span>
+                  Day {day}
+                  {day === sale.day && " (now)"}
+                  {day < sale.day && " (ended)"}
+                  <span className="text-secondary-text font-normal">
+                    {" "}
+                    from {dateFormat.format(startsAt * 1000)}
+                  </span>
+                </span>
+                <span className="tabular-nums">
+                  ${price.toLocaleString("en-US")}
+                </span>
+              </div>
+              <div className="text-secondary-text">
+                {bonuses.join(", ") || "No bonus items"}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </section>
+  );
+}

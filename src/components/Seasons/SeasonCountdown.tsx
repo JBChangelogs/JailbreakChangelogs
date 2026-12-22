@@ -38,6 +38,15 @@ export interface TimeLeft {
   seconds: number;
 }
 
+export function formatTime(seconds: number): TimeLeft {
+  return {
+    days: Math.floor(seconds / 86400),
+    hours: Math.floor((seconds % 86400) / 3600),
+    minutes: Math.floor((seconds % 3600) / 60),
+    seconds: seconds % 60,
+  };
+}
+
 const SeasonCountdown: React.FC<SeasonCountdownProps> = ({
   currentSeason,
   nextSeason,
@@ -50,15 +59,6 @@ const SeasonCountdown: React.FC<SeasonCountdownProps> = ({
     null,
   );
   const [nextSeasonStatus, setNextSeasonStatus] = useState<string>("");
-
-  const formatTime = (seconds: number): TimeLeft => {
-    const days = Math.floor(seconds / (24 * 60 * 60));
-    const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
-    const minutes = Math.floor((seconds % (60 * 60)) / 60);
-    const secs = seconds % 60;
-
-    return { days, hours, minutes, seconds: secs };
-  };
 
   useEffect(() => {
     const updateCountdown = () => {
