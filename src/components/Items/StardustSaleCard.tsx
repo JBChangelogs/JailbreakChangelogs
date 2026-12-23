@@ -111,8 +111,11 @@ export default function StardustSaleCard() {
 
       <details className="mt-3">
         <summary className="text-link hover:text-link-hover w-fit cursor-pointer text-sm font-medium">
-          All 6 days and bonuses (your local time)
+          Prices and bonuses for all 6 days
         </summary>
+        <p className="text-secondary-text mt-2 text-xs">
+          Start times are in your local time
+        </p>
         <ol className="divide-border-card mt-2 divide-y">
           {SALE_DAYS.map(({ day, startsAt, price, bonuses }) => (
             <li
@@ -127,11 +130,12 @@ export default function StardustSaleCard() {
                   {day < sale.day && " (ended)"}
                   <span className="text-secondary-text font-normal">
                     {" "}
-                    from {dateFormat.format(startsAt * 1000)}
+                    {dateFormat.format(startsAt * 1000)}
                   </span>
                 </span>
                 <span className="tabular-nums">
-                  ${price.toLocaleString("en-US")}
+                  {price > FINAL_PRICE ? "From" : "Final"} $
+                  {price.toLocaleString("en-US")}
                 </span>
               </div>
               <div className="text-secondary-text">
