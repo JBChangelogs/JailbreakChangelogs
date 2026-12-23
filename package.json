@@ -131,7 +131,7 @@
     ]
   },
   "browserslist": "> 1%",
-  "version": "0.71.0",
+  "version": "0.72.0",
   "engines": {
     "node": "24.x"
   }
