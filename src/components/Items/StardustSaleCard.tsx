@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import NumberFlow from "@number-flow/react";
 import { formatTime, TimeBlocks } from "@/components/Seasons/SeasonCountdown";
 import {
@@ -9,7 +11,13 @@ import {
   getStardustSale,
   SALE_DAYS,
   SALE_END,
+  type SaleBonus,
 } from "@/utils/items/stardustSale";
+import {
+  getDriftVideoPath,
+  getItemImagePath,
+  handleImageError,
+} from "@/utils/ui/images";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
   month: "short",
@@ -17,6 +25,57 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
   hour: "numeric",
   minute: "2-digit",
 });
+
+const itemHref = ({ type, name }: NonNullable<SaleBonus["item"]>) =>
+  `/item/${encodeURIComponent(type)}/${encodeURIComponent(name)}`;
+
+function BonusTile({ bonus: { label, item } }: { bonus: SaleBonus }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const className =
+    "bg-tertiary-bg border-border-card text-primary-text flex h-full min-h-12 items-center gap-2 rounded-md border p-1.5 text-xs font-medium sm:text-sm";
+  if (!item) return <span className={className}>{label}</span>;
+  return (
+    <Link
+      href={itemHref(item)}
+      prefetch={false}
+      className={`${className} group/bonus hover:bg-quaternary-bg transition-colors`}
+      onMouseEnter={() => {
+        videoRef.current?.play().catch(() => {});
+      }}
+      onMouseLeave={() => {
+        if (videoRef.current) {
+          videoRef.current.pause();
+          videoRef.current.currentTime = 0;
+        }
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="relative h-9 w-16 shrink-0 overflow-hidden rounded"
+      >
+        <Image
+          src={getItemImagePath(item.type, item.name, true)}
+          alt=""
+          fill
+          className="object-cover"
+          onError={handleImageError}
+        />
+        {item.type === "Drift" && (
+          <video
+            ref={videoRef}
+            src={getDriftVideoPath(item.name, true)}
+            loop
+            muted
+            playsInline
+            preload="none"
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover/bonus:opacity-100"
+          />
+        )}
+      </div>
+      {label}
+    </Link>
+  );
+}
 
 function InlineTimeLeft({ left }: { left: number }) {
   const { days, hours, minutes, seconds } = formatTime(left);
@@ -95,19 +154,26 @@ export default function StardustSaleCard() {
         <TimeBlocks time={formatTime(SALE_END - now)} />
       </div>
 
-      <p className="text-secondary-text mt-3 text-sm">
-        <span className="text-primary-text font-semibold">
-          Day {sale.day} bonuses
-          {sale.bonuses.length > 0 && (
-            <>
-              {" "}
-              (<InlineTimeLeft left={sale.bonusesEndAt - now} />)
-            </>
-          )}
-          :
-        </span>{" "}
-        {sale.bonuses.join(", ") || "None"}
-      </p>
+      <h4 className="text-primary-text mt-3 text-sm font-semibold">
+        Day {sale.day} bonuses
+        {sale.bonuses.length > 0 ? (
+          <>
+            {" "}
+            (<InlineTimeLeft left={sale.bonusesEndAt - now} />)
+          </>
+        ) : (
+          ": None"
+        )}
+      </h4>
+      {sale.bonuses.length > 0 && (
+        <ul className="mt-2 grid grid-cols-2 gap-2">
+          {sale.bonuses.map((bonus) => (
+            <li key={bonus.label}>
+              <BonusTile bonus={bonus} />
+            </li>
+          ))}
+        </ul>
+      )}
 
       <details className="mt-3">
         <summary className="text-link hover:text-link-hover w-fit cursor-pointer text-sm font-medium">
@@ -139,7 +205,23 @@ export default function StardustSaleCard() {
                 </span>
               </div>
               <div className="text-secondary-text">
-                {bonuses.join(", ") || "No bonus items"}
+                {bonuses.length === 0 && "No bonus items"}
+                {bonuses.map(({ label, item }, index) => (
+                  <Fragment key={label}>
+                    {index > 0 && ", "}
+                    {item ? (
+                      <Link
+                        href={itemHref(item)}
+                        prefetch={false}
+                        className="text-link hover:text-link-hover hover:underline"
+                      >
+                        {label}
+                      </Link>
+                    ) : (
+                      label
+                    )}
+                  </Fragment>
+                ))}
               </div>
             </li>
           ))}

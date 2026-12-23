@@ -7,12 +7,27 @@ export const DAILY_DROP = 750_000;
 // Dec 23 2026, 6:05 AM NZDT
 export const SALE_START = Date.UTC(2026, 11, 22, 17, 5) / 1000;
 
-const DRIFT = "Orbital Reentry Drift";
-const SKIN = "Snowdrift Vehicle Skin";
-const RIMS = "Zero-G Rims";
+export interface SaleBonus {
+  label: string;
+  item?: { type: string; name: string };
+}
+
+const PLAQUE: SaleBonus = { label: "Founders Plaque" };
+const DRIFT: SaleBonus = {
+  label: "Orbital Entry Drift",
+  item: { type: "Drift", name: "Orbital Entry" },
+};
+const SKIN: SaleBonus = {
+  label: "Snowdrift Vehicle Skin",
+  item: { type: "Texture", name: "Snowdrift" },
+};
+const RIMS: SaleBonus = {
+  label: "Zero-G Rims",
+  item: { type: "Rim", name: "Zero-G" },
+};
 
 export const SALE_DAYS = [
-  ["Founders Plaque", DRIFT, SKIN, RIMS],
+  [PLAQUE, DRIFT, SKIN, RIMS],
   [DRIFT, SKIN, RIMS],
   [SKIN, RIMS],
   [SKIN, RIMS],
