@@ -96,7 +96,7 @@ const TAB_LABELS = [
   "Comments",
 ];
 
-const INITIAL_DESCRIPTION_LENGTH = 500;
+const INITIAL_DESCRIPTION_LENGTH = 200;
 
 const BLUEBIRD_DEFAULT_IMAGE =
   "https://assets.jailbreakchangelogs.com/assets/images/items/vehicles/BlueBird.webp";
@@ -170,6 +170,70 @@ const ItemDetailsTabs = React.memo(
   },
   (prev, next) => prev.value === next.value,
 );
+
+function ValueListPromo({
+  itemName,
+  className,
+}: {
+  itemName: string;
+  className: string;
+}) {
+  return (
+    <div
+      className={`rounded-lg border-2 border-transparent shadow-lg [background:linear-gradient(var(--color-tertiary-bg),var(--color-tertiary-bg))_padding-box,linear-gradient(to_bottom_right,#076bb6,#ca4a0d)_border-box] ${className}`}
+    >
+      <div className="p-4 text-center">
+        <div className="mb-3 flex justify-center">
+          <SiteLogo
+            collaboration
+            alt="Jailbreak Changelogs x Trading Core"
+            width={220}
+            height={48}
+            className="h-12 w-auto"
+          />
+        </div>
+        <h3 className="text-primary-text mb-1 text-lg font-semibold">
+          Help make a better value list
+        </h3>
+        <p className="text-secondary-text mb-3 text-sm leading-relaxed">
+          In partnership with Trading Core, you can suggest values for{" "}
+          {itemName} directly on the site. The community votes and our team
+          reviews before applying changes.
+        </p>
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <Button asChild className="w-full gap-2 sm:w-auto">
+            <Link href="/items/suggestions">
+              <Icon
+                icon="material-symbols:edit-outline-rounded"
+                className="h-4 w-4"
+                inline={true}
+              />
+              Suggest a Value
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="secondary"
+            className="w-full gap-2 sm:w-auto"
+          >
+            <a
+              href="https://discord.com/invite/baHCsb8N5A"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon
+                icon="ic:baseline-discord"
+                className="h-4 w-4"
+                inline={true}
+              />
+              Join the Discussion
+            </a>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface ItemMediaColumnProps {
   item: ItemDetails;
@@ -363,57 +427,7 @@ const ItemMediaColumn = React.memo(function ItemMediaColumn({
           className="min-h-45 w-full max-w-xs sm:max-w-sm md:max-w-md"
         />
       </div>
-      <div className="mt-4 rounded-lg border-2 border-transparent shadow-lg [background:linear-gradient(var(--color-tertiary-bg),var(--color-tertiary-bg))_padding-box,linear-gradient(to_bottom_right,#076bb6,#ca4a0d)_border-box]">
-        <div className="p-4 text-center">
-          <div className="mb-3 flex justify-center">
-            <SiteLogo
-              collaboration
-              alt="Jailbreak Changelogs x Trading Core"
-              width={220}
-              height={48}
-              className="h-12 w-auto"
-            />
-          </div>
-          <h3 className="text-primary-text mb-1 text-lg font-semibold">
-            Help make a better value list
-          </h3>
-          <p className="text-secondary-text mb-3 text-sm leading-relaxed">
-            In partnership with Trading Core, you can suggest values for{" "}
-            {item.name} directly on the site. The community votes and our team
-            reviews before applying changes.
-          </p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button asChild className="w-full gap-2 sm:w-auto">
-              <Link href="/items/suggestions">
-                <Icon
-                  icon="material-symbols:edit-outline-rounded"
-                  className="h-4 w-4"
-                  inline={true}
-                />
-                Suggest a Value
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="secondary"
-              className="w-full gap-2 sm:w-auto"
-            >
-              <a
-                href="https://discord.com/invite/baHCsb8N5A"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Icon
-                  icon="ic:baseline-discord"
-                  className="h-4 w-4"
-                  inline={true}
-                />
-                Join the Discussion
-              </a>
-            </Button>
-          </div>
-        </div>
-      </div>
+      <ValueListPromo itemName={item.name} className="mt-4 hidden xl:block" />
     </div>
   );
 });
@@ -433,7 +447,10 @@ export default function ItemDetailsClient({
     user?.id,
     isAuthenticated && !isLoading,
   );
-  const [visibleLength, setVisibleLength] = useState(500);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+  const visibleLength = descriptionExpanded
+    ? Infinity
+    : INITIAL_DESCRIPTION_LENGTH;
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const [tabParam, setTabParam] = useQueryState("tab", {
@@ -636,268 +653,42 @@ export default function ItemDetailsClient({
                 )}
               </div>
 
-              {currentItem.id === STARDUST_ITEM_ID && <StardustSaleCard />}
-
-              {currentItem.id !== 587 &&
-                currentItem.metadata &&
-                Object.keys(currentItem.metadata).length > 0 && (
-                  <div className="mt-3">
-                    <div className="border-border-card bg-secondary-bg rounded-md border p-4">
-                      <div className="text-primary-text text-xs font-semibold tracking-wide uppercase">
-                        Official Trading Metrics
-                      </div>
-                      <div className="text-secondary-text text-xs">
-                        by Badimo •{" "}
-                        {currentItem.metadata.LastUpdated
-                          ? mounted
-                            ? `updated ${formatCustomDate(currentItem.metadata.LastUpdated)}`
-                            : "updated …"
-                          : "unknown date"}
-                      </div>
-                      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                        {typeof currentItem.metadata.TimesTraded ===
-                          "number" && (
-                          <div className="border-border-card bg-tertiary-bg flex items-center justify-between gap-2 rounded-md border p-2.5 sm:block sm:p-3">
-                            <div className="text-secondary-text flex items-center gap-1 text-xs">
-                              Times Traded
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <span
-                                    tabIndex={0}
-                                    aria-label="About times traded"
-                                    className="text-tertiary-text hover:text-primary-text cursor-help"
-                                  >
-                                    <Icon
-                                      icon="heroicons-outline:information-circle"
-                                      className="h-4 w-4"
-                                    />
-                                  </span>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-64">
-                                  Total times copies of this item were traded in
-                                  the last 30 days.
-                                </TooltipContent>
-                              </Tooltip>
-                            </div>
-                            <div className="text-primary-text text-lg font-semibold">
-                              {currentItem.metadata.TimesTraded.toLocaleString(
-                                "en-US",
-                              )}
-                            </div>
-                          </div>
-                        )}
-                        {typeof currentItem.metadata.UniqueCirculation ===
-                          "number" && (
-                          <div className="border-border-card bg-tertiary-bg flex items-center justify-between gap-2 rounded-md border p-2.5 sm:block sm:p-3">
-                            <div className="text-secondary-text flex items-center gap-1 text-xs">
-                              Unique Circulation
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <span className="text-tertiary-text hover:text-primary-text cursor-help">
-                                    <Icon
-                                      icon="heroicons-outline:information-circle"
-                                      className="h-4 w-4"
-                                    />
-                                  </span>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  Unique copies that have been traded in the
-                                  last 30 days.
-                                </TooltipContent>
-                              </Tooltip>
-                            </div>
-                            <div className="text-primary-text text-lg font-semibold">
-                              {currentItem.metadata.UniqueCirculation.toLocaleString(
-                                "en-US",
-                              )}
-                            </div>
-                          </div>
-                        )}
-                        {typeof currentItem.metadata.DemandMultiple ===
-                          "number" && (
-                          <div className="border-border-card bg-tertiary-bg flex items-center justify-between gap-2 rounded-md border p-2.5 sm:block sm:p-3">
-                            <div className="text-secondary-text flex items-center gap-1 text-xs">
-                              Demand Multiple
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <span
-                                    tabIndex={0}
-                                    aria-label="About demand multiple"
-                                    className="text-tertiary-text hover:text-primary-text cursor-help"
-                                  >
-                                    <Icon
-                                      icon="heroicons-outline:information-circle"
-                                      className="h-4 w-4"
-                                    />
-                                  </span>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-64">
-                                  Times Traded divided by Unique Circulation.
-                                </TooltipContent>
-                              </Tooltip>
-                            </div>
-                            <div className="text-primary-text text-lg font-semibold">
-                              {currentItem.metadata.DemandMultiple.toLocaleString(
-                                "en-US",
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-              {currentItem.id !== 587 && currentItem.id !== 713 && (
-                <div className="border-border-card bg-secondary-bg mt-3 rounded-md border p-4">
-                  <div className="text-primary-text text-xs font-semibold tracking-wide uppercase">
-                    Inventory scans
-                  </div>
-                  <div className="text-secondary-text text-xs">
-                    {scanCount === undefined ? (
-                      <Skeleton className="h-4 w-24" aria-hidden="true" />
-                    ) : scanCount?.days == null ? (
-                      "Time window unavailable"
-                    ) : (
-                      `Last ${scanCount.days.toLocaleString("en-US")} ${scanCount.days === 1 ? "day" : "days"}`
+              {hasItemValue(currentItem.description) && (
+                <div className="text-primary-text mt-4 text-sm leading-relaxed">
+                  <p className="whitespace-pre-wrap">
+                    {convertUrlsToLinks(
+                      currentItem.description.length > visibleLength
+                        ? `${currentItem.description.slice(0, visibleLength).replace(/\s+\S*$/, "")}...`
+                        : currentItem.description,
                     )}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    {currentItem.description.length >
+                      INITIAL_DESCRIPTION_LENGTH && (
+                      <button
+                        type="button"
+                        aria-expanded={descriptionExpanded}
+                        onClick={() => setDescriptionExpanded((prev) => !prev)}
+                        className="text-link hover:text-link-hover inline-flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors hover:underline"
+                      >
+                        <Icon
+                          icon={
+                            descriptionExpanded
+                              ? "heroicons-outline:chevron-up"
+                              : "heroicons-outline:chevron-down"
+                          }
+                          className="h-4 w-4"
+                          inline={true}
+                        />
+                        {descriptionExpanded ? "Show Less" : "Read More"}
+                      </button>
+                    )}
+                    <ReportItemInfoButton item={currentItem} />
                   </div>
-                  <div
-                    className={`mt-2 grid grid-cols-1 gap-2 ${dupedCopyCountsEnabled ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
-                  >
-                    {[
-                      {
-                        label: "Scanned copies",
-                        description: "Unique copies scanned in inventories",
-                        count: scanCount?.copyCount,
-                        enabled: true,
-                      },
-                      {
-                        label: "Duped copies",
-                        description:
-                          "Individual duped copies observed in inventory scans",
-                        count: scanCount?.dupedCopyCount,
-                        enabled: dupedCopyCountsEnabled,
-                      },
-                      {
-                        label: "Signed copies",
-                        description:
-                          "Unique signed copies observed in inventory scans",
-                        count: scanCount?.signedCopyCount,
-                        enabled: true,
-                      },
-                    ]
-                      .filter(({ enabled }) => enabled)
-                      .map(({ label, description, count }) => (
-                        <div
-                          key={label}
-                          className="border-border-card bg-tertiary-bg flex min-w-0 items-center justify-between gap-2 rounded-md border p-2.5 sm:block"
-                        >
-                          <div className="text-secondary-text flex items-center gap-1 text-xs">
-                            {label}
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span
-                                  tabIndex={0}
-                                  aria-label={`About ${label.toLowerCase()}`}
-                                  className="text-tertiary-text hover:text-primary-text cursor-help"
-                                >
-                                  <Icon
-                                    icon="heroicons-outline:information-circle"
-                                    className="h-4 w-4"
-                                  />
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent className="max-w-64">
-                                {description}
-                                {scanCount?.days != null &&
-                                  ` in the last ${scanCount.days.toLocaleString("en-US")} ${scanCount.days === 1 ? "day" : "days"}`}
-                                .
-                                {label === "Signed copies" &&
-                                  " Copies signed by multiple people count toward each signer."}
-                              </TooltipContent>
-                            </Tooltip>
-                          </div>
-                          <div
-                            className="text-primary-text flex flex-wrap items-center justify-end gap-2 text-lg font-semibold tabular-nums sm:justify-start"
-                            aria-live="polite"
-                          >
-                            {scanCount === undefined ? (
-                              <Skeleton
-                                className="h-6 w-16"
-                                aria-hidden="true"
-                              />
-                            ) : count == null ? (
-                              <span aria-label={`${label} unavailable`}>—</span>
-                            ) : (
-                              count.toLocaleString("en-US")
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                  {!!scanCount?.signedCounts?.length && (
-                    <div
-                      className="border-border-card text-secondary-text mt-2 flex flex-wrap items-center gap-1.5 border-t pt-2 text-xs"
-                      aria-label="Copies by signer"
-                    >
-                      <span className="mr-1">Signed by</span>
-                      {scanCount.signedCounts.map(({ sign, count }) => {
-                        const profileId = (
-                          {
-                            epic_tank: 606723718,
-                            asimo3089: 2837719,
-                            badcc: 2025110,
-                          } as Record<string, number>
-                        )[sign.toLowerCase()];
-                        const Chip = profileId ? "a" : "span";
-                        return (
-                          <Chip
-                            key={sign}
-                            href={
-                              profileId
-                                ? `https://www.roblox.com/users/${profileId}/profile`
-                                : undefined
-                            }
-                            target={profileId ? "_blank" : undefined}
-                            rel={profileId ? "noopener noreferrer" : undefined}
-                            className="group/signer border-border-card bg-tertiary-bg text-primary-text inline-flex items-center gap-1.5 rounded-lg border py-0.5 pr-2 pl-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
-                          >
-                            {profileId && (
-                              <UserAvatar
-                                userId={String(profileId)}
-                                username={sign}
-                                avatarUrl={null}
-                                forceAvatarUrl={getUserAvatar(
-                                  String(profileId),
-                                )}
-                                size={6}
-                                showBadge={false}
-                                bgClassName="bg-quaternary-bg"
-                              />
-                            )}
-                            <span
-                              className={
-                                profileId
-                                  ? "text-link group-hover/signer:text-link-hover group-focus-visible/signer:text-link-hover transition-colors"
-                                  : undefined
-                              }
-                            >
-                              {sign}
-                            </span>
-                            <span
-                              className="tabular-nums"
-                              aria-label={`${count.toLocaleString("en-US")} copies signed by ${sign}`}
-                            >
-                              ×{count.toLocaleString("en-US")}
-                            </span>
-                          </Chip>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
               )}
+
+              {currentItem.id === STARDUST_ITEM_ID && <StardustSaleCard />}
 
               <div className="mt-4 flex justify-center xl:hidden">
                 <NitroItemMobileAd className="min-h-45 w-full max-w-xs sm:max-w-sm md:max-w-md" />
@@ -923,76 +714,7 @@ export default function ItemDetailsClient({
                   transition={tabSlideTransition}
                 >
                   {activeTab === 0 && (
-                    <div className="space-y-6">
-                      {!hasItemValue(currentItem.description) ? (
-                        <div className="space-y-3">
-                          <h3 className="text-primary-text text-lg font-semibold">
-                            Description
-                          </h3>
-                          <div className="text-secondary-text leading-relaxed">
-                            <p className="whitespace-pre-wrap">
-                              No description available
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="text-primary-text text-lg font-semibold">
-                              Description
-                            </h3>
-                            <ReportItemInfoButton item={currentItem} />
-                          </div>
-                          <div className="text-secondary-text leading-relaxed">
-                            <p className="whitespace-pre-wrap">
-                              {currentItem.description.length >
-                              visibleLength ? (
-                                <>
-                                  {convertUrlsToLinks(
-                                    `${currentItem.description.slice(0, visibleLength)}...`,
-                                  )}
-                                  <button
-                                    onClick={() =>
-                                      setVisibleLength(
-                                        (prev) =>
-                                          prev + INITIAL_DESCRIPTION_LENGTH,
-                                      )
-                                    }
-                                    className="text-link hover:text-link-hover ml-1 inline-flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors hover:underline"
-                                  >
-                                    <Icon
-                                      icon="heroicons-outline:chevron-down"
-                                      className="h-4 w-4"
-                                      inline={true}
-                                    />
-                                    Read More
-                                  </button>
-                                </>
-                              ) : (
-                                convertUrlsToLinks(currentItem.description)
-                              )}
-                            </p>
-                            {visibleLength > INITIAL_DESCRIPTION_LENGTH &&
-                              currentItem.description.length >
-                                INITIAL_DESCRIPTION_LENGTH && (
-                                <button
-                                  onClick={() =>
-                                    setVisibleLength(INITIAL_DESCRIPTION_LENGTH)
-                                  }
-                                  className="text-link hover:text-link-hover mt-2 flex cursor-pointer items-center gap-1 text-sm font-medium transition-colors hover:underline"
-                                >
-                                  <Icon
-                                    icon="heroicons-outline:chevron-up"
-                                    className="h-4 w-4"
-                                    inline={true}
-                                  />
-                                  Show Less
-                                </button>
-                              )}
-                          </div>
-                        </div>
-                      )}
-
+                    <div className="mb-8 space-y-4">
                       <ItemValues
                         cashValue={currentItem.cash_value}
                         dupedValue={currentItem.duped_value}
@@ -1005,7 +727,285 @@ export default function ItemDetailsClient({
                         type={currentItem.type}
                         recentChanges={item.recent_changes}
                         placementLimit={placementLimit}
-                      />
+                      >
+                        {currentItem.id !== 587 &&
+                          currentItem.metadata &&
+                          Object.keys(currentItem.metadata).length > 0 && (
+                            <div>
+                              <div className="border-border-card bg-secondary-bg rounded-lg border p-4">
+                                <div className="text-primary-text text-xs font-semibold tracking-wide uppercase">
+                                  Official Trading Metrics
+                                </div>
+                                <div className="text-secondary-text text-xs">
+                                  by Badimo •{" "}
+                                  {currentItem.metadata.LastUpdated
+                                    ? mounted
+                                      ? `updated ${formatCustomDate(currentItem.metadata.LastUpdated)}`
+                                      : "updated …"
+                                    : "unknown date"}
+                                </div>
+                                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                  {typeof currentItem.metadata.TimesTraded ===
+                                    "number" && (
+                                    <div className="border-border-card bg-tertiary-bg flex items-center justify-between gap-2 rounded-md border p-2.5 sm:block sm:p-3">
+                                      <div className="text-secondary-text flex items-center gap-1 text-xs">
+                                        Times Traded
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <span
+                                              tabIndex={0}
+                                              aria-label="About times traded"
+                                              className="text-tertiary-text hover:text-primary-text cursor-help"
+                                            >
+                                              <Icon
+                                                icon="heroicons-outline:information-circle"
+                                                className="h-4 w-4"
+                                              />
+                                            </span>
+                                          </TooltipTrigger>
+                                          <TooltipContent className="max-w-64">
+                                            Total times copies of this item were
+                                            traded in the last 30 days.
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </div>
+                                      <div className="text-primary-text text-lg font-semibold">
+                                        {currentItem.metadata.TimesTraded.toLocaleString(
+                                          "en-US",
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                  {typeof currentItem.metadata
+                                    .UniqueCirculation === "number" && (
+                                    <div className="border-border-card bg-tertiary-bg flex items-center justify-between gap-2 rounded-md border p-2.5 sm:block sm:p-3">
+                                      <div className="text-secondary-text flex items-center gap-1 text-xs">
+                                        Unique Circulation
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <span className="text-tertiary-text hover:text-primary-text cursor-help">
+                                              <Icon
+                                                icon="heroicons-outline:information-circle"
+                                                className="h-4 w-4"
+                                              />
+                                            </span>
+                                          </TooltipTrigger>
+                                          <TooltipContent>
+                                            Unique copies that have been traded
+                                            in the last 30 days.
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </div>
+                                      <div className="text-primary-text text-lg font-semibold">
+                                        {currentItem.metadata.UniqueCirculation.toLocaleString(
+                                          "en-US",
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                  {typeof currentItem.metadata
+                                    .DemandMultiple === "number" && (
+                                    <div className="border-border-card bg-tertiary-bg flex items-center justify-between gap-2 rounded-md border p-2.5 sm:block sm:p-3">
+                                      <div className="text-secondary-text flex items-center gap-1 text-xs">
+                                        Demand Multiple
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <span
+                                              tabIndex={0}
+                                              aria-label="About demand multiple"
+                                              className="text-tertiary-text hover:text-primary-text cursor-help"
+                                            >
+                                              <Icon
+                                                icon="heroicons-outline:information-circle"
+                                                className="h-4 w-4"
+                                              />
+                                            </span>
+                                          </TooltipTrigger>
+                                          <TooltipContent className="max-w-64">
+                                            Times Traded divided by Unique
+                                            Circulation.
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </div>
+                                      <div className="text-primary-text text-lg font-semibold">
+                                        {currentItem.metadata.DemandMultiple.toLocaleString(
+                                          "en-US",
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                        {currentItem.id !== 587 && currentItem.id !== 713 && (
+                          <div className="border-border-card bg-secondary-bg rounded-lg border p-4">
+                            <div className="text-primary-text text-xs font-semibold tracking-wide uppercase">
+                              Inventory scans
+                            </div>
+                            <div className="text-secondary-text text-xs">
+                              {scanCount === undefined ? (
+                                <Skeleton
+                                  className="h-4 w-24"
+                                  aria-hidden="true"
+                                />
+                              ) : scanCount?.days == null ? (
+                                "Time window unavailable"
+                              ) : (
+                                `Last ${scanCount.days.toLocaleString("en-US")} ${scanCount.days === 1 ? "day" : "days"}`
+                              )}
+                            </div>
+                            <div
+                              className={`mt-2 grid grid-cols-1 gap-2 ${dupedCopyCountsEnabled ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
+                            >
+                              {[
+                                {
+                                  label: "Scanned copies",
+                                  description:
+                                    "Unique copies scanned in inventories",
+                                  count: scanCount?.copyCount,
+                                  enabled: true,
+                                },
+                                {
+                                  label: "Duped copies",
+                                  description:
+                                    "Individual duped copies observed in inventory scans",
+                                  count: scanCount?.dupedCopyCount,
+                                  enabled: dupedCopyCountsEnabled,
+                                },
+                                {
+                                  label: "Signed copies",
+                                  description:
+                                    "Unique signed copies observed in inventory scans",
+                                  count: scanCount?.signedCopyCount,
+                                  enabled: true,
+                                },
+                              ]
+                                .filter(({ enabled }) => enabled)
+                                .map(({ label, description, count }) => (
+                                  <div
+                                    key={label}
+                                    className="border-border-card bg-tertiary-bg flex min-w-0 items-center justify-between gap-2 rounded-md border p-2.5 sm:block"
+                                  >
+                                    <div className="text-secondary-text flex items-center gap-1 text-xs">
+                                      {label}
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <span
+                                            tabIndex={0}
+                                            aria-label={`About ${label.toLowerCase()}`}
+                                            className="text-tertiary-text hover:text-primary-text cursor-help"
+                                          >
+                                            <Icon
+                                              icon="heroicons-outline:information-circle"
+                                              className="h-4 w-4"
+                                            />
+                                          </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent className="max-w-64">
+                                          {description}
+                                          {scanCount?.days != null &&
+                                            ` in the last ${scanCount.days.toLocaleString("en-US")} ${scanCount.days === 1 ? "day" : "days"}`}
+                                          .
+                                          {label === "Signed copies" &&
+                                            " Copies signed by multiple people count toward each signer."}
+                                        </TooltipContent>
+                                      </Tooltip>
+                                    </div>
+                                    <div
+                                      className="text-primary-text flex flex-wrap items-center justify-end gap-2 text-lg font-semibold tabular-nums sm:justify-start"
+                                      aria-live="polite"
+                                    >
+                                      {scanCount === undefined ? (
+                                        <Skeleton
+                                          className="h-6 w-16"
+                                          aria-hidden="true"
+                                        />
+                                      ) : count == null ? (
+                                        <span
+                                          aria-label={`${label} unavailable`}
+                                        >
+                                          —
+                                        </span>
+                                      ) : (
+                                        count.toLocaleString("en-US")
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                            </div>
+                            {!!scanCount?.signedCounts?.length && (
+                              <div
+                                className="border-border-card text-secondary-text mt-2 flex flex-wrap items-center gap-1.5 border-t pt-2 text-xs"
+                                aria-label="Copies by signer"
+                              >
+                                <span className="mr-1">Signed by</span>
+                                {scanCount.signedCounts.map(
+                                  ({ sign, count }) => {
+                                    const profileId = (
+                                      {
+                                        epic_tank: 606723718,
+                                        asimo3089: 2837719,
+                                        badcc: 2025110,
+                                      } as Record<string, number>
+                                    )[sign.toLowerCase()];
+                                    const Chip = profileId ? "a" : "span";
+                                    return (
+                                      <Chip
+                                        key={sign}
+                                        href={
+                                          profileId
+                                            ? `https://www.roblox.com/users/${profileId}/profile`
+                                            : undefined
+                                        }
+                                        target={
+                                          profileId ? "_blank" : undefined
+                                        }
+                                        rel={
+                                          profileId
+                                            ? "noopener noreferrer"
+                                            : undefined
+                                        }
+                                        className="group/signer border-border-card bg-tertiary-bg text-primary-text inline-flex items-center gap-1.5 rounded-lg border py-0.5 pr-2 pl-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+                                      >
+                                        {profileId && (
+                                          <UserAvatar
+                                            userId={String(profileId)}
+                                            username={sign}
+                                            avatarUrl={null}
+                                            forceAvatarUrl={getUserAvatar(
+                                              String(profileId),
+                                            )}
+                                            size={6}
+                                            showBadge={false}
+                                            bgClassName="bg-quaternary-bg"
+                                          />
+                                        )}
+                                        <span
+                                          className={
+                                            profileId
+                                              ? "text-link group-hover/signer:text-link-hover group-focus-visible/signer:text-link-hover transition-colors"
+                                              : undefined
+                                          }
+                                        >
+                                          {sign}
+                                        </span>
+                                        <span
+                                          className="tabular-nums"
+                                          aria-label={`${count.toLocaleString("en-US")} copies signed by ${sign}`}
+                                        >
+                                          ×{count.toLocaleString("en-US")}
+                                        </span>
+                                      </Chip>
+                                    );
+                                  },
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </ItemValues>
                     </div>
                   )}
 
@@ -1068,6 +1068,8 @@ export default function ItemDetailsClient({
                 </motion.div>
               </AnimatePresence>
             </div>
+
+            <ValueListPromo itemName={item.name} className="xl:hidden" />
           </div>
         </div>
       </div>

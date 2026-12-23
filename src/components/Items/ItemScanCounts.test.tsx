@@ -12,10 +12,7 @@ test("only the duped count requires experiment access and unavailable counts sta
     "utf8",
   );
   const start = source.indexOf("{currentItem.id !== 587 &&");
-  const end = source.indexOf(
-    '<div className="mt-4 flex justify-center xl:hidden">',
-    start,
-  );
+  const end = source.indexOf("</ItemValues>", start);
   expect(start).toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(start);
   const compiled = transpileModule(

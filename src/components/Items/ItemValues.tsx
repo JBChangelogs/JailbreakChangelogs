@@ -23,6 +23,24 @@ interface ItemValuesProps {
   type: string;
   recentChanges?: RecentChange[] | null;
   placementLimit?: number | null;
+  children?: React.ReactNode;
+}
+
+function DetailRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-12 items-center justify-between gap-4 py-2 text-sm">
+      <dt className="text-secondary-text shrink-0">{label}</dt>
+      <dd className="text-primary-text flex min-w-0 flex-wrap items-center justify-end gap-2 text-right font-semibold">
+        {children}
+      </dd>
+    </div>
+  );
 }
 
 function ItemValues({
@@ -37,205 +55,126 @@ function ItemValues({
   type,
   recentChanges,
   placementLimit,
+  children,
 }: ItemValuesProps) {
   const hasNoPrice = !hasItemValue(price);
   const priceParts = hasNoPrice ? [] : formatPrice(price).split(" / ");
-  const cashChange = getValueChange(recentChanges, "cash_value");
-  const dupedChange = getValueChange(recentChanges, "duped_value");
+  const values = [
+    {
+      label: "Cash Value",
+      value: cashValue,
+      change: getValueChange(recentChanges, "cash_value"),
+      demand: !demand || demand === "N/A" ? "Unknown" : demand,
+    },
+    {
+      label: "Duped Value",
+      value: dupedValue,
+      change: getValueChange(recentChanges, "duped_value"),
+      demand: dupedDemand || "N/A",
+    },
+  ];
 
   return (
-    <div className="border-border-card bg-secondary-bg hover:shadow-card-shadow mb-8 space-y-6 rounded-lg border p-6 shadow-lg transition-all duration-200">
-      <div className="flex items-center gap-3">
-        <div className="bg-icon-tile-bg flex h-10 w-10 items-center justify-center rounded-lg">
-          <Icon icon="heroicons:banknotes" className="text-icon-tile h-6 w-6" />
-        </div>
-        <h3 className="text-primary-text text-2xl font-bold">Item Values</h3>
+    <div className="space-y-4">
+      <h3 className="text-primary-text text-2xl font-bold">Item Values</h3>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {values.map(({ label, value, change, demand }) => (
+          <div
+            key={label}
+            className="border-border-card bg-secondary-bg rounded-lg border p-4"
+          >
+            <div className="flex min-h-6 flex-wrap items-center gap-2">
+              <h4 className="text-secondary-text text-sm font-medium">
+                {label}
+              </h4>
+              {change && change.difference !== 0 && (
+                <span
+                  className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs leading-none font-semibold ${
+                    change.difference > 0
+                      ? "bg-status-success text-button-success-text"
+                      : "bg-status-error text-button-danger-text"
+                  }`}
+                >
+                  {change.difference > 0 ? "+" : "-"}
+                  {Math.abs(change.difference).toLocaleString("en-US")}
+                </span>
+              )}
+            </div>
+            <p className="text-primary-text mt-1 text-3xl font-bold break-words tabular-nums">
+              {formatFullValue(value)}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-secondary-text">Demand</span>
+              <span
+                className={`${getDemandColor(demand === "N/A" ? "Unknown" : demand)} inline-flex min-h-6 max-w-full items-center rounded-md px-2 text-xs font-semibold break-words`}
+              >
+                {demand}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* Cash Value */}
-        <div className="border-border-card bg-tertiary-bg rounded-lg border p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-              Cash Value
-            </h4>
-            {cashChange && cashChange.difference !== 0 && (
-              <span
-                className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs leading-none font-semibold ${
-                  cashChange.difference > 0
-                    ? "bg-status-success text-button-success-text"
-                    : "bg-status-error text-button-danger-text"
-                }`}
-              >
-                {cashChange.difference > 0 ? "+" : "-"}
-                {Math.abs(cashChange.difference).toLocaleString("en-US")}
-              </span>
-            )}
-          </div>
-          <p className="text-primary-text text-3xl font-bold">
-            {formatFullValue(cashValue)}
-          </p>
-        </div>
+      <dl className="border-border-card bg-secondary-bg divide-border-card divide-y rounded-lg border px-4">
+        <DetailRow label="Trend">
+          <TrendChips
+            trends={trends}
+            className="justify-end gap-2"
+            chipClassName="inline-flex h-6 items-center rounded-md px-2 text-xs leading-none font-semibold"
+          />
+        </DetailRow>
+        {hasItemValue(notes) && (
+          <DetailRow label="Notes">
+            <span className="min-w-0 text-left leading-relaxed font-normal break-words whitespace-pre-wrap">
+              {notes}
+            </span>
+          </DetailRow>
+        )}
+      </dl>
 
-        {/* Duped Value */}
-        <div className="border-border-card bg-tertiary-bg rounded-lg border p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-              Duped Value
-            </h4>
-            {dupedChange && dupedChange.difference !== 0 && (
-              <span
-                className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs leading-none font-semibold ${
-                  dupedChange.difference > 0
-                    ? "bg-status-success text-button-success-text"
-                    : "bg-status-error text-button-danger-text"
-                }`}
-              >
-                {dupedChange.difference > 0 ? "+" : "-"}
-                {Math.abs(dupedChange.difference).toLocaleString("en-US")}
-              </span>
-            )}
-          </div>
-          <p className="text-primary-text text-3xl font-bold">
-            {formatFullValue(dupedValue)}
-          </p>
-        </div>
+      {children}
 
-        {/* Original Price */}
-        <div className="border-border-card bg-tertiary-bg rounded-lg border p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-              Original Price
-            </h4>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {hasNoPrice ? (
-              <p className="text-primary-text text-3xl font-bold">
-                {formatPrice(price)}
-              </p>
-            ) : (
-              priceParts.map((part, index) => {
-                const partIsRobux = part.toLowerCase().includes("robux");
-                const partIsUSD = part.includes("$");
-                const partIsFree = part.toLowerCase() === "free";
+      <dl className="border-border-card bg-secondary-bg divide-border-card divide-y rounded-lg border px-4">
+        <DetailRow label="Original Price">
+          {hasNoPrice
+            ? formatPrice(price)
+            : priceParts.map((part, index) => {
+                const lowerPart = part.toLowerCase();
                 return (
                   <React.Fragment key={index}>
-                    {index > 0 && (
-                      <span className="text-primary-text text-3xl font-bold">
-                        /
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-2">
-                      {partIsRobux ? (
+                    {index > 0 && <span>/</span>}
+                    <span className="inline-flex items-center gap-1.5">
+                      {lowerPart.includes("robux") ? (
                         <Image
                           src="/assets/icons/Robux_Icon.webp"
                           alt="Robux"
-                          width={20}
-                          height={20}
-                          className="h-6 w-6"
+                          width={16}
+                          height={16}
+                          className="h-4 w-4"
                         />
                       ) : (
-                        !partIsUSD &&
-                        !partIsFree && (
+                        !part.includes("$") &&
+                        lowerPart !== "free" && (
                           <Icon
                             icon="heroicons:banknotes"
-                            className="text-primary-text h-6 w-6"
+                            className="h-4 w-4"
                           />
                         )
                       )}
-                      <span className="text-primary-text text-3xl font-bold">
-                        {part}
-                      </span>
+                      {part}
                     </span>
                   </React.Fragment>
                 );
-              })
-            )}
-          </div>
-        </div>
-
-        {/* Vehicle Health - Only show for vehicles */}
+              })}
+        </DetailRow>
         {type.toLowerCase() === "vehicle" && (
-          <div className="border-border-card bg-tertiary-bg rounded-lg border p-4">
-            <div className="mb-2 flex items-center gap-2">
-              <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-                Vehicle Health
-              </h4>
-            </div>
-            <p className="text-primary-text text-3xl font-bold">
-              {health || "???"}
-            </p>
-          </div>
+          <DetailRow label="Vehicle Health">{health || "???"}</DetailRow>
         )}
-
-        {/* Item Demand */}
-        <div className="border-border-card bg-tertiary-bg grid grid-cols-2 rounded-lg border">
-          <div className="p-4">
-            <div className="mb-2 flex items-center gap-2">
-              <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-                Demand
-              </h4>
-            </div>
-            <span
-              className={`${getDemandColor(!demand || demand === "N/A" ? "Unknown" : demand)} inline-flex max-w-full items-center justify-center rounded-lg px-3 py-1.5 text-center text-lg leading-tight font-bold break-words`}
-            >
-              {!demand || demand === "N/A" ? "Unknown" : demand}
-            </span>
-          </div>
-          <div className="border-border-card border-l p-4">
-            <div className="mb-2 flex items-center gap-2">
-              <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-                Duped Demand
-              </h4>
-            </div>
-            <span
-              className={`${getDemandColor(!dupedDemand || dupedDemand === "N/A" ? "Unknown" : dupedDemand)} inline-flex max-w-full items-center justify-center rounded-lg px-3 py-1.5 text-center text-lg leading-tight font-bold break-words`}
-            >
-              {!dupedDemand || dupedDemand === "N/A" ? "N/A" : dupedDemand}
-            </span>
-          </div>
-        </div>
-
-        {/* Item Trend */}
-        <div className="border-border-card bg-tertiary-bg rounded-lg border p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-              Trend
-            </h4>
-          </div>
-          <TrendChips
-            trends={trends}
-            className="gap-2"
-            chipClassName="inline-flex h-8 items-center rounded-lg px-3 text-lg leading-none font-bold"
-          />
-        </div>
-
-        {/* Placement Limit - only for Furniture */}
         {type === "Furniture" && placementLimit != null && (
-          <div className="border-border-card bg-tertiary-bg rounded-lg border p-4">
-            <div className="mb-2 flex items-center gap-2">
-              <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-                Placement Limit
-              </h4>
-            </div>
-            <p className="text-primary-text text-3xl font-bold">
-              {placementLimit}
-            </p>
-          </div>
+          <DetailRow label="Placement Limit">{placementLimit}</DetailRow>
         )}
-      </div>
-
-      {/* Item Notes - Full width */}
-      {hasItemValue(notes) && (
-        <div className="border-border-card bg-tertiary-bg rounded-lg border p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <h4 className="text-secondary-text text-sm font-semibold tracking-wide uppercase">
-              Item Notes
-            </h4>
-          </div>
-          <p className="text-primary-text text-3xl font-bold">{notes}</p>
-        </div>
-      )}
+      </dl>
     </div>
   );
 }

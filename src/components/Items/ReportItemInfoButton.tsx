@@ -103,7 +103,12 @@ export default function ReportItemInfoButton({ item }: { item: ItemDetails }) {
 
   return (
     <>
-      <Button variant="ghost" size="xs" onClick={openModal}>
+      <Button
+        variant="ghost"
+        size="xs"
+        onClick={openModal}
+        className="text-secondary-text! hover:text-primary-text! ml-auto font-normal"
+      >
         <Icon icon="heroicons:flag" className="h-4 w-4" />
         Report inaccurate description
       </Button>
