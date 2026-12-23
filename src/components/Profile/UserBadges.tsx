@@ -46,13 +46,20 @@ export const UserBadges = ({
   noContainer = false,
   limit,
 }: UserBadgesProps) => {
-  const [failedFlagCount, setFailedFlagCount] = useState(0);
+  const [failedFlags, setFailedFlags] = useState<string[]>([]);
   const badgeSize = { sm: 16, md: 20, lg: 24 }[size];
   const containerHeight = { sm: "h-7", md: "h-9", lg: "h-11" }[size];
 
   const sortedFlags = flags
-    .filter((f) => f.enabled !== false && f.flag !== null)
-    .sort((a, b) => (a.index ?? 0) - (b.index ?? 0)) as (UserFlag & {
+    .filter(
+      (f) =>
+        f.enabled !== false && f.flag !== null && !failedFlags.includes(f.flag),
+    )
+    .sort(
+      (a, b) =>
+        (a.index ?? Number.MAX_SAFE_INTEGER) -
+        (b.index ?? Number.MAX_SAFE_INTEGER),
+    ) as (UserFlag & {
     flag: string;
   })[];
 
@@ -111,10 +118,7 @@ export const UserBadges = ({
         height={badgeSize}
         className={`shrink-0 object-contain ${disableClick ? "" : "cursor-pointer"}`}
         onClick={disableClick ? undefined : (e) => handleFlagClick(e, flag)}
-        onError={(e) => {
-          (e.currentTarget as HTMLImageElement).style.display = "none";
-          setFailedFlagCount((c) => c + 1);
-        }}
+        onError={() => setFailedFlags((failed) => [...failed, flag.flag])}
       />,
       flag.description || flag.flag,
     ),
@@ -237,7 +241,7 @@ export const UserBadges = ({
 
   return (
     <div className={`inline-flex items-stretch gap-2 ${className}`}>
-      {visibleBadges.length - failedFlagCount > 0 &&
+      {visibleBadges.length > 0 &&
         (noContainer ? (
           <div className="flex items-center gap-1">{visibleBadges}</div>
         ) : (

@@ -101,7 +101,7 @@ export interface UserFlag {
   flag: string | null;
   created_at: number;
   enabled?: boolean;
-  index?: number;
+  index?: number | null;
   description?: string;
 }
 
