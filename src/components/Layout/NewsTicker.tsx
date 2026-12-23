@@ -52,8 +52,10 @@ export default function NewsTicker({
                   <Link
                     href={announcement.linkUrl}
                     prefetch={false}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...(!announcement.linkUrl.startsWith("/") && {
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                    })}
                     className="text-link hover:text-link-hover font-semibold hover:underline"
                   >
                     {announcement.linkText}
