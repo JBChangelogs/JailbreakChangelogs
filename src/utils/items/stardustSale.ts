@@ -29,8 +29,16 @@ export const SALE_END = SALE_START + SALE_DAYS.length * DAY;
 export function getStardustSale(now: number) {
   if (now < SALE_START || now >= SALE_END) return null;
   const elapsed = now - SALE_START;
+  const day = Math.floor(elapsed / DAY) + 1;
+  const { bonuses } = SALE_DAYS[day - 1];
+  const lastBonusDay = SALE_DAYS.findLastIndex(
+    (saleDay) => saleDay.bonuses.length === bonuses.length,
+  );
   return {
-    day: Math.floor(elapsed / DAY) + 1,
-    price: Math.round(START_PRICE - (elapsed * DAILY_DROP) / DAY),
+    day,
+    // The game shows the price rounded down to $10
+    price: Math.floor((START_PRICE - (elapsed * DAILY_DROP) / DAY) / 10) * 10,
+    bonuses,
+    bonusesEndAt: SALE_START + (lastBonusDay + 1) * DAY,
   };
 }

@@ -17,6 +17,34 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit",
 });
 
+function InlineTimeLeft({ left }: { left: number }) {
+  const { days, hours, minutes, seconds } = formatTime(left);
+  const units = [
+    { value: days, suffix: "d", tensMax: undefined },
+    { value: hours, suffix: "h", tensMax: 2 },
+    { value: minutes, suffix: "m", tensMax: 5 },
+    { value: seconds, suffix: "s", tensMax: 5 },
+  ];
+  return (
+    <span
+      className={`inline-flex items-baseline gap-x-1 tabular-nums ${left < 86400 ? "text-status-error in-data-[scheme=dark]:text-button-danger" : ""}`}
+    >
+      {units.slice(days ? 0 : 1).map(({ value, suffix, tensMax }) => (
+        <NumberFlow
+          key={suffix}
+          translate="no"
+          value={value}
+          suffix={suffix}
+          trend={-1}
+          digits={tensMax ? { 1: { max: tensMax } } : undefined}
+          format={{ minimumIntegerDigits: tensMax ? 2 : 1 }}
+        />
+      ))}
+      <span>left</span>
+    </span>
+  );
+}
+
 export default function StardustSaleCard() {
   const [now, setNow] = useState<number | null>(null);
 
@@ -66,9 +94,16 @@ export default function StardustSaleCard() {
 
       <p className="text-secondary-text mt-3 text-sm">
         <span className="text-primary-text font-semibold">
-          Day {sale.day} bonuses:
+          Day {sale.day} bonuses
+          {sale.bonuses.length > 0 && (
+            <>
+              {" "}
+              (<InlineTimeLeft left={sale.bonusesEndAt - now} />)
+            </>
+          )}
+          :
         </span>{" "}
-        {SALE_DAYS[sale.day - 1].bonuses.join(", ") || "None"}
+        {sale.bonuses.join(", ") || "None"}
       </p>
 
       <details className="mt-3">

@@ -1,19 +1,36 @@
 import { expect, test } from "bun:test";
 import { getStardustSale, SALE_END, SALE_START } from "./stardustSale";
 
-test("Stardust price drops linearly by 750k a day and stops at the sale end", () => {
+const DAY = 86400;
+
+test("Stardust price drops by 750k a day in $10 steps and stops at the sale end", () => {
   expect(getStardustSale(SALE_START - 1)).toBeNull();
-  expect(getStardustSale(SALE_START)).toEqual({ day: 1, price: 5_000_000 });
-  expect(getStardustSale(SALE_START + 1)?.price).toBe(4_999_991);
-  expect(getStardustSale(SALE_START + 86399)?.day).toBe(1);
-  expect(getStardustSale(SALE_START + 86400)).toEqual({
+  expect(getStardustSale(SALE_START)).toMatchObject({
+    day: 1,
+    price: 5_000_000,
+  });
+  expect(getStardustSale(SALE_START + 1)?.price).toBe(4_999_990);
+  // In game: $4,673,240 with 5d 13h 32m 38s left
+  expect(
+    getStardustSale(SALE_END - (5 * DAY + 13 * 3600 + 32 * 60 + 38))?.price,
+  ).toBe(4_673_240);
+  expect(getStardustSale(SALE_START + DAY - 1)?.day).toBe(1);
+  expect(getStardustSale(SALE_START + DAY)).toMatchObject({
     day: 2,
     price: 4_250_000,
   });
-  expect(getStardustSale(SALE_START + 5 * 86400)).toEqual({
+  expect(getStardustSale(SALE_START + 5 * DAY)).toMatchObject({
     day: 6,
     price: 1_250_000,
   });
-  expect(getStardustSale(SALE_END - 1)?.day).toBe(6);
   expect(getStardustSale(SALE_END)).toBeNull();
+});
+
+test("Stardust bonuses end when the next day offers fewer, so days 3 and 4 share one deadline", () => {
+  const endDays = [0, 1, 2, 3, 4, 5].map(
+    (day) =>
+      (getStardustSale(SALE_START + day * DAY)!.bonusesEndAt - SALE_START) /
+      DAY,
+  );
+  expect(endDays).toEqual([1, 2, 4, 4, 5, 6]);
 });
