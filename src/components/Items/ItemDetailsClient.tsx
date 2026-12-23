@@ -905,7 +905,7 @@ export default function ItemDetailsClient({
             <ItemDetailsTabs value={activeTab} onChange={handleTabChange} />
 
             {/* clip, not hidden: hidden breaks the sticky comments title */}
-            <div className="relative overflow-x-clip">
+            <div className="relative overflow-x-clip xl:min-h-[calc(100dvh-var(--header-height))]">
               <AnimatePresence
                 mode="popLayout"
                 initial={false}
