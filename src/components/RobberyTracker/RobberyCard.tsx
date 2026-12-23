@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 const log = createLogger("UI");
 import Image from "next/image";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
+import { handleImageError } from "@/utils/ui/images";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
 import { RobberyRelativeTime, RobberyCountdown } from "./RobberyTime";
@@ -220,6 +221,7 @@ function RobberyCard({
             src={imageUrl}
             alt={displayName}
             fill
+            onError={handleImageError}
             className="object-cover"
           />
         </div>

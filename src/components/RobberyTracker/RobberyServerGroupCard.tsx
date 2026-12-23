@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 const log = createLogger("UI");
 import Image from "next/image";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
+import { handleImageError } from "@/utils/ui/images";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
 import { RobberyRelativeTime } from "./RobberyTime";
@@ -190,6 +191,7 @@ function RobberyServerGroupCard({
                 src={prioritizedImages[0].imageUrl}
                 alt={prioritizedImages[0].alt}
                 fill
+                onError={handleImageError}
                 className="object-cover"
               />
             </div>
@@ -206,6 +208,7 @@ function RobberyServerGroupCard({
                     src={img.imageUrl}
                     alt={img.alt}
                     fill
+                    onError={handleImageError}
                     className="object-cover"
                   />
                 </div>
@@ -220,6 +223,7 @@ function RobberyServerGroupCard({
                   src={prioritizedImages[0].imageUrl}
                   alt={prioritizedImages[0].alt}
                   fill
+                  onError={handleImageError}
                   className="object-cover"
                 />
               </div>
@@ -230,6 +234,7 @@ function RobberyServerGroupCard({
                   src={prioritizedImages[1].imageUrl}
                   alt={prioritizedImages[1].alt}
                   fill
+                  onError={handleImageError}
                   className="object-cover"
                 />
               </div>
@@ -240,6 +245,7 @@ function RobberyServerGroupCard({
                   src={prioritizedImages[2].imageUrl}
                   alt={prioritizedImages[2].alt}
                   fill
+                  onError={handleImageError}
                   className="object-cover"
                 />
               </div>
@@ -257,6 +263,7 @@ function RobberyServerGroupCard({
                     src={img.imageUrl}
                     alt={img.alt}
                     fill
+                    onError={handleImageError}
                     className="object-cover"
                   />
                 </div>

@@ -26,6 +26,7 @@ import {
 import { Icon } from "@/components/ui/IconWrapper";
 import RobberyGrid from "@/components/RobberyTracker/RobberyGrid";
 import RobberyCard from "@/components/RobberyTracker/RobberyCard";
+import { getRobberyFilterTypes } from "@/components/RobberyTracker/utils";
 import RobberyComboCard from "@/components/RobberyTracker/RobberyComboCard";
 import RobberyServerGroupCard from "@/components/RobberyTracker/RobberyServerGroupCard";
 import RobberyTrackerAuthWrapper from "@/components/RobberyTracker/RobberyTrackerAuthWrapper";
@@ -76,24 +77,6 @@ const ROBBERIES_FILTER_MODE_STORAGE_KEY = "robberiesFilterMode";
 const ROBBERIES_COMBO_PRESET_IDS_STORAGE_KEY = "robberiesComboPresetIds";
 const ROBBERIES_DISPLAY_MODE_STORAGE_KEY = "robberiesDisplayMode";
 const ROBBERIES_SELECTED_COUNTRIES_STORAGE_KEY = "robberiesSelectedCountries";
-
-// Define all robbery types with their marker names
-const ROBBERY_TYPES = [
-  { marker_name: "Bank", name: "Rising City Bank" },
-  { marker_name: "CargoPlane", name: "Cargo Plane" },
-  { marker_name: "CargoShip", name: "Cargo Ship" },
-  { marker_name: "Casino", name: "Crown Jewel" },
-  { marker_name: "Jewelry", name: "Jewelry Store" },
-  { marker_name: "Grocery", name: "Grocery Store" },
-  { marker_name: "Mansion", name: "Mansion" },
-  { marker_name: "MoneyTruck", name: "Bank Truck" },
-  { marker_name: "Museum", name: "Museum" },
-  { marker_name: "OilRig", name: "Oil Rig" },
-  { marker_name: "PowerPlant", name: "Power Plant" },
-  { marker_name: "Tomb", name: "Tomb" },
-  { marker_name: "TrainCargo", name: "Cargo Train" },
-  { marker_name: "TrainPassenger", name: "Passenger Train" },
-].sort((a, b) => a.name.localeCompare(b.name));
 
 const ROBBERY_COMBO_PRESETS = [
   {
@@ -312,12 +295,8 @@ function RobberyTrackerContent() {
         const parsedTypes = JSON.parse(storedTypes);
         if (!Array.isArray(parsedTypes)) return [];
 
-        const validTypeSet = new Set(
-          ROBBERY_TYPES.map((type) => type.marker_name),
-        );
         return parsedTypes.filter(
-          (type): type is string =>
-            typeof type === "string" && validTypeSet.has(type),
+          (type): type is string => typeof type === "string",
         );
       } catch {
         return [];
@@ -549,6 +528,11 @@ function RobberyTrackerContent() {
       : "Logged (Oldest to Newest)";
 
   const isPowerComboMode = robberyFilterMode === "all";
+
+  const robberyTypes = useMemo(
+    () => getRobberyFilterTypes(robberies, selectedRobberyTypes),
+    [robberies, selectedRobberyTypes],
+  );
 
   const robberyTypeCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -1439,7 +1423,7 @@ function RobberyTrackerContent() {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {ROBBERY_TYPES.map((type) => {
+                  {robberyTypes.map((type) => {
                     const isSelected = selectedTypeSetForRender.has(
                       type.marker_name,
                     );
