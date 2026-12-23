@@ -662,7 +662,7 @@ export default function ItemDetailsClient({
                         : currentItem.description,
                     )}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
                     {currentItem.description.length >
                       INITIAL_DESCRIPTION_LENGTH && (
                       <button

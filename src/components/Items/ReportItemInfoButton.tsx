@@ -107,7 +107,7 @@ export default function ReportItemInfoButton({ item }: { item: ItemDetails }) {
         variant="ghost"
         size="xs"
         onClick={openModal}
-        className="text-secondary-text! hover:text-primary-text! ml-auto font-normal"
+        className="text-secondary-text! hover:text-primary-text! px-0! font-normal hover:bg-transparent! active:bg-transparent!"
       >
         <Icon icon="heroicons:flag" className="h-4 w-4" />
         Report inaccurate description
