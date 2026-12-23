@@ -26,6 +26,9 @@ test("value filters and item prices keep comma formatting across browser locales
     expect(formatFullValue("1.5m")).toBe("1,500,000");
     expect(formatPrice("1.5k - 2m")).toBe("1,500 - 2,000,000");
     expect(formatPrice("100k / 499 Robux")).toBe("100,000 / 499 Robux");
+    expect(formatPrice("200 Robux")).toBe("200 Robux");
+    expect(formatPrice("Free / 499 Robux")).toBe("Free / 499 Robux");
+    expect(formatPrice("380m")).toBe("380,000,000");
     expect(formatFullValue(null)).toBe("N/A");
   } finally {
     Number.prototype.toLocaleString = original;

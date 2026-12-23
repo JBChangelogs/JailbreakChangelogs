@@ -579,11 +579,11 @@ export const formatPrice = (price: string | null | undefined): string => {
     return `${formattedMin} - ${formattedMax}`;
   }
 
-  // Handle single prices
-  return formatSinglePrice(price);
+  // Handle single prices (e.g., "380m", "200 Robux")
+  return formatPricePart(price);
 };
 
-// Formats one side of a dual-currency price, preserving trailing labels like " Robux"
+// Formats a single price or one side of a dual-currency price, preserving trailing labels like " Robux"
 const formatPricePart = (part: string): string => {
   const trimmed = part.trim();
   const match = trimmed.match(/^([\d.,]+[kmb]?)(\s.*)?$/i);
