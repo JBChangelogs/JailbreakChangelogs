@@ -5,6 +5,7 @@ import NumberFlow from "@number-flow/react";
 import { formatTime, TimeBlocks } from "@/components/Seasons/SeasonCountdown";
 import {
   DAILY_DROP,
+  FINAL_PRICE,
   getStardustSale,
   SALE_DAYS,
   SALE_END,
@@ -82,7 +83,9 @@ export default function StardustSaleCard() {
         className="text-primary-text text-4xl font-bold tabular-nums"
       />
       <p className="text-secondary-text text-sm">
-        Drops about ${(DAILY_DROP / 86400).toFixed(2)} every second
+        {sale.price > FINAL_PRICE
+          ? `Drops about $${(DAILY_DROP / 86400).toFixed(2)} every second`
+          : "Final price until it leaves"}
       </p>
 
       <div className="border-border-card mt-3 border-t pt-3">

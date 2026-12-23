@@ -23,6 +23,9 @@ test("Stardust price drops by 750k a day in $10 steps and stops at the sale end"
     day: 6,
     price: 1_250_000,
   });
+  expect(getStardustSale(SALE_START + 5 * DAY - 1)?.price).toBe(1_250_000);
+  expect(getStardustSale(SALE_START + 5 * DAY - 2)?.price).toBe(1_250_010);
+  expect(getStardustSale(SALE_END - 1)?.price).toBe(1_250_000);
   expect(getStardustSale(SALE_END)).toBeNull();
 });
 

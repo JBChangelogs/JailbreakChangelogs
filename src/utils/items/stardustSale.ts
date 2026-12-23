@@ -2,6 +2,7 @@ export const STARDUST_ITEM_ID = 981;
 
 const DAY = 86400;
 const START_PRICE = 5_000_000;
+export const FINAL_PRICE = 1_250_000;
 export const DAILY_DROP = 750_000;
 // Dec 23 2026, 6:05 AM NZDT
 export const SALE_START = Date.UTC(2026, 11, 22, 17, 5) / 1000;
@@ -37,7 +38,10 @@ export function getStardustSale(now: number) {
   return {
     day,
     // The game shows the price rounded down to $10
-    price: Math.floor((START_PRICE - (elapsed * DAILY_DROP) / DAY) / 10) * 10,
+    price: Math.max(
+      FINAL_PRICE,
+      Math.floor((START_PRICE - (elapsed * DAILY_DROP) / DAY) / 10) * 10,
+    ),
     bonuses,
     bonusesEndAt: SALE_START + (lastBonusDay + 1) * DAY,
   };
