@@ -636,6 +636,8 @@ export default function ItemDetailsClient({
                 )}
               </div>
 
+              {currentItem.id === STARDUST_ITEM_ID && <StardustSaleCard />}
+
               {currentItem.id !== 587 &&
                 currentItem.metadata &&
                 Object.keys(currentItem.metadata).length > 0 && (
@@ -922,9 +924,6 @@ export default function ItemDetailsClient({
                 >
                   {activeTab === 0 && (
                     <div className="space-y-6">
-                      {currentItem.id === STARDUST_ITEM_ID && (
-                        <StardustSaleCard />
-                      )}
                       {!hasItemValue(currentItem.description) ? (
                         <div className="space-y-3">
                           <h3 className="text-primary-text text-lg font-semibold">

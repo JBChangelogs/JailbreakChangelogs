@@ -33,7 +33,7 @@ export default function StardustSaleCard() {
   return (
     <section
       aria-labelledby="stardust-sale-title"
-      className="border-border-card bg-secondary-bg rounded-lg border p-4"
+      className="border-border-card bg-secondary-bg mt-3 rounded-lg border p-4"
     >
       <h3
         id="stardust-sale-title"
