@@ -1,4 +1,25 @@
 #!/usr/bin/env sh
-bun run format:check
-bunx oxlint --deny-warnings
+# Check the commits being pushed, not the working folder: unfinished local files
+# must not block a push, and local-only fixes must not hide a broken commit.
+set -e
 
+root=$(git rev-parse --show-toplevel)
+tmp=$(mktemp -d)
+tree="$tmp/tree"
+trap 'cd "$root"; git worktree remove --force "$tree" 2>/dev/null || true; rmdir "$tmp" 2>/dev/null || true' EXIT
+trap 'exit 1' HUP INT TERM
+
+# git passes "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref.
+while read -r _ sha _ _; do
+  case "$sha" in *[!0]*) ;; *) continue ;; esac # all zeros = deleting a branch
+  # Tags may point at an annotated tag object; check the commit behind it.
+  if [ -d "$tree" ]; then
+    git -C "$tree" checkout --quiet --detach "$sha^{commit}"
+  else
+    git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tree" "$sha^{commit}"
+  fi
+  cd "$tree"
+  "$root/node_modules/.bin/oxfmt" --check src </dev/null
+  "$root/node_modules/.bin/oxlint" --deny-warnings </dev/null
+  cd "$root"
+done
