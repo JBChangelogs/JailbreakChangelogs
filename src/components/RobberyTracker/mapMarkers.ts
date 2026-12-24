@@ -64,6 +64,13 @@ export const AIRDROP_COLORS: Record<AirdropData["color"], string> = {
   Red: "#f87171",
 };
 
+const MOVING_KINDS: Record<string, RobberyMapKind | undefined> = {
+  CargoShip: "cargo_ship",
+  CargoPlane: "cargo_plane",
+  TrainCargo: "cargo_train",
+  TrainPassenger: "passenger_train",
+};
+
 export const MOVING_ROBBERIES: Record<string, string> = {
   CargoShip: ROUTE_COLORS.cargo_ship,
   CargoPlane: ROUTE_COLORS.cargo_plane,
@@ -164,16 +171,17 @@ interface RobberyMover extends MoverBase {
   route: { kind: RobberyMapKind; born: number };
 }
 
-interface TruckMover extends MoverBase {
+interface StillMover extends MoverBase {
   robbery: RobberyData;
-  lastSeenAt: Point;
+  at: Point;
+  status: string;
 }
 
 interface AirdropMover extends MoverBase {
   airdrop: AirdropData;
 }
 
-export type Mover = RobberyMover | TruckMover | AirdropMover;
+export type Mover = RobberyMover | StillMover | AirdropMover;
 
 export function getTruckPosition({
   marker_name,
@@ -200,21 +208,31 @@ export function buildMovers(
         name: robberyMarkerToDisplayName(robbery.marker_name, robbery.name),
         color: FIXED_ROBBERIES.MoneyTruck.color,
         robbery,
-        lastSeenAt,
+        at: lastSeenAt,
+        status: "On the road, shown where it was last seen",
       });
       continue;
     }
-    const kind = robbery.metadata?.map_kind;
-    const born = robbery.metadata?.map_born;
-    if (!kind || born == null || !(kind in ROUTE_DURATIONS)) continue;
-    movers.push({
+    const kind = MOVING_KINDS[robbery.marker_name];
+    if (!kind) continue;
+    const { map_kind, map_born } = robbery.metadata ?? {};
+    const base = {
       id: getRobberyKey(robbery),
       type: kind.endsWith("_train") ? "train" : kind,
       name: robberyMarkerToDisplayName(robbery.marker_name, robbery.name),
       color: ROUTE_COLORS[kind],
       robbery,
-      route: { kind, born },
-    });
+    };
+    if (map_kind === kind && map_born != null) {
+      movers.push({ ...base, route: { kind, born: map_born } });
+    } else {
+      const [x, z] = getRoutePoints(kind)[0];
+      movers.push({
+        ...base,
+        at: [x, z],
+        status: "Position unknown, shown where it enters the map",
+      });
+    }
   }
   for (const airdrop of airdrops) {
     movers.push({
@@ -233,7 +251,7 @@ export function getMoverPosition(mover: Mover, now: number): Point | null {
     const { x, z, gone_at } = mover.airdrop;
     return gone_at > now ? fromMapFraction([x, z]) : null;
   }
-  if ("lastSeenAt" in mover) return mover.lastSeenAt;
+  if ("at" in mover) return mover.at;
   return getRoutePosition(mover.route.kind, now - mover.route.born);
 }
 

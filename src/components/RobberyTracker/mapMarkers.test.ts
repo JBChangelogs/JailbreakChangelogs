@@ -80,26 +80,34 @@ test("the plane holds still while it is landed", () => {
   expect(getRouteStatus("cargo_plane", 140)).toBe("Leaving the map");
 });
 
-test("robberies without route metadata get no marker", () => {
+test("moving robberies without a position wait where they enter the map", () => {
+  const train = { ...ship, marker_name: "TrainCargo", name: "Cargo Train" };
   const movers = buildMovers(
     [
       ship,
-      { ...ship, job_id: "a", metadata: null },
-      { ...ship, job_id: "b", metadata: { map_kind: "cargo_ship" } },
-      { ...ship, job_id: "c", metadata: { map_born: 1000 } },
+      { ...train, job_id: "a", metadata: null },
+      { ...train, job_id: "b", metadata: { map_kind: "cargo_train" } },
+      { ...train, job_id: "c", metadata: { map_born: 1000 } },
       {
-        ...ship,
+        ...train,
         job_id: "d",
         metadata: { map_kind: "submarine" as RobberyMapKind, map_born: 1000 },
       },
+      { ...ship, marker_name: "Bank", name: "Bank", metadata: null },
     ],
     [],
   );
-  expect(movers.map(({ id }) => id)).toEqual(["CargoShip-server-1"]);
+  expect(movers).toHaveLength(5);
   expect(getMoverPosition(movers[0], 1000)).toEqual(
     getRoutePosition("cargo_ship", 0),
   );
   expect(getMoverPosition(movers[0], 2000)).toBeNull();
+  for (const mover of movers.slice(1)) {
+    expect(mover.type).toBe("train");
+    expect(getMoverPosition(mover, 9999)).toEqual(
+      getRoutePosition("cargo_train", 0),
+    );
+  }
 });
 
 test("a truck is only placed on the road when its position was sent", () => {

@@ -39,7 +39,7 @@ function MoverStatus({ mover }: { mover: Mover }) {
     return `Despawns in ${formatClock(mover.airdrop.gone_at - now)}`;
   }
 
-  if ("lastSeenAt" in mover) return "On the road, shown where it was last seen";
+  if ("at" in mover) return mover.status;
 
   const { kind, born } = mover.route;
   const progress = Math.min(
