@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Input } from "@/components/ui/input";
+import { TimePicker } from "@/components/ui/time-picker";
 import {
   Popover,
   PopoverContent,
@@ -118,17 +119,17 @@ function SaleCalculator() {
   const [date, setDate] = useState<Date>();
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [time, setTime] = useState(() => format(new Date(), "HH:mm"));
+  const [hour, minute] = time.split(":");
   const [price, setPrice] = useState("");
-  const [priceLeft, setPriceLeft] = useState(false);
   const firstDay = startOfDay(SALE_START * 1000);
   const lastDay = startOfDay((SALE_END - 1) * 1000);
-  const [hour = 0, minute = 0] = time.split(":").map(Number);
-  const sale =
-    date && time
-      ? getStardustSale(
-          Math.floor(new Date(date).setHours(hour, minute, 0, 0) / 1000),
-        )
-      : null;
+  const sale = date
+    ? getStardustSale(
+        Math.floor(
+          new Date(date).setHours(Number(hour), Number(minute), 0, 0) / 1000,
+        ),
+      )
+    : null;
   const priceTime = price ? getStardustPriceTime(parsePrice(price)) : null;
 
   return (
@@ -142,7 +143,7 @@ function SaleCalculator() {
           htmlFor={`${id}-time`}
           className="text-secondary-text text-sm font-medium"
         >
-          Price at a date and time
+          Price at a date and time (your local time)
         </label>
         <div className="mt-1 flex flex-wrap gap-2">
           <div className="min-w-44 flex-[2_1_11rem]">
@@ -186,16 +187,11 @@ function SaleCalculator() {
               </PopoverContent>
             </Popover>
           </div>
-          <Input
-            type="time"
-            aria-label="Time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            className="flex-[1_1_9rem] appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-          />
+          <div className="flex-[1_1_9rem]">
+            <TimePicker value={time} onChange={setTime} />
+          </div>
         </div>
         {date &&
-          time &&
           (sale ? (
             <>
               <p className="text-primary-text mt-1 text-sm font-semibold tabular-nums">
@@ -218,7 +214,18 @@ function SaleCalculator() {
             </p>
           ))}
       </div>
-      <div className="mt-3">
+      <div className="text-secondary-text my-4 flex items-center gap-3 text-xs">
+        <span
+          aria-hidden="true"
+          className="border-border-card flex-1 border-t"
+        />
+        <span>or</span>
+        <span
+          aria-hidden="true"
+          className="border-border-card flex-1 border-t"
+        />
+      </div>
+      <div>
         <label
           htmlFor={`${id}-price`}
           className="text-secondary-text text-sm font-medium"
@@ -230,11 +237,11 @@ function SaleCalculator() {
           placeholder="3,000,000 or 3m"
           autoComplete="off"
           value={price}
-          onChange={(e) => {
-            setPrice(e.target.value);
-            setPriceLeft(false);
-          }}
-          onBlur={() => setPriceLeft(true)}
+          onChange={(e) => setPrice(e.target.value)}
+          aria-invalid={!!price && priceTime === null}
+          aria-describedby={
+            price && priceTime === null ? `${id}-price-error` : undefined
+          }
           className="mt-1"
         />
         {priceTime !== null && (
@@ -246,8 +253,8 @@ function SaleCalculator() {
             </span>
           </p>
         )}
-        {price && priceTime === null && priceLeft && (
-          <p className="text-form-error mt-1 text-sm">
+        {price && priceTime === null && (
+          <p id={`${id}-price-error`} className="text-form-error mt-1 text-sm">
             Enter a price between {formatPrice(FINAL_PRICE)} and{" "}
             {formatPrice(START_PRICE)}
           </p>

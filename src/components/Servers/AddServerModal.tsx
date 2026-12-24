@@ -22,6 +22,7 @@ import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar } from "@/components/ui/calendar";
+import { TimePicker } from "@/components/ui/time-picker";
 import {
   Popover,
   PopoverContent,
@@ -406,15 +407,11 @@ const AddServerModal: React.FC<AddServerModalProps> = ({
                   >
                     Time
                   </label>
-                  <input
+                  <TimePicker
                     id="server-expiry-time"
-                    type="time"
-                    step={1}
                     value={expiresTime}
                     disabled={neverExpires}
-                    onChange={(event) => setExpiresTime(event.target.value)}
-                    style={{ backgroundColor: "var(--color-tertiary-bg)" }}
-                    className="border-border-card bg-tertiary-bg text-primary-text hover:border-border-focus focus:border-button-info disabled:bg-tertiary-bg h-10 w-full appearance-none rounded-md border px-3 py-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                    onChange={setExpiresTime}
                   />
                 </div>
               </div>
