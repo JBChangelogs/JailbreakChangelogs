@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import { Icon } from "../ui/IconWrapper";
 import { Sheet, SheetContent } from "../ui/sheet";
@@ -16,6 +17,8 @@ import {
   HYPERCHROMES,
   type HyperchromeLevel,
 } from "@/utils/items/hyperchrome";
+import WikiCredit from "@/components/common/WikiCredit";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
 function sanitizeDecimalInput(raw: string): string {
@@ -682,6 +685,11 @@ export default function HyperchromeCalculatorModal({
             </tbody>
           </table>
         </div>
+        <WikiCredit
+          text="Odds and pity adapted from the"
+          page="Robbery_Bonus_Rewards"
+          className="mt-3"
+        />
       </div>
 
       <div>
@@ -691,29 +699,40 @@ export default function HyperchromeCalculatorModal({
             return (
               <div
                 key={item.name}
-                className="flex items-center gap-3 rounded-lg border-2 p-3 text-left sm:p-4"
+                className="flex flex-col justify-between gap-3 rounded-lg border-2 p-3 text-left sm:p-4"
                 style={{
                   borderColor: `hsl(${item.hsl})`,
                   backgroundColor: `hsla(${item.hsl}, 0.1)`,
                 }}
               >
-                <div className="relative h-12 w-12 shrink-0 sm:h-14 sm:w-14">
-                  <Image
-                    placeholder={IMAGE_PLACEHOLDER}
-                    src={getHyperchromeJarUrl(item.name)}
-                    alt={item.name}
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-primary-text text-sm font-semibold sm:text-base">
-                    {item.name}
+                <div className="flex items-center gap-3">
+                  <div className="relative h-12 w-12 shrink-0 sm:h-14 sm:w-14">
+                    <Image
+                      placeholder={IMAGE_PLACEHOLDER}
+                      src={getHyperchromeJarUrl(item.name)}
+                      alt={item.name}
+                      fill
+                      className="object-contain"
+                    />
                   </div>
-                  <div className="text-secondary-text text-xs leading-snug sm:text-sm">
-                    {item.robbery}
+                  <div className="min-w-0">
+                    <div className="text-primary-text text-sm font-semibold sm:text-base">
+                      {item.name}
+                    </div>
+                    <div className="text-secondary-text text-xs leading-snug sm:text-sm">
+                      {item.robbery}
+                    </div>
                   </div>
                 </div>
+                <Button asChild variant="secondary" size="sm">
+                  <Link
+                    href={`/robberies?hyperchrome=${item.name}`}
+                    aria-label={`Find robberies for ${item.name}`}
+                  >
+                    <Icon icon="heroicons:magnifying-glass" />
+                    Find robberies
+                  </Link>
+                </Button>
               </div>
             );
           })}

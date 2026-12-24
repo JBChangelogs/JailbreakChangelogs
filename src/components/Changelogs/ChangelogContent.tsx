@@ -5,6 +5,7 @@ import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import { Icon } from "@/components/ui/IconWrapper";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import { parseMarkdown } from "@/utils/changelogs/changelogs";
+import WikiCredit from "@/components/common/WikiCredit";
 import UpdateStatisticsCard from "@/components/common/UpdateStatisticsCard";
 import { Changelog, CommentData } from "@/utils/api/api";
 import { UserData } from "@/types/auth";
@@ -140,6 +141,12 @@ const ChangelogContent: React.FC<ChangelogContentProps> = ({
               </div>
             ))}
           </div>
+
+          <WikiCredit
+            text="Some changelog content is adapted from the"
+            page="Update_Log"
+            className="mb-6"
+          />
 
           {/* Navigation Buttons */}
           <ChangelogQuickNav

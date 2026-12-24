@@ -77,6 +77,15 @@ test("page separates information from calculator results while the sheet keeps o
   expect(hasText(card, "Pities and Chances")).toBe(false);
   expect(information.type).toBe("section");
   expect(hasText(information, "Pities and Chances")).toBe(true);
+  expect(
+    elements(information)
+      .map((element) => element.props.href)
+      .filter(Boolean),
+  ).toEqual(
+    calculations.HYPERCHROMES.map(
+      ({ name }) => `/robberies?hyperchrome=${name}`,
+    ),
+  );
   const sheet = render(false);
   const scrollBody = elements(sheet).find((element) =>
     String(element.props.className).includes("overflow-y-auto"),

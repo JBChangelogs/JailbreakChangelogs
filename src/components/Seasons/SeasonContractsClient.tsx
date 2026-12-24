@@ -2,6 +2,7 @@
 
 import React from "react";
 import { formatMessageDate } from "@/utils/helpers/timestamp";
+import WikiCredit from "@/components/common/WikiCredit";
 import { Icon } from "../ui/IconWrapper";
 import { bangers } from "@/app/fonts";
 
@@ -236,17 +237,7 @@ export default function SeasonContractsClient({
       ))}
 
       <div className="flex items-center justify-between">
-        <p className="text-secondary-text text-xs">
-          Contract notes sourced from the{" "}
-          <a
-            href="https://jailbreak.fandom.com/wiki/Contracts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-link hover:text-link-hover underline underline-offset-2 transition-colors"
-          >
-            Jailbreak Wiki
-          </a>
-        </p>
+        <WikiCredit text="Contract notes adapted from the" page="Contracts" />
         {formatUpdatedAt && (
           <p className="text-secondary-text text-sm">
             <span className="font-semibold">Last Updated:</span>{" "}

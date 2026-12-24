@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { safeSessionStorage } from "@/utils/storage/safeStorage";
+import { HYPERCHROMES } from "@/utils/items/hyperchrome";
 import { fetchRobberyServerRegionStats } from "@/utils/api/api";
 
 type TimeSort = "newest" | "oldest";
@@ -230,6 +231,9 @@ function RobberyTrackerContent() {
   const { user } = useAuthContext();
   const searchParams = useSearchParams();
   const isAirdrops = searchParams.has("airdrops");
+  const linkedHyperchrome = HYPERCHROMES.find(
+    ({ name }) => name === searchParams.get("hyperchrome"),
+  );
   const robberyTracker = useRobberyTrackerWebSocket(!isAirdrops, user?.id);
   const airdropTracker = useRobberyTrackerAirdropsWebSocket(
     isAirdrops,
@@ -281,6 +285,8 @@ function RobberyTrackerContent() {
   const [serverSize, setServerSize] = useState<ServerSize>("all");
   const [selectedRobberyTypes, setSelectedRobberyTypes] = useState<string[]>(
     () => {
+      if (linkedHyperchrome) return linkedHyperchrome.markers;
+
       const storedTypes = safeSessionStorage.getItem(
         ROBBERIES_SELECTED_TYPES_STORAGE_KEY,
       );
@@ -301,6 +307,8 @@ function RobberyTrackerContent() {
   const [selectedComboPresetIds, setSelectedComboPresetIds] = useState<
     string[]
   >(() => {
+    if (linkedHyperchrome) return [];
+
     const storedPresetIds = safeSessionStorage.getItem(
       ROBBERIES_COMBO_PRESET_IDS_STORAGE_KEY,
     );
@@ -324,6 +332,8 @@ function RobberyTrackerContent() {
   });
   const [robberyFilterMode, setRobberyFilterMode] = useState<RobberyFilterMode>(
     () => {
+      if (linkedHyperchrome) return "any";
+
       const storedFilterMode = safeSessionStorage.getItem(
         ROBBERIES_FILTER_MODE_STORAGE_KEY,
       );
@@ -356,6 +366,12 @@ function RobberyTrackerContent() {
     },
   );
   const timeSort = robberiesTimeSort;
+
+  // Drop the param so a reload keeps later filter changes.
+  useEffect(() => {
+    if (searchParams.has("hyperchrome"))
+      window.history.replaceState(null, "", "/robberies");
+  }, [searchParams]);
 
   const [serverRegionsByJobId, setServerRegionsByJobId] = useState<
     Record<string, ServerRegionData | null>
