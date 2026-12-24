@@ -276,7 +276,6 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
         <h3 className="text-primary-text text-2xl font-bold">
           Hoarders{" "}
           <span className="text-secondary-text ml-1 text-sm font-normal">
-            {supply && supply.hoarder_count > hoarders.length && "Top "}
             {hoarders.length}
           </span>
         </h3>
