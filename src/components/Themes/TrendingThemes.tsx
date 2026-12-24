@@ -7,19 +7,34 @@ import { Icon } from "@/components/ui/IconWrapper";
 import { Skeleton } from "@/components/ui/skeleton";
 import CustomThemePreview from "@/components/Settings/CustomThemePreview";
 import { DEFAULT_THEME_ICON } from "@/components/Settings/ThemeIconPicker";
-import { fetchMarketplaceThemes } from "@/utils/api/userThemes";
+import {
+  competitionStatus,
+  fetchCurrentCompetition,
+  fetchMarketplaceThemes,
+} from "@/utils/api/userThemes";
 
 const itemClass = "w-56 shrink-0 lg:w-auto";
 
 export default function TrendingThemes() {
+  const competition = useQuery({
+    queryKey: ["theme-competition-current"],
+    queryFn: fetchCurrentCompetition,
+    staleTime: 5 * 60_000,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+  const competitionRunning =
+    !!competition.data && competitionStatus(competition.data) === "running";
   const { data, isPending } = useQuery({
     queryKey: ["theme-marketplace", "trending-strip"],
     queryFn: ({ signal }) =>
       fetchMarketplaceThemes({ page: 1, sort: "trending", signal }),
     staleTime: 60_000,
     retry: false,
+    enabled: !competition.isPending && !competitionRunning,
   });
   const themes = data?.items.slice(0, 5) ?? [];
+  if (competition.isPending || competitionRunning) return null;
   if (!isPending && !themes.length) return null;
 
   return (
@@ -84,7 +99,7 @@ export default function TrendingThemes() {
                           className="h-full min-h-0 rounded-lg"
                         />
                       )}
-                      <span className="bg-menu-badge-bg text-menu-badge-text absolute top-2 left-2 rounded-md px-1.5 py-0.5 text-xs font-semibold">
+                      <span className="bg-card-tag-bg text-card-tag-text absolute top-2 left-2 rounded-md px-1.5 py-0.5 text-xs font-semibold shadow-sm">
                         #{index + 1}
                       </span>
                     </div>

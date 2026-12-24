@@ -31,8 +31,8 @@ export default async function ThemeMarketplacePage({
             </Button>
           </div>
         </div>
-        <TrendingThemes />
         <CompetitionCard />
+        <TrendingThemes />
         <div className="mb-4">
           <h2 className="text-xl font-semibold">All marketplace themes</h2>
           <p className="text-secondary-text mt-1 text-sm">
