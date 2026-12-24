@@ -17,6 +17,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/Spinner";
 import { createLogger } from "@/services/logger";
@@ -303,23 +308,33 @@ export default function RecentJoins({
                     {item.display_name}
                   </span>
                   {validDate && (
-                    <time
-                      dateTime={date.toISOString()}
-                      title={date.toLocaleString()}
-                      className="text-secondary-text text-xs"
-                    >
-                      Last joined {relativeTime(date, now)}
-                    </time>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <time
+                          dateTime={date.toISOString()}
+                          className="text-secondary-text self-start text-xs"
+                        >
+                          Last joined {relativeTime(date, now)}
+                        </time>
+                      </TooltipTrigger>
+                      <TooltipContent>{date.toLocaleString()}</TooltipContent>
+                    </Tooltip>
                   )}
                 </span>
                 {item.count > 1 && (
-                  <span
-                    title={`${item.count} joins in loaded history`}
-                    aria-label={`${item.count} joins in loaded history`}
-                    className="bg-quaternary-bg text-secondary-text shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums"
-                  >
-                    ×{item.count}
-                  </span>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        aria-label={`${item.count} joins in loaded history`}
+                        className="bg-quaternary-bg text-secondary-text shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums"
+                      >
+                        ×{item.count}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {item.count} joins in loaded history
+                    </TooltipContent>
+                  </Tooltip>
                 )}
               </li>
             );

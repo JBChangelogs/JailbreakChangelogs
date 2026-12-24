@@ -20,7 +20,13 @@ function renderPresets(selectedTypes: string[]) {
     ]),
     onChange: (types) => changes.push(types),
   });
-  const buttons: Preset[] = group.props.children[1].props.children;
+  const tooltips: ReactElement<{
+    children: [ReactElement<{ children: Preset }>, ReactElement];
+  }>[] = group.props.children[1].props.children;
+  const buttons = tooltips.map(({ key, props }) => ({
+    key,
+    props: props.children[0].props.children.props,
+  }));
   return {
     changes,
     preset: (name: string) => buttons.find((button) => button.key === name)!,
