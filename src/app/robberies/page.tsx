@@ -50,11 +50,10 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import { safeSessionStorage } from "@/utils/storage/safeStorage";
 import { HYPERCHROMES } from "@/utils/items/hyperchrome";
 import { fetchRobberyServerRegionStats } from "@/utils/api/api";
@@ -530,18 +529,6 @@ function RobberyTrackerContent() {
     [countryCodeSet, mergedServerRegionsByJobId],
   );
 
-  const serverSizeLabel =
-    serverSize === "all"
-      ? "All Server Sizes"
-      : serverSize === "big"
-        ? "Big Servers (9+ Players)"
-        : "Small Servers (0-8 Players)";
-
-  const timeSortLabel =
-    timeSort === "newest"
-      ? "Logged (Newest to Oldest)"
-      : "Logged (Oldest to Newest)";
-
   const isPowerComboMode = robberyFilterMode === "all";
 
   const robberyTypes = useMemo(
@@ -761,8 +748,6 @@ function RobberyTrackerContent() {
     if (isPowerComboMode) {
       return {
         total: filteredRobberyCombos.length,
-        open: filteredRobberyCombos.length,
-        inProgress: 0,
         baselineTotal: filteredRobberyCombos.length,
         nounSingular: "Combo Server",
         nounPlural: "Combo Servers",
@@ -770,16 +755,8 @@ function RobberyTrackerContent() {
     }
 
     if (robberiesDisplayMode === "grouped") {
-      let open = 0;
-      let inProgress = 0;
-      for (const group of groupedRobberies) {
-        if (group.robberies.some((r) => r.status === 1)) open++;
-        else if (group.robberies.some((r) => r.status === 2)) inProgress++;
-      }
       return {
         total: groupedRobberies.length,
-        open,
-        inProgress,
         baselineTotal: baselineStats.groupedTotal,
         nounSingular: "Server",
         nounPlural: "Servers",
@@ -794,8 +771,7 @@ function RobberyTrackerContent() {
     }
     return {
       total: filteredRobberies.length,
-      open,
-      inProgress,
+      statusCounts: { open, inProgress },
       baselineTotal: baselineStats.total,
       nounSingular: "Robbery",
       nounPlural: "Robberies",
@@ -804,7 +780,7 @@ function RobberyTrackerContent() {
     baselineStats,
     filteredRobberies,
     filteredRobberyCombos.length,
-    groupedRobberies,
+    groupedRobberies.length,
     isPowerComboMode,
     robberiesDisplayMode,
   ]);
@@ -1095,57 +1071,39 @@ function RobberyTrackerContent() {
                     </div>
                   </div>
 
-                  <div className="grid w-full grid-cols-2 gap-4 lg:flex lg:flex-1 lg:flex-row lg:gap-4">
-                    <div className="col-span-1 w-full lg:flex-1">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus flex h-14 w-full items-center justify-between rounded-lg border px-4 py-2 text-sm transition-all focus:ring-1 focus:outline-none"
-                            aria-label="Filter by server size"
-                          >
-                            <span className="truncate">{serverSizeLabel}</span>
-                            <Icon
-                              icon="heroicons:chevron-down"
-                              className="text-secondary-text h-5 w-5"
-                            />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="start"
-                          className="border-border-card bg-secondary-bg text-primary-text max-h-60 w-(--radix-popper-anchor-width) min-w-(--radix-popper-anchor-width) scrollbar-thin overflow-x-hidden overflow-y-auto rounded-xl border p-1 shadow-lg"
-                        >
-                          <DropdownMenuRadioGroup
-                            value={serverSize}
-                            onValueChange={(value) =>
-                              setServerSize(value as ServerSize)
-                            }
-                          >
-                            <DropdownMenuRadioItem
-                              value="all"
-                              className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg px-3 py-2 text-sm"
-                            >
-                              All Server Sizes
-                            </DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem
-                              value="big"
-                              className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg px-3 py-2 text-sm"
-                            >
-                              Big Servers (9+ Players)
-                            </DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem
-                              value="small"
-                              className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg px-3 py-2 text-sm"
-                            >
-                              Small Servers (0-8 Players)
-                            </DropdownMenuRadioItem>
-                          </DropdownMenuRadioGroup>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                  <div className="flex w-full flex-wrap gap-4 lg:flex-1">
+                    <Tabs
+                      radio
+                      value={serverSize}
+                      onValueChange={(value) =>
+                        setServerSize(value as ServerSize)
+                      }
+                      className="min-w-0 flex-[2_1_18rem]"
+                    >
+                      <TabsList
+                        fullWidth
+                        data-variant="filled"
+                        aria-label="Filter by server size"
+                        className={cn(
+                          "h-14",
+                          serverSize === "all" &&
+                            "[--color-form-button-text:var(--color-primary-text)] [--color-tab-active:var(--color-quaternary-bg)]",
+                        )}
+                      >
+                        <TabsTrigger value="all" fullWidth className="h-full">
+                          Any Size
+                        </TabsTrigger>
+                        <TabsTrigger value="small" fullWidth className="h-full">
+                          0-8 Players
+                        </TabsTrigger>
+                        <TabsTrigger value="big" fullWidth className="h-full">
+                          9+ Players
+                        </TabsTrigger>
+                      </TabsList>
+                    </Tabs>
 
                     {!isAirdrops && (
-                      <div className="col-span-1 w-full lg:flex-1">
+                      <div className="min-w-0 flex-[1_1_9rem]">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <button
@@ -1214,47 +1172,26 @@ function RobberyTrackerContent() {
                         </DropdownMenu>
                       </div>
                     )}
-                    <div className="col-span-full w-full lg:col-span-1 lg:flex-1">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus flex h-14 w-full items-center justify-between rounded-lg border px-4 py-2 text-sm transition-all focus:ring-1 focus:outline-none"
-                            aria-label="Sort by time"
-                          >
-                            <span className="truncate">{timeSortLabel}</span>
-                            <Icon
-                              icon="heroicons:chevron-down"
-                              className="text-secondary-text h-5 w-5"
-                            />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="start"
-                          className="border-border-card bg-secondary-bg text-primary-text max-h-60 w-(--radix-popper-anchor-width) min-w-(--radix-popper-anchor-width) scrollbar-thin overflow-x-hidden overflow-y-auto rounded-xl border p-1 shadow-lg"
-                        >
-                          <DropdownMenuRadioGroup
-                            value={timeSort}
-                            onValueChange={(value) =>
-                              setRobberiesTimeSort(value as TimeSort)
-                            }
-                          >
-                            <DropdownMenuRadioItem
-                              value="newest"
-                              className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg px-3 py-2 text-sm"
-                            >
-                              Logged (Newest to Oldest)
-                            </DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem
-                              value="oldest"
-                              className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg px-3 py-2 text-sm"
-                            >
-                              Logged (Oldest to Newest)
-                            </DropdownMenuRadioItem>
-                          </DropdownMenuRadioGroup>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRobberiesTimeSort(
+                          timeSort === "newest" ? "oldest" : "newest",
+                        )
+                      }
+                      className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus flex h-14 min-w-32 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm transition-all focus:ring-1 focus:outline-none"
+                    >
+                      <Icon
+                        icon={
+                          timeSort === "newest"
+                            ? "heroicons:bars-arrow-down"
+                            : "heroicons:bars-arrow-up"
+                        }
+                        className="text-secondary-text h-5 w-5"
+                      />
+                      <span className="sr-only">Sort by logged time: </span>
+                      {timeSort === "newest" ? "Newest" : "Oldest"}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1287,16 +1224,14 @@ function RobberyTrackerContent() {
                       </span>
                     )}
                   </span>
-                  {!(
-                    robberiesDisplayMode === "grouped" && !isPowerComboMode
-                  ) && (
+                  {robberyStats.statusCounts && (
                     <div className="flex items-center gap-2 text-xs">
                       <span className="text-secondary-text">
-                        {robberyStats.open} Open
+                        {robberyStats.statusCounts.open} Open
                       </span>
                       <span className="text-tertiary-text">•</span>
                       <span className="text-secondary-text">
-                        {robberyStats.inProgress} In Progress
+                        {robberyStats.statusCounts.inProgress} In Progress
                       </span>
                     </div>
                   )}
