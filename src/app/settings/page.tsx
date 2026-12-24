@@ -45,6 +45,7 @@ import {
   EmailConnection,
   EmailNotificationSettings,
 } from "@/components/Settings/EmailNotificationSettings";
+import { DiscordNotificationSettings } from "@/components/Settings/DiscordNotificationSettings";
 import {
   SettingsSidebar,
   type SettingsNavSection,
@@ -696,6 +697,7 @@ export default function SettingsPage() {
                   loading={isEmailUpdating}
                   setLoading={setIsEmailUpdating}
                 />
+                <DiscordNotificationSettings userId={userData.id} />
 
                 <section>
                   <SettingsSubsectionHeading title="What to notify you about" />
