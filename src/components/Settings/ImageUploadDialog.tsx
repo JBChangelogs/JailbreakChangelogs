@@ -257,6 +257,7 @@ const ImageUploadDialog = ({
     setZoom(1);
     setRotation(0);
     setCroppedAreaPercentages(null);
+    setCroppedAreaPixels(null);
     setIsUploadPromptOpen(false);
     setIsCropOpen(true);
   };
@@ -278,14 +279,26 @@ const ImageUploadDialog = ({
   const handleCropChange = (position: Point) => {
     const editor = cropperRef.current;
     const cropSize = editor?.state.cropSize;
-    if (isAvatar || !editor || !cropSize) {
+    if (!editor || !cropSize || !editor.mediaSize.width) return;
+    if (isAvatar) {
       setCrop(position);
       return;
     }
 
+    const { width, height, naturalWidth, naturalHeight } = editor.mediaSize;
+    const rotation = editor.props.rotation ?? 0;
+    const fitsBanner =
+      imageType === "banner" &&
+      editor.props.zoom === 1 &&
+      rotation % 180 === 0 &&
+      Math.abs(naturalWidth / naturalHeight / config.aspect - 1) < 0.01;
+    if (fitsBanner) {
+      setCrop({ x: 0, y: 0 });
+      return;
+    }
+
     // Bound positioning to the visible outline, rather than the larger export crop.
-    const { width, height } = editor.mediaSize;
-    const radians = ((editor.props.rotation ?? 0) * Math.PI) / 180;
+    const radians = (rotation * Math.PI) / 180;
     const sin = Math.abs(Math.sin(radians));
     const cos = Math.abs(Math.cos(radians));
     const maxX = Math.max(
@@ -507,6 +520,7 @@ const ImageUploadDialog = ({
                 }
               >
                 <Cropper
+                  key={selectedSource}
                   ref={cropperRef}
                   image={selectedSource}
                   crop={crop}
@@ -542,6 +556,7 @@ const ImageUploadDialog = ({
                   onZoomChange={isUploading ? undefined : setZoom}
                   onRotationChange={isUploading ? undefined : setRotation}
                   onCropComplete={handleCropComplete}
+                  onCropAreaChange={handleCropComplete}
                 />
               </Suspense>
             )}

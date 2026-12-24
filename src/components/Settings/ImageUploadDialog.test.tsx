@@ -275,7 +275,6 @@ test("image uploads validate files, preview crops, and retain images after revie
       )!.props;
       expect(cropperProps.restrictPosition).toBe(type === "Avatar");
       if (type === "Banner") {
-        // A 3:1 image must retain its vertical offset at the initial zoom.
         const cropper = new Cropper({
           ...Cropper.defaultProps,
           ...(cropperProps as unknown as CropperProps),
@@ -283,29 +282,32 @@ test("image uploads validate files, preview crops, and retain images after revie
         });
         cropper.mediaSize = {
           width: 600,
-          height: 200,
+          height: 400,
           naturalWidth: 3000,
-          naturalHeight: 1000,
-        };
-        cropper.state = {
-          ...cropper.state,
-          cropSize: { width: 600, height: 200 },
+          naturalHeight: 2000,
         };
         (cropperProps.ref as { current: Cropper }).current = cropper;
         const drag = cropperProps.onCropChange as (position: {
           x: number;
           y: number;
         }) => void;
+        const unmeasured = updates.get(4);
+        drag({ x: 0, y: 10 });
+        expect(updates.get(4)).toBe(unmeasured);
+        cropper.state = {
+          ...cropper.state,
+          cropSize: { width: 600, height: 200 },
+        };
         drag({ x: 500, y: 500 });
-        expect(updates.get(4)).toEqual({ x: 0, y: 25 });
+        expect(updates.get(4)).toEqual({ x: 0, y: 125 });
         drag({ x: -500, y: -500 });
-        expect(updates.get(4)).toEqual({ x: 0, y: -25 });
+        expect(updates.get(4)).toEqual({ x: 0, y: -125 });
         drag({ x: 20, y: 10 });
         expect(updates.get(4)).toEqual({ x: 0, y: 10 });
         expect(cropper.props.zoom).toBe(1);
         expect(cropper.getCropData()?.croppedAreaPixels).toEqual({
           x: 0,
-          y: -125,
+          y: 375,
           width: 3000,
           height: 1000,
         });
@@ -314,11 +316,19 @@ test("image uploads validate files, preview crops, and retain images after revie
         zoomed.state = cropper.state;
         (cropperProps.ref as { current: Cropper }).current = zoomed;
         drag({ x: 500, y: 500 });
-        expect(updates.get(4)).toEqual({ x: 300, y: 125 });
+        expect(updates.get(4)).toEqual({ x: 300, y: 325 });
         // Zooming back out clamps both axes to the visible outline again.
         (cropperProps.ref as { current: Cropper }).current = cropper;
-        drag({ x: 300, y: 125 });
-        expect(updates.get(4)).toEqual({ x: 0, y: 25 });
+        drag({ x: 300, y: 325 });
+        expect(updates.get(4)).toEqual({ x: 0, y: 125 });
+        cropper.mediaSize = {
+          width: 600,
+          height: 200,
+          naturalWidth: 1500,
+          naturalHeight: 500,
+        };
+        drag({ x: 20, y: 10 });
+        expect(updates.get(4)).toEqual({ x: 0, y: 0 });
       }
       if (type === "Background") {
         const cropper = new Cropper({
@@ -444,6 +454,22 @@ test("image uploads validate files, preview crops, and retain images after revie
       expect(updates.get(3)).toBe("blob:image");
       expect(updates.get(8)).toEqual(area);
     }
+    drop!([image]);
+    expect(updates.get(8)).toBeNull();
+    const cropperNode = render().find((node) => node.type === "lazy-cropper")!;
+    expect(
+      render().find(
+        (node) =>
+          Array.isArray(node.props.children) &&
+          node.props.children.includes(`Upload ${type}`),
+      )!.props.disabled,
+    ).toBe(true);
+    (
+      cropperNode.props.onCropAreaChange as (
+        area: unknown,
+        pixels: unknown,
+      ) => void
+    )(area, area);
     uploadFailure = null;
     imageLoads = false;
     const previousUploaded = uploaded.length;
@@ -464,5 +490,5 @@ test("image uploads validate files, preview crops, and retain images after revie
     expect(updates.get(2)).toBe(false);
     expect(updates.get(3)).toBeNull();
   }
-  expect(sources).toBe(9);
+  expect(sources).toBe(12);
 });
