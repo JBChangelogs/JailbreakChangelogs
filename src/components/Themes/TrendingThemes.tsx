@@ -31,10 +31,10 @@ export default function TrendingThemes() {
       fetchMarketplaceThemes({ page: 1, sort: "trending", signal }),
     staleTime: 60_000,
     retry: false,
-    enabled: !competition.isPending && !competitionRunning,
+    enabled: competition.isSuccess && !competitionRunning,
   });
   const themes = data?.items.slice(0, 5) ?? [];
-  if (competition.isPending || competitionRunning) return null;
+  if (!competition.isSuccess || competitionRunning) return null;
   if (!isPending && !themes.length) return null;
 
   return (
