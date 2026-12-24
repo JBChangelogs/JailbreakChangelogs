@@ -10,8 +10,10 @@ import { cn } from "@/lib/utils";
 import {
   calculateRobberiesToLevelUp,
   calculateRobberiesToPublicPityGoal,
+  getHyperchromeJarUrl,
   HYPERCHROME_PITY_PUBLIC,
   HYPERCHROME_PITY_SMALL,
+  HYPERCHROMES,
   type HyperchromeLevel,
 } from "@/utils/items/hyperchrome";
 import { Switch } from "@/components/ui/switch";
@@ -40,36 +42,6 @@ export default function HyperchromeCalculatorModal({
   onClose,
   asPage = false,
 }: HyperchromeCalculatorProps) {
-  const hyperchromeRobberyImages = [
-    { name: "HyperRed", robbery: "Tomb" },
-    { name: "HyperOrange", robbery: "Museum" },
-    { name: "HyperYellow", robbery: "Cargo Train / Passenger Train" },
-    { name: "HyperGreen", robbery: "Rising City Bank" },
-    { name: "HyperDiamond", robbery: "Jewelry Store" },
-    { name: "HyperBlue", robbery: "Cargo Plane" },
-    { name: "HyperPurple", robbery: "Power Plant" },
-    { name: "HyperPink", robbery: "Crown Jewel" },
-  ];
-  const hyperchromeBgColors: Record<string, string> = {
-    HyperRed: "hsla(358, 99%, 53%, 0.1)",
-    HyperOrange: "hsla(45, 87%, 66%, 0.1)",
-    HyperYellow: "hsla(57, 99%, 59%, 0.1)",
-    HyperGreen: "hsla(119, 100%, 60%, 0.1)",
-    HyperDiamond: "hsla(180, 99%, 51%, 0.1)",
-    HyperBlue: "hsla(275, 99%, 52%, 0.1)",
-    HyperPurple: "hsla(296, 88%, 78%, 0.1)",
-    HyperPink: "hsla(327, 93%, 54%, 0.1)",
-  };
-  const hyperchromeBorderColors: Record<string, string> = {
-    HyperRed: "hsl(358, 99%, 53%)",
-    HyperOrange: "hsl(45, 87%, 66%)",
-    HyperYellow: "hsl(57, 99%, 59%)",
-    HyperGreen: "hsl(119, 100%, 60%)",
-    HyperDiamond: "hsl(180, 99%, 51%)",
-    HyperBlue: "hsl(275, 99%, 52%)",
-    HyperPurple: "hsl(296, 88%, 78%)",
-    HyperPink: "hsl(327, 93%, 54%)",
-  };
   const referenceRows = [
     {
       level: 1,
@@ -715,23 +687,20 @@ export default function HyperchromeCalculatorModal({
       <div>
         <h2 className={sectionTitleClass}>HyperChrome Colors by Robbery</h2>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {hyperchromeRobberyImages.map((item) => {
-            const imageSrc = `https://assets.jailbreakchangelogs.com/assets/images/items/hyperchromes/jars/${item.name}.webp`;
+          {HYPERCHROMES.map((item) => {
             return (
               <div
                 key={item.name}
                 className="flex items-center gap-3 rounded-lg border-2 p-3 text-left sm:p-4"
                 style={{
-                  borderColor:
-                    hyperchromeBorderColors[item.name] ?? "#ffffff1a",
-                  backgroundColor:
-                    hyperchromeBgColors[item.name] ?? "transparent",
+                  borderColor: `hsl(${item.hsl})`,
+                  backgroundColor: `hsla(${item.hsl}, 0.1)`,
                 }}
               >
                 <div className="relative h-12 w-12 shrink-0 sm:h-14 sm:w-14">
                   <Image
                     placeholder={IMAGE_PLACEHOLDER}
-                    src={imageSrc}
+                    src={getHyperchromeJarUrl(item.name)}
                     alt={item.name}
                     fill
                     className="object-contain"
