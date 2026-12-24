@@ -66,7 +66,7 @@ export const HYPERCHROMES = [
   },
   {
     name: "HyperGreen",
-    robbery: "Rising City Bank",
+    robbery: "Bank",
     markers: ["Bank"],
     hsl: "119, 100%, 60%",
   },

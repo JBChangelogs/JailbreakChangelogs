@@ -51,7 +51,7 @@ export const ROBBERY_PRIORITY_MAP: ReadonlyMap<string, number> = new Map(
 );
 
 const KNOWN_ROBBERY_TYPES = [
-  { marker_name: "Bank", name: "Rising City Bank" },
+  { marker_name: "Bank", name: "Bank" },
   { marker_name: "CargoPlane", name: "Cargo Plane" },
   { marker_name: "CargoShip", name: "Cargo Ship" },
   { marker_name: "Casino", name: "Crown Jewel" },
