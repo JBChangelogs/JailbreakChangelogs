@@ -7,6 +7,7 @@ import type {
 import {
   buildMovers,
   classifyWheel,
+  dropFinishedRoutes,
   clusterMarkers,
   getMoverPosition,
   getRoutePoints,
@@ -108,6 +109,30 @@ test("moving robberies without a position wait where they enter the map", () => 
       getRoutePosition("cargo_train", 0),
     );
   }
+});
+
+test("moving robberies are dropped once they have left the map", () => {
+  const train = { ...ship, marker_name: "TrainCargo", name: "Cargo Train" };
+  const at = (job_id: string, timestamp: number, map_born?: number) => ({
+    ...train,
+    job_id,
+    timestamp,
+    metadata: map_born ? { map_kind: "cargo_train" as const, map_born } : null,
+  });
+  const kept = dropFinishedRoutes([
+    { ...ship, marker_name: "Bank", job_id: "bank", timestamp: 600 },
+    { ...ship, marker_name: "Bank", job_id: "newest", timestamp: 1000 },
+    at("moving", 900, 850),
+    at("finished", 900, 800),
+    at("unknown", 900),
+    at("unknown and old", 800),
+  ]);
+  expect(kept.map(({ job_id }) => job_id)).toEqual([
+    "bank",
+    "newest",
+    "moving",
+    "unknown",
+  ]);
 });
 
 test("a truck is only placed on the road when its position was sent", () => {

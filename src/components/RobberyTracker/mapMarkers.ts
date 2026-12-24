@@ -194,6 +194,21 @@ export function getTruckPosition({
     : null;
 }
 
+export function dropFinishedRoutes(
+  robberies: readonly RobberyData[],
+): RobberyData[] {
+  const latestScan = robberies.reduce(
+    (latest, { timestamp }) => Math.max(latest, timestamp),
+    0,
+  );
+  return robberies.filter(({ marker_name, metadata, timestamp }) => {
+    const kind = MOVING_KINDS[marker_name];
+    if (!kind) return true;
+    const born = metadata?.map_born ?? timestamp;
+    return latestScan - born < ROUTE_DURATIONS[kind];
+  });
+}
+
 export function buildMovers(
   robberies: readonly RobberyData[],
   airdrops: readonly AirdropData[],
