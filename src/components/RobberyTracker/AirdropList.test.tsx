@@ -257,6 +257,12 @@ test("airdrop joins report before opening Roblox and map opens track their locat
       }),
     );
   expect(events).toEqual([]);
+  const initial = render(hard);
+  expect(initial.some((node) => node.type === "Skeleton")).toBe(true);
+  expect(
+    initial.find((node) => node.props.alt === "Airdrop Map Location")!.props
+      .className,
+  ).toContain("opacity-0");
   for (const airdrop of [hard, easy]) {
     const map = render(airdrop).find(
       (node) => node.props["data-rybbit-event"] === "View Airdrop Map",
