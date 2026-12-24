@@ -23,6 +23,7 @@ import InlineTeamPlayers from "./InlineTeamPlayers";
 import { formatServerTime } from "./utils";
 import { useRobberyTrackerLastJoinedServer } from "@/hooks/useRobberyTrackerLastJoinedServer";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import JoinedUsers from "./JoinedUsers";
 import type {
@@ -46,7 +47,7 @@ export default function AirdropCard({
   onJoin,
 }: AirdropCardProps) {
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
-  const [isMapImageLoading, setIsMapImageLoading] = useState(false);
+  const [isMapImageLoading, setIsMapImageLoading] = useState(true);
   const [isJoining, setIsJoining] = useState(false);
   const [despawnCountdown, setDespawnCountdown] = useState<string | null>(null);
   const [internalRegionData, setInternalRegionData] =
@@ -56,7 +57,6 @@ export default function AirdropCard({
     ? (externalRegionData ?? null)
     : internalRegionData;
 
-  // Get difficulty based on color
   const getDifficulty = (color: string): string => {
     switch (color) {
       case "Brown":
@@ -74,7 +74,6 @@ export default function AirdropCard({
   const locationLower = airdrop.location.toLowerCase();
   const imageUrl = `https://assets.jailbreakchangelogs.com/assets/images/robberies/location/${locationLower}/${difficulty}.webp`;
 
-  // Create unique ID for timer subscription
   const jobId = airdrop.server?.job_id || "";
   const timerId = `airdrop-${airdrop.location}-${airdrop.color}-${jobId}-${airdrop.timestamp}`;
   const { lastJoined, setLastJoined } =
@@ -91,13 +90,11 @@ export default function AirdropCard({
     `airdrop-last-joined-${jobId || "unknown"}-${airdrop.location}-${airdrop.color}`,
   );
 
-  // Use real-time updating relative timestamp
   const relativeTime = useOptimizedRealTimeRelativeDate(
     airdrop.timestamp,
     timerId,
   );
 
-  // Handle despawn countdown
   useEffect(() => {
     if (airdrop.gone_at) {
       const updateCountdown = () => {
@@ -105,7 +102,6 @@ export default function AirdropCard({
         const diff = airdrop.gone_at - now;
 
         if (diff > 0) {
-          // Airdrop hasn't despawned yet - show countdown
           const hours = Math.floor(diff / 3600);
           const minutes = Math.floor((diff % 3600) / 60);
           const seconds = diff % 60;
@@ -118,7 +114,6 @@ export default function AirdropCard({
             setDespawnCountdown(`${seconds}s`);
           }
         } else {
-          // Airdrop has despawned - show relative time
           const absoluteDiff = Math.abs(diff);
           const hours = Math.floor(absoluteDiff / 3600);
           const minutes = Math.floor((absoluteDiff % 3600) / 60);
@@ -134,7 +129,6 @@ export default function AirdropCard({
         }
       };
 
-      // Update immediately and then every second
       updateCountdown();
       const interval = setInterval(updateCountdown, 1000);
 
@@ -151,7 +145,6 @@ export default function AirdropCard({
     });
   }, [useExternalRegionData, jobId, fetchRegionData]);
 
-  // Get difficulty badge
   const getDifficultyBadge = () => {
     switch (airdrop.color) {
       case "Brown":
@@ -188,7 +181,6 @@ export default function AirdropCard({
       )}
     >
       <div className="flex flex-col gap-3 p-3 sm:flex-row">
-        {/* Thumbnail */}
         <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-white/5 sm:aspect-auto sm:h-16 sm:w-24">
           <Image
             draggable={false}
@@ -199,9 +191,7 @@ export default function AirdropCard({
           />
         </div>
 
-        {/* Content */}
         <div className="min-w-0 flex-1">
-          {/* Header */}
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-primary-text min-w-0 flex-1 truncate text-base font-semibold">
               {airdrop.location.replace(/([A-Z])/g, " $1").trim()} Airdrop
@@ -209,7 +199,6 @@ export default function AirdropCard({
             <div className="shrink-0">{getDifficultyBadge()}</div>
           </div>
 
-          {/* Status */}
           {despawnCountdown && (
             <div className="text-secondary-text mt-0.5 flex items-center gap-2 text-xs">
               <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
@@ -221,7 +210,6 @@ export default function AirdropCard({
             </div>
           )}
 
-          {/* Server time */}
           <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
             <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
             <span className="text-primary-text font-mono tabular-nums">
@@ -232,7 +220,6 @@ export default function AirdropCard({
           <InlineTeamPlayers players={players} className="mt-1" />
           <JoinedUsers users={joinedUsers} />
 
-          {/* Region */}
           <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
             <Icon icon="heroicons:map-pin" className="h-4 w-4 shrink-0" />
             <span className="text-primary-text truncate font-medium">
@@ -247,7 +234,6 @@ export default function AirdropCard({
             </span>
           </div>
 
-          {/* Actions */}
           <div className="mt-2">
             {isLastJoined && lastJoinedRelative && (
               <div className="border-status-success/30 bg-status-success/10 text-primary-text mb-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold">
@@ -305,7 +291,6 @@ export default function AirdropCard({
                   trackWebEvent("airdrop_map_open", {
                     location: airdrop.location,
                   });
-                  setIsMapImageLoading(true);
                   setIsMapModalOpen(true);
                 }}
                 variant="secondary"
@@ -327,7 +312,6 @@ export default function AirdropCard({
         </div>
       </div>
 
-      {/* Map Modal */}
       <Dialog
         open={isMapModalOpen}
         onOpenChange={(open) => !open && setIsMapModalOpen(false)}
@@ -347,21 +331,23 @@ export default function AirdropCard({
           </div>
 
           <div className="flex-1 overflow-auto p-4">
-            <div className="relative">
+            <div className="relative aspect-square">
               {isMapImageLoading && (
-                <div className="bg-secondary-bg/40 absolute inset-0 z-10 flex items-center justify-center rounded-lg backdrop-blur-sm">
-                  <div className="text-secondary-text inline-flex items-center gap-2 text-sm font-medium">
-                    <Spinner className="h-5 w-5" />
-                    Generating map...
-                  </div>
-                </div>
+                <Skeleton
+                  role="status"
+                  aria-label="Loading map"
+                  className="absolute inset-0 rounded-lg"
+                />
               )}
               <Image
                 src={mapImageUrl}
                 alt="Airdrop Map Location"
                 width={1200}
-                height={800}
-                className="h-auto w-full rounded-lg shadow-md"
+                height={1200}
+                className={cn(
+                  "h-auto w-full rounded-lg shadow-md",
+                  isMapImageLoading && "opacity-0",
+                )}
                 onLoad={() => setIsMapImageLoading(false)}
                 onError={() => setIsMapImageLoading(false)}
               />

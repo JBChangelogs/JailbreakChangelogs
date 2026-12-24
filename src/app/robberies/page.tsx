@@ -13,7 +13,6 @@ import { useSearchParams } from "next/navigation";
 import { trackWebEvent } from "@/utils/analytics/web";
 import AirdropList from "@/components/RobberyTracker/AirdropList";
 import { useRobberyTrackerAirdropsWebSocket } from "@/hooks/useRobberyTrackerAirdropsWebSocket";
-import { useExperimentAccess } from "@/hooks/useExperimentAccess";
 import { useQuery } from "@tanstack/react-query";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
 import ExplorePageLinks from "@/components/Layout/ExplorePageLinks";
@@ -227,14 +226,9 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function RobberyTrackerContent() {
-  const { user, isAuthenticated, isLoading } = useAuthContext();
+  const { user } = useAuthContext();
   const searchParams = useSearchParams();
-  const airdropsEnabled = useExperimentAccess(
-    "airdrop_tracker",
-    user?.id,
-    isAuthenticated && !isLoading,
-  );
-  const isAirdrops = searchParams.has("airdrops") && airdropsEnabled;
+  const isAirdrops = searchParams.has("airdrops");
   const robberyTracker = useRobberyTrackerWebSocket(!isAirdrops, user?.id);
   const airdropTracker = useRobberyTrackerAirdropsWebSocket(
     isAirdrops,
@@ -586,7 +580,6 @@ function RobberyTrackerContent() {
     return counts;
   }, [robberies, serverSize, searchQuery, matchesCountryFilter]);
 
-  // Filter and sort robberies
   const filteredRobberies = useMemo(() => {
     const typeSet = new Set(selectedRobberyTypes);
 
@@ -743,7 +736,6 @@ function RobberyTrackerContent() {
   const visibleGroups = useDeferredValue(groupedRobberies);
   const visibleCombos = useDeferredValue(filteredRobberyCombos);
 
-  // Calculate robbery statistics
   const robberyStats = useMemo(() => {
     if (isPowerComboMode) {
       return {
@@ -1029,7 +1021,6 @@ function RobberyTrackerContent() {
 
           <TrackerSwitcher className="mb-6" />
 
-          {/* Header */}
           <div className="mb-6">
             <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
               <div className="flex-1">
@@ -1048,9 +1039,7 @@ function RobberyTrackerContent() {
                   />
                 </div>
 
-                {/* Search and Filters Row */}
                 <div className="flex flex-col gap-4 lg:flex-row lg:gap-4">
-                  {/* Search Input */}
                   <div className="w-full lg:w-1/3">
                     <div className="relative">
                       <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -1085,9 +1074,7 @@ function RobberyTrackerContent() {
                     </div>
                   </div>
 
-                  {/* Filter Dropdowns */}
                   <div className="grid w-full grid-cols-2 gap-4 lg:flex lg:flex-1 lg:flex-row lg:gap-4">
-                    {/* Server Size Filter */}
                     <div className="col-span-1 w-full lg:flex-1">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -1136,7 +1123,6 @@ function RobberyTrackerContent() {
                       </DropdownMenu>
                     </div>
 
-                    {/* Location Filter */}
                     {!isAirdrops && (
                       <div className="col-span-1 w-full lg:flex-1">
                         <DropdownMenu>
@@ -1207,7 +1193,6 @@ function RobberyTrackerContent() {
                         </DropdownMenu>
                       </div>
                     )}
-                    {/* Time Sort Dropdown */}
                     <div className="col-span-full w-full lg:col-span-1 lg:flex-1">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -1259,11 +1244,9 @@ function RobberyTrackerContent() {
             </div>
           </div>
 
-          {/* Status Bar */}
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {!isAirdrops && (
               <>
-                {/* Statistics */}
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <span className="text-primary-text font-semibold">
                     {hasActiveRobberyFilters ? (
@@ -1298,7 +1281,6 @@ function RobberyTrackerContent() {
                   )}
                 </div>
 
-                {/* Active Location Filters */}
                 {selectedCountryCodes.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     <span className="text-secondary-text">Location:</span>
@@ -1316,7 +1298,6 @@ function RobberyTrackerContent() {
                 )}
               </>
             )}
-            {/* Connection Status */}
             <div className="flex items-center gap-2">
               <Icon
                 icon="fluent:live-24-filled"
@@ -1342,7 +1323,6 @@ function RobberyTrackerContent() {
             />
           )}
 
-          {/* Loading State - only show when no data */}
           {!isConnected && !hasData && !requiresManualReconnect && (
             <div className="flex min-h-screen flex-col items-center justify-start py-20 pt-24">
               <div className="text-center">
@@ -1355,7 +1335,6 @@ function RobberyTrackerContent() {
             </div>
           )}
 
-          {/* Show stale data warning for connection failures */}
           {!isConnected &&
             hasData &&
             !isIdle &&
@@ -1391,7 +1370,6 @@ function RobberyTrackerContent() {
             )
           ) : hasData ? (
             <>
-              {/* Robbery Type Multi-Select */}
               <div className="mb-6">
                 <div className="mb-3 flex items-center justify-between">
                   <p className="text-secondary-text text-sm font-medium">
@@ -1541,7 +1519,6 @@ function RobberyTrackerContent() {
                 </div>
               )}
 
-              {/* Robberies Grid */}
               {isPowerComboMode ? (
                 visibleCombos.length > 0 ? (
                   <RobberyGrid
@@ -1668,7 +1645,6 @@ function RobberyTrackerContent() {
               )}
             </>
           ) : (
-            /* Empty State - only when connected with no data and no error */
             isConnected &&
             !error && (
               <div className="flex min-h-screen flex-col items-center justify-start py-20 pt-24">
