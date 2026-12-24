@@ -14,11 +14,11 @@ export default function HyperchromePresets({
   onChange: (types: string[]) => void;
 }) {
   return (
-    <div role="group" aria-label="Filter by hyperchrome" className="mb-6">
-      <p className="text-secondary-text mb-3 text-sm font-medium">
+    <div role="group" aria-label="Filter by hyperchrome" className="shrink-0">
+      <p className="text-secondary-text mb-2 text-sm font-medium">
         Hunting a Hyperchrome?
       </p>
-      <div className="grid grid-cols-4 gap-x-1 gap-y-3 lg:grid-cols-8">
+      <div className="scrollbar-hide -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
         {HYPERCHROMES.map(({ name, robbery, markers, hsl }) => {
           // Any one of the robberies rewards this color.
           const isActive = markers.some((marker) =>
@@ -35,18 +35,19 @@ export default function HyperchromePresets({
             <button
               key={name}
               type="button"
+              title={robbery}
               aria-pressed={isActive}
               aria-label={`${name}, ${robbery}, ${count} available`}
               onClick={() => onChange(isOnlySelection ? [] : markers)}
               style={{ "--hyper": hsl } as CSSProperties}
               className={cn(
-                "group hover:bg-tertiary-bg focus-visible:ring-border-focus flex min-w-0 cursor-pointer flex-col items-center rounded-lg px-1 py-2 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                "group hover:bg-tertiary-bg focus-visible:ring-border-focus flex w-18 shrink-0 cursor-pointer flex-col items-center rounded-lg px-1 py-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset lg:w-auto lg:min-w-0",
                 isActive && "bg-tertiary-bg",
               )}
             >
               <span
                 className={cn(
-                  "relative mb-2 flex h-14 w-14 items-center justify-center rounded-full border-2 transition-colors sm:h-16 sm:w-16",
+                  "relative mb-1.5 flex size-11 items-center justify-center rounded-full border-2 transition-colors",
                   isActive
                     ? "border-[hsl(var(--hyper))] bg-[hsla(var(--hyper),0.3)]"
                     : "border-transparent bg-[hsla(var(--hyper),0.12)] group-hover:border-[hsla(var(--hyper),0.6)] group-hover:bg-[hsla(var(--hyper),0.25)]",
@@ -59,17 +60,14 @@ export default function HyperchromePresets({
                   width={44}
                   height={44}
                   draggable={false}
-                  className="h-10 w-10 object-contain sm:h-11 sm:w-11"
+                  className="size-8 object-contain"
                 />
                 <span className="border-border-card bg-secondary-bg text-primary-text absolute -right-1 -bottom-1 min-w-6 rounded-full border px-1.5 text-xs font-semibold tabular-nums">
                   {count}
                 </span>
               </span>
-              <span className="text-primary-text text-xs font-semibold sm:text-sm">
+              <span className="text-primary-text text-xs font-medium">
                 {name.replace("Hyper", "")}
-              </span>
-              <span className="text-secondary-text mt-0.5 text-xs leading-tight">
-                {robbery}
               </span>
             </button>
           );

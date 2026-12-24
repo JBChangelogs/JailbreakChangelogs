@@ -37,6 +37,7 @@ interface AirdropCardProps {
   airdrop: AirdropData;
   regionData?: ServerRegionData | null;
   useExternalRegionData?: boolean;
+  onMap?: boolean;
   joinedUsers: TrackerJoinUser[];
   onJoin: (report: TrackerJoinReport) => void;
 }
@@ -45,6 +46,7 @@ export default function AirdropCard({
   airdrop,
   regionData: externalRegionData,
   useExternalRegionData = false,
+  onMap = false,
   joinedUsers,
   onJoin,
 }: AirdropCardProps) {
@@ -203,7 +205,7 @@ export default function AirdropCard({
   return (
     <>
       <HoverCard.Root
-        open={isMapPreviewOpen && !isMapModalOpen}
+        open={!onMap && isMapPreviewOpen && !isMapModalOpen}
         onOpenChange={setIsMapPreviewOpen}
       >
         <HoverCard.Trigger
@@ -232,15 +234,17 @@ export default function AirdropCard({
             )}
           >
             <div className="flex flex-col gap-3 p-3 sm:flex-row">
-              <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-white/5 sm:aspect-auto sm:h-16 sm:w-24">
-                <Image
-                  draggable={false}
-                  src={imageUrl}
-                  alt={`${airdrop.color} Airdrop at ${airdrop.location}`}
-                  fill
-                  className="object-cover"
-                />
-              </div>
+              {!onMap && (
+                <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-white/5 sm:aspect-auto sm:h-16 sm:w-24">
+                  <Image
+                    draggable={false}
+                    src={imageUrl}
+                    alt={`${airdrop.color} Airdrop at ${airdrop.location}`}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+              )}
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
@@ -295,7 +299,12 @@ export default function AirdropCard({
                     </div>
                   )}
 
-                  <div className="grid min-w-0 grid-cols-2 gap-2">
+                  <div
+                    className={cn(
+                      "grid min-w-0 gap-2",
+                      !onMap && "grid-cols-2",
+                    )}
+                  >
                     {jobId ? (
                       <Button
                         size="sm"
@@ -344,22 +353,24 @@ export default function AirdropCard({
                       <div />
                     )}
 
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        trackWebEvent("airdrop_map_open", {
-                          location: airdrop.location,
-                        });
-                        setIsMapModalOpen(true);
-                      }}
-                      variant="secondary"
-                      className="w-full min-w-0"
-                      data-rybbit-event="View Airdrop Map"
-                      data-rybbit-prop-location={airdrop.location}
-                    >
-                      <Icon icon="heroicons:map-pin" />
-                      Location
-                    </Button>
+                    {!onMap && (
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          trackWebEvent("airdrop_map_open", {
+                            location: airdrop.location,
+                          });
+                          setIsMapModalOpen(true);
+                        }}
+                        variant="secondary"
+                        className="w-full min-w-0"
+                        data-rybbit-event="View Airdrop Map"
+                        data-rybbit-prop-location={airdrop.location}
+                      >
+                        <Icon icon="heroicons:map-pin" />
+                        Location
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

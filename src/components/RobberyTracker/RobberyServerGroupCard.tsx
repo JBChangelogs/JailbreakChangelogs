@@ -35,6 +35,7 @@ import type {
 import {
   formatServerTime,
   getStatusBadgeClass,
+  getRobberyDetail,
   isValidCasinoCode,
   robberyMarkerToImageName,
   robberyMarkerToDisplayName,
@@ -294,6 +295,8 @@ function RobberyServerGroupCard({
                     robbery.marker_name,
                     robbery.name,
                   )}
+                  {getRobberyDetail(robbery) &&
+                    ` (${getRobberyDetail(robbery)?.text})`}
                 </span>
                 <span className="text-tertiary-text">•</span>
                 <span className="shrink-0">
