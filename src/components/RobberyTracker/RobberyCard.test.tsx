@@ -154,3 +154,59 @@ test("all card views render logged time without exposing session state during SS
     storage.mockRestore();
   }
 });
+
+test("bank floors are shown by name and unknown values stay hidden", () => {
+  const show = (marker_name: string, floor?: string) => {
+    const entry = { ...robbery, marker_name, name: marker_name };
+    const withFloor = { ...entry, metadata: { floor } };
+    return [
+      renderCard(<RobberyCard {...cardProps} robbery={withFloor} />),
+      renderCard(
+        <RobberyServerGroupCard
+          {...cardProps}
+          serverId={entry.job_id}
+          robberies={[withFloor]}
+        />,
+      ),
+    ];
+  };
+  const [card, grouped] = show("Bank", "01UpperManagement");
+  expect(card).toContain("Upper Management");
+  expect(grouped).toContain("(Upper Management)");
+  expect(show("Bank", "07TheMint")[0]).toContain("The Mint");
+  for (const [marker, floor] of [
+    ["Bank", undefined],
+    ["Bank", "???"],
+    ["Jewelry", "8-946810493"],
+  ] as const) {
+    for (const markup of show(marker, floor)) {
+      expect(markup).not.toContain("lucide:layers");
+      expect(markup).not.toContain("8-946810493");
+      expect(markup).not.toContain("???");
+    }
+  }
+});
+
+test("tomb gems are shown only when both counts were sent", () => {
+  const show = (metadata: RobberyData["metadata"]) => {
+    const tomb = { ...robbery, marker_name: "Tomb", name: "Tomb", metadata };
+    return [
+      renderCard(<RobberyCard {...cardProps} robbery={tomb} />),
+      renderCard(
+        <RobberyServerGroupCard
+          {...cardProps}
+          serverId={tomb.job_id}
+          robberies={[tomb]}
+        />,
+      ),
+    ];
+  };
+  for (const markup of show({ gems_left: 0, gems_total: 13 })) {
+    expect(markup).toContain("0 of 13 gems left");
+  }
+  for (const metadata of [null, {}, { gems_left: 4 }]) {
+    for (const markup of show(metadata)) {
+      expect(markup).not.toContain("gems left");
+    }
+  }
+});

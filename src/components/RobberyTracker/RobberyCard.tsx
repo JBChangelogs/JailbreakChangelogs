@@ -21,6 +21,7 @@ import InlineTeamPlayers from "./InlineTeamPlayers";
 import CriminalTeamFullNotice from "./CriminalTeamFullNotice";
 import {
   formatServerTime,
+  getRobberyDetail,
   isValidCasinoCode,
   robberyMarkerToImageName,
   robberyMarkerToDisplayName,
@@ -43,6 +44,7 @@ interface RobberyCardProps {
   robbery: RobberyData;
   regionData?: ServerRegionData | null;
   useExternalRegionData?: boolean;
+  onMap?: boolean;
   onRegionData?: (jobId: string, data: ServerRegionData | null) => void;
   joinedUsers: TrackerJoinUser[];
   onJoin: (report: TrackerJoinReport) => void;
@@ -52,6 +54,7 @@ function RobberyCard({
   robbery,
   regionData: externalRegionData,
   useExternalRegionData = false,
+  onMap = false,
   onRegionData,
   joinedUsers,
   onJoin,
@@ -210,22 +213,25 @@ function RobberyCard({
   ]);
 
   const players = robbery.server?.players || [];
+  const detail = getRobberyDetail(robbery);
 
   return (
     <div className="border-border-card bg-secondary-bg @container flex flex-col overflow-hidden rounded-xl border transition-all duration-200 hover:shadow-lg">
       <div className="flex flex-col gap-3 p-3 @[24rem]:flex-row">
         {/* Thumbnail */}
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-white/5 @[24rem]:aspect-auto @[24rem]:h-16 @[24rem]:w-24">
-          <Image
-            draggable={false}
-            placeholder={IMAGE_PLACEHOLDER}
-            src={imageUrl}
-            alt={displayName}
-            fill
-            onError={handleImageError}
-            className="object-cover"
-          />
-        </div>
+        {!onMap && (
+          <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-white/5 @[24rem]:aspect-auto @[24rem]:h-16 @[24rem]:w-24">
+            <Image
+              draggable={false}
+              placeholder={IMAGE_PLACEHOLDER}
+              src={imageUrl}
+              alt={displayName}
+              fill
+              onError={handleImageError}
+              className="object-cover"
+            />
+          </div>
+        )}
 
         {/* Content */}
         <div className="min-w-0 flex-1">
@@ -253,6 +259,15 @@ function RobberyCard({
           {/* Players */}
           <InlineTeamPlayers players={players} className="mt-1" />
           <JoinedUsers users={joinedUsers} />
+
+          {detail && (
+            <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
+              <Icon icon={detail.icon} className="h-4 w-4 shrink-0" />
+              <span className="text-primary-text truncate font-medium">
+                {detail.text}
+              </span>
+            </div>
+          )}
 
           {/* Region */}
           <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">

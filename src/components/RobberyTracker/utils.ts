@@ -1,3 +1,35 @@
+import { safeLocalStorage } from "@/utils/storage/safeStorage";
+
+const ROBBERIES_VIEW_STORAGE_KEY = "robberiesView";
+
+export const WORKSPACE_CLASS =
+  "lg:h-[calc(100svh-var(--header-height)-2rem)] lg:min-h-112";
+
+export type RobberiesView = "map" | "list";
+
+export function getStoredRobberiesView(): RobberiesView {
+  return safeLocalStorage.getItem(ROBBERIES_VIEW_STORAGE_KEY) === "list"
+    ? "list"
+    : "map";
+}
+
+export function storeRobberiesView(view: RobberiesView) {
+  safeLocalStorage.setItem(ROBBERIES_VIEW_STORAGE_KEY, view);
+}
+
+const NEAREST_LOCATION_STORAGE_KEY = "robberiesNearestLocation";
+
+export function getStoredNearestLocation(): boolean {
+  return safeLocalStorage.getItem(NEAREST_LOCATION_STORAGE_KEY) === "on";
+}
+
+export function storeNearestLocation(enabled: boolean) {
+  safeLocalStorage.setItem(
+    NEAREST_LOCATION_STORAGE_KEY,
+    enabled ? "on" : "off",
+  );
+}
+
 export function formatServerTime(serverTime: number): string {
   const hours24 = Math.floor(serverTime);
   const minutes = Math.floor((serverTime % 1) * 60);
@@ -19,6 +51,33 @@ export function getStatusBadgeClass(status: number): string {
 
 export function isValidCasinoCode(code: string | null | undefined): boolean {
   return typeof code === "string" && /^\d+$/.test(code.trim());
+}
+
+export function getRobberyDetail({
+  marker_name,
+  metadata,
+}: {
+  marker_name: string;
+  metadata: {
+    floor?: string;
+    gems_left?: number;
+    gems_total?: number;
+  } | null;
+}): { icon: string; text: string } | null {
+  if (marker_name === "Tomb") {
+    const { gems_left, gems_total } = metadata ?? {};
+    return Number.isInteger(gems_left) && Number.isInteger(gems_total)
+      ? { icon: "lucide:gem", text: `${gems_left} of ${gems_total} gems left` }
+      : null;
+  }
+  if (marker_name !== "Bank") return null;
+  const name = /^\d+([A-Z][A-Za-z]+)$/.exec(metadata?.floor ?? "")?.[1];
+  return name
+    ? {
+        icon: "lucide:layers",
+        text: name.replace(/([a-z])([A-Z])/g, "$1 $2"),
+      }
+    : null;
 }
 
 export function robberyMarkerToImageName(markerName: string): string {

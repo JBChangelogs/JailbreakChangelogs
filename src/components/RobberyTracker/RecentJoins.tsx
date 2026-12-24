@@ -12,6 +12,12 @@ import Image from "next/image";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/Spinner";
 import { createLogger } from "@/services/logger";
 import { PUBLIC_API_URL } from "@/utils/api/api";
@@ -127,9 +133,11 @@ export function groupRecentJoins(items: JoinItem[]) {
 export default function RecentJoins({
   trackerType,
   recentJoin,
+  compact = false,
 }: {
   trackerType: TrackerType;
   recentJoin: RecentJoinEvent | null;
+  compact?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
@@ -228,6 +236,149 @@ export default function RecentJoins({
 
   if (unauthorized) return null;
 
+  const history = (
+    <div className="px-4 py-3">
+      {loading && !loaded && (
+        <div className="text-secondary-text flex items-center gap-2 text-sm">
+          <Spinner className="h-4 w-4" /> <span>Loading joins...</span>
+        </div>
+      )}
+      {error && !loaded && (
+        <p className="text-secondary-text text-sm">
+          Could not load your joins.
+        </p>
+      )}
+      {loaded && items.length === 0 && !error && (
+        <p className="text-secondary-text text-sm">
+          You haven&apos;t joined any{" "}
+          {trackerType === "robbery" ? "robberies" : "bounties"} yet.
+        </p>
+      )}
+      {items.length > 0 && (
+        <ul
+          className={cn(
+            "grid max-h-80 grid-cols-1 gap-2 overflow-y-auto pr-1",
+            !compact && "sm:grid-cols-2 xl:grid-cols-3",
+          )}
+        >
+          {items.map((item) => {
+            const date = parseUtcTimestamp(item.timestamp);
+            const validDate = !Number.isNaN(date.getTime());
+            const imageName =
+              trackerType === "robbery" && getJoinImageName(item.marker_name);
+            return (
+              <li
+                key={JSON.stringify([
+                  item.tracker_type,
+                  item.marker_name,
+                  item.display_name,
+                ])}
+                className="border-border-card bg-tertiary-bg flex min-w-0 items-center gap-3 rounded-lg border p-2.5"
+              >
+                <span className="border-border-card bg-quaternary-bg flex aspect-video w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border sm:w-24">
+                  {imageName ? (
+                    <Image
+                      draggable={false}
+                      placeholder={IMAGE_PLACEHOLDER}
+                      src={`https://assets.jailbreakchangelogs.com/assets/images/robberies/${imageName}.webp`}
+                      alt=""
+                      width={96}
+                      height={54}
+                      unoptimized
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <Icon
+                      icon={
+                        trackerType === "bounty"
+                          ? "heroicons:banknotes"
+                          : "material-symbols:money-bag-rounded"
+                      }
+                      className="text-secondary-text h-5 w-5"
+                    />
+                  )}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-primary-text truncate text-sm font-medium">
+                    {item.display_name}
+                  </span>
+                  {validDate && (
+                    <time
+                      dateTime={date.toISOString()}
+                      title={date.toLocaleString()}
+                      className="text-secondary-text text-xs"
+                    >
+                      Last joined {relativeTime(date, now)}
+                    </time>
+                  )}
+                </span>
+                {item.count > 1 && (
+                  <span
+                    title={`${item.count} joins in loaded history`}
+                    aria-label={`${item.count} joins in loaded history`}
+                    className="bg-quaternary-bg text-secondary-text shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums"
+                  >
+                    ×{item.count}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {error && loaded && (
+        <p className="text-secondary-text mt-2 text-sm">
+          Could not load more joins.
+        </p>
+      )}
+      {error && (
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="mt-2"
+          onClick={() =>
+            void (loaded ? joinsQuery.fetchNextPage() : joinsQuery.refetch())
+          }
+        >
+          Retry
+        </Button>
+      )}
+      {loaded && !error && joinsQuery.hasNextPage && (
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="mt-3 w-full"
+          disabled={loading}
+          onClick={() => void joinsQuery.fetchNextPage()}
+        >
+          {loading ? "Loading..." : "Load more"}
+        </Button>
+      )}
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <Popover open={isOpen} onOpenChange={setIsOpen}>
+        <PopoverTrigger asChild>
+          <Button type="button" variant="secondary">
+            <Icon icon="heroicons:clock" aria-hidden="true" />
+            Recently joined
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          aria-label="Servers you recently joined"
+          className="w-88 max-w-[calc(100vw-2rem)]"
+        >
+          {history}
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
   return (
     <section className="border-border-card bg-secondary-bg mb-6 overflow-hidden rounded-lg border">
       <Button
@@ -249,126 +400,7 @@ export default function RecentJoins({
         />
       </Button>
 
-      {isOpen && (
-        <div className="border-border-card border-t px-4 py-3">
-          {loading && !loaded && (
-            <div className="text-secondary-text flex items-center gap-2 text-sm">
-              <Spinner className="h-4 w-4" /> <span>Loading joins...</span>
-            </div>
-          )}
-          {error && !loaded && (
-            <p className="text-secondary-text text-sm">
-              Could not load your joins.
-            </p>
-          )}
-          {loaded && items.length === 0 && !error && (
-            <p className="text-secondary-text text-sm">
-              You haven&apos;t joined any{" "}
-              {trackerType === "robbery" ? "robberies" : "bounties"} yet.
-            </p>
-          )}
-          {items.length > 0 && (
-            <ul className="grid max-h-80 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
-              {items.map((item) => {
-                const date = parseUtcTimestamp(item.timestamp);
-                const validDate = !Number.isNaN(date.getTime());
-                const imageName =
-                  trackerType === "robbery" &&
-                  getJoinImageName(item.marker_name);
-                return (
-                  <li
-                    key={JSON.stringify([
-                      item.tracker_type,
-                      item.marker_name,
-                      item.display_name,
-                    ])}
-                    className="border-border-card bg-tertiary-bg flex min-w-0 items-center gap-3 rounded-lg border p-2.5"
-                  >
-                    <span className="border-border-card bg-quaternary-bg flex aspect-video w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border sm:w-24">
-                      {imageName ? (
-                        <Image
-                          draggable={false}
-                          placeholder={IMAGE_PLACEHOLDER}
-                          src={`https://assets.jailbreakchangelogs.com/assets/images/robberies/${imageName}.webp`}
-                          alt=""
-                          width={96}
-                          height={54}
-                          unoptimized
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <Icon
-                          icon={
-                            trackerType === "bounty"
-                              ? "heroicons:banknotes"
-                              : "material-symbols:money-bag-rounded"
-                          }
-                          className="text-secondary-text h-5 w-5"
-                        />
-                      )}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-primary-text truncate text-sm font-medium">
-                        {item.display_name}
-                      </span>
-                      {validDate && (
-                        <time
-                          dateTime={date.toISOString()}
-                          title={date.toLocaleString()}
-                          className="text-secondary-text text-xs"
-                        >
-                          Last joined {relativeTime(date, now)}
-                        </time>
-                      )}
-                    </span>
-                    {item.count > 1 && (
-                      <span
-                        title={`${item.count} joins in loaded history`}
-                        aria-label={`${item.count} joins in loaded history`}
-                        className="bg-quaternary-bg text-secondary-text shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums"
-                      >
-                        ×{item.count}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {error && loaded && (
-            <p className="text-secondary-text mt-2 text-sm">
-              Could not load more joins.
-            </p>
-          )}
-          {error && (
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="mt-2"
-              onClick={() =>
-                void (loaded
-                  ? joinsQuery.fetchNextPage()
-                  : joinsQuery.refetch())
-              }
-            >
-              Retry
-            </Button>
-          )}
-          {loaded && !error && joinsQuery.hasNextPage && (
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="mt-3 w-full"
-              disabled={loading}
-              onClick={() => void joinsQuery.fetchNextPage()}
-            >
-              {loading ? "Loading..." : "Load more"}
-            </Button>
-          )}
-        </div>
-      )}
+      {isOpen && <div className="border-border-card border-t">{history}</div>}
     </section>
   );
 }

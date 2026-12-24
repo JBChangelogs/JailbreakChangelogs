@@ -28,7 +28,7 @@ export default function RobberyGrid<T>({
   isUpdating: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const wide = useMediaQuery("(min-width: 1280px)");
+  const wide = useMediaQuery("(min-width: 1800px)");
   const medium = useMediaQuery("(min-width: 640px)");
   const [mounted, setMounted] = useState(false);
   const [scrollMargin, setScrollMargin] = useState(0);

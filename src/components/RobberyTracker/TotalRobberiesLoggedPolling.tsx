@@ -1,47 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Icon } from "@/components/ui/IconWrapper";
-import { cn } from "@/lib/utils";
 import { fetchTotalRobberiesLogged } from "@/utils/api/api";
 
-export default function TotalRobberiesLoggedPolling({
-  className,
-}: {
-  className?: string;
-}) {
-  const { data, isLoading } = useQuery({
+export default function TotalRobberiesLoggedPolling() {
+  const { data } = useQuery({
     queryKey: ["robberies-total-logged"],
     queryFn: fetchTotalRobberiesLogged,
     refetchInterval: 60000,
     refetchIntervalInBackground: true,
   });
 
-  const displayValue = typeof data === "number" ? data.toLocaleString() : "0";
-
+  if (!data) return null;
   return (
-    <div
-      className={cn(
-        "border-border-card bg-secondary-bg inline-flex items-center gap-4 rounded-xl border px-4 py-3 shadow-sm",
-        className,
-      )}
-      aria-label="Total robberies logged"
-    >
-      <div className="bg-tertiary-bg text-primary-text flex h-10 w-10 items-center justify-center rounded-lg border border-white/5">
-        <Icon icon="material-symbols:money-bag-rounded" className="h-6 w-6" />
-      </div>
-      <div className="leading-tight">
-        <div className="text-secondary-text text-xs font-medium tracking-wide uppercase">
-          Total Logged
-        </div>
-        <div className="text-primary-text text-lg font-semibold tabular-nums">
-          {isLoading ? (
-            <span className="bg-quaternary-bg/70 inline-block h-5 w-28 animate-pulse rounded" />
-          ) : (
-            <span>{displayValue}</span>
-          )}
-        </div>
-      </div>
-    </div>
+    <span className="tabular-nums">
+      {data.toLocaleString()} robberies logged so far
+    </span>
   );
 }
