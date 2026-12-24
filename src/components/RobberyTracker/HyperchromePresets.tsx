@@ -20,11 +20,13 @@ export default function HyperchromePresets({
       </p>
       <div className="grid grid-cols-4 gap-x-1 gap-y-3 lg:grid-cols-8">
         {HYPERCHROMES.map(({ name, robbery, markers, hsl }) => {
-          const isActive = markers.every((marker) =>
+          // Any one of the robberies rewards this color.
+          const isActive = markers.some((marker) =>
             selectedTypes.includes(marker),
           );
           const isOnlySelection =
-            isActive && selectedTypes.length === markers.length;
+            selectedTypes.length === markers.length &&
+            markers.every((marker) => selectedTypes.includes(marker));
           const count = markers.reduce(
             (total, marker) => total + (typeCounts.get(marker) ?? 0),
             0,

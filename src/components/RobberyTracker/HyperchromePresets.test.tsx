@@ -47,7 +47,12 @@ test("a preset replaces the selection and clears it when clicked again", () => {
   expect(renderPresets(["TrainPassenger", "TrainCargo"]).active).toEqual([
     "HyperYellow",
   ]);
-  expect(renderPresets(["TrainCargo"]).active).toEqual([]);
+  for (const train of ["TrainCargo", "TrainPassenger"])
+    expect(renderPresets([train]).active).toEqual(["HyperYellow"]);
+
+  const mixed = renderPresets(["TrainCargo", "Bank"]);
+  mixed.preset("HyperYellow").props.onClick();
+  expect(mixed.changes).toEqual([["TrainCargo", "TrainPassenger"]]);
 
   const combo = renderPresets(["Jewelry", "PowerPlant"]);
   expect([...combo.active].sort()).toEqual(["HyperDiamond", "HyperPurple"]);
