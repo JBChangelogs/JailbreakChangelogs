@@ -1,16 +1,20 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import NumberFlow from "@number-flow/react";
 import { formatTime, TimeBlocks } from "@/components/Seasons/SeasonCountdown";
+import { Input } from "@/components/ui/input";
 import {
   DAILY_DROP,
   FINAL_PRICE,
+  getStardustPriceTime,
   getStardustSale,
+  parsePrice,
   SALE_DAYS,
   SALE_END,
+  START_PRICE,
   type SaleBonus,
 } from "@/utils/items/stardustSale";
 import {
@@ -25,6 +29,13 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
   hour: "numeric",
   minute: "2-digit",
 });
+
+const timeFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "medium",
+});
+
+const formatPrice = (price: number) => `$${price.toLocaleString("en-US")}`;
 
 const itemHref = ({ type, name }: NonNullable<SaleBonus["item"]>) =>
   `/item/${encodeURIComponent(type)}/${encodeURIComponent(name)}`;
@@ -74,6 +85,109 @@ function BonusTile({ bonus: { label, item } }: { bonus: SaleBonus }) {
       </div>
       {label}
     </Link>
+  );
+}
+
+function BonusGrid({ bonuses }: { bonuses: SaleBonus[] }) {
+  return (
+    <ul className="mt-2 grid grid-cols-2 gap-2">
+      {bonuses.map((bonus) => (
+        <li key={bonus.label}>
+          <BonusTile bonus={bonus} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SaleCalculator() {
+  const id = useId();
+  const [when, setWhen] = useState("");
+  const [price, setPrice] = useState("");
+  const [priceLeft, setPriceLeft] = useState(false);
+  const sale = when
+    ? getStardustSale(Math.floor(new Date(when).getTime() / 1000))
+    : null;
+  const priceTime = price ? getStardustPriceTime(parsePrice(price)) : null;
+
+  return (
+    <details className="mt-3">
+      <summary className="text-link hover:text-link-hover w-fit cursor-pointer text-sm font-medium">
+        Price calculator
+      </summary>
+      <div className="mt-2">
+        <label
+          htmlFor={`${id}-time`}
+          className="text-secondary-text text-sm font-medium"
+        >
+          Price at a date and time
+        </label>
+        <Input
+          id={`${id}-time`}
+          type="datetime-local"
+          value={when}
+          onChange={(e) => setWhen(e.target.value)}
+          className="mt-1"
+        />
+        {when &&
+          (sale ? (
+            <>
+              <p className="text-primary-text mt-1 text-sm font-semibold tabular-nums">
+                {formatPrice(sale.price)}
+                <span className="text-secondary-text font-normal">
+                  {" "}
+                  on day {sale.day}
+                </span>
+              </p>
+              <p className="text-secondary-text mt-2 text-sm">
+                {sale.bonuses.length > 0
+                  ? "Bonuses at that time"
+                  : "No bonuses at that time"}
+              </p>
+              {sale.bonuses.length > 0 && <BonusGrid bonuses={sale.bonuses} />}
+            </>
+          ) : (
+            <p className="text-secondary-text mt-1 text-sm">
+              Outside sale window
+            </p>
+          ))}
+      </div>
+      <div className="mt-3">
+        <label
+          htmlFor={`${id}-price`}
+          className="text-secondary-text text-sm font-medium"
+        >
+          When it reaches a price
+        </label>
+        <Input
+          id={`${id}-price`}
+          placeholder="3,000,000 or 3m"
+          autoComplete="off"
+          value={price}
+          onChange={(e) => {
+            setPrice(e.target.value);
+            setPriceLeft(false);
+          }}
+          onBlur={() => setPriceLeft(true)}
+          className="mt-1"
+        />
+        {priceTime !== null && (
+          <p className="text-primary-text mt-1 text-sm font-semibold">
+            {timeFormat.format(priceTime * 1000)}
+            <span className="text-secondary-text font-normal">
+              {" "}
+              (your local time)
+            </span>
+          </p>
+        )}
+        {price && priceTime === null && priceLeft && (
+          <p className="text-form-error mt-1 text-sm">
+            Enter a price between {formatPrice(FINAL_PRICE)} and{" "}
+            {formatPrice(START_PRICE)}
+          </p>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -165,15 +279,9 @@ export default function StardustSaleCard() {
           ": None"
         )}
       </h4>
-      {sale.bonuses.length > 0 && (
-        <ul className="mt-2 grid grid-cols-2 gap-2">
-          {sale.bonuses.map((bonus) => (
-            <li key={bonus.label}>
-              <BonusTile bonus={bonus} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {sale.bonuses.length > 0 && <BonusGrid bonuses={sale.bonuses} />}
+
+      <SaleCalculator />
 
       <details className="mt-3">
         <summary className="text-link hover:text-link-hover w-fit cursor-pointer text-sm font-medium">
