@@ -36,6 +36,7 @@ test("Stardust price drops by 750k a day in $10 steps and stops at the sale end"
   expect(getStardustSale(SALE_START + 5 * DAY - 2)?.price).toBe(1_250_020);
   expect(getStardustSale(SALE_END - 1)?.price).toBe(1_250_000);
   expect(getStardustSale(SALE_END)).toBeNull();
+  expect(getStardustSale(Number.NaN)).toBeNull();
 });
 
 test("Stardust bonuses end when the next day offers fewer, so days 3 and 4 share one deadline", () => {
@@ -57,4 +58,6 @@ test("Stardust price lookup returns the first second the price reaches a value",
   const time = getStardustPriceTime(4_673_240)!;
   expect(getStardustSale(time)?.price).toBe(4_673_240);
   expect(getStardustSale(time - 1)?.price).toBe(4_673_250);
+  expect(getStardustPriceTime(4_999_999)).toBe(SALE_START + 2);
+  expect(getStardustPriceTime(1_250_001)).toBe(SALE_START + 5 * DAY);
 });
