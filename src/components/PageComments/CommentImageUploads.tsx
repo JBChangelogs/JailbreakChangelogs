@@ -70,7 +70,13 @@ export function useCommentImages(
     [],
   );
 
-  const showUpgrade = (count: number) => {
+  const hasRoomFor = (added: number): boolean => {
+    const count = uploadsRef.current.length + added;
+    if (count <= limit) return true;
+    if (premiumType === 3) {
+      toast.info(`You can attach up to ${limit} images per comment.`);
+      return false;
+    }
     const requiredTier = getTierForImageCount(count);
     openModal({
       feature: "comment_images",
@@ -79,6 +85,7 @@ export function useCommentImages(
       currentLimit: limit,
       requiredLimit: getCommentImageLimit(requiredTier),
     });
+    return false;
   };
 
   const add = (files: File[]): boolean => {
@@ -87,13 +94,7 @@ export function useCommentImages(
       setLoginModal({ open: true });
       return false;
     }
-    const count = uploadsRef.current.length + files.length;
-    if (count > limit) {
-      if (premiumType === 3)
-        toast.info(`You can attach up to ${limit} images per comment.`);
-      else showUpgrade(count);
-      return false;
-    }
+    if (!hasRoomFor(files.length)) return false;
     for (const file of files) {
       try {
         validateMessageImage(file, premiumType);
@@ -139,7 +140,7 @@ export function useCommentImages(
     add,
     remove,
     clear,
-    showUpgrade,
+    hasRoomFor,
     dropProps: {
       onPaste: (event: React.ClipboardEvent) => {
         const files = Array.from(event.clipboardData.files);
@@ -229,7 +230,7 @@ export function CommentImageButton({
       <input
         ref={inputRef}
         type="file"
-        multiple={images.limit > 1}
+        multiple
         accept={MESSAGE_IMAGE_TYPES.join(",")}
         className="hidden"
         aria-label="Choose comment images"
@@ -247,13 +248,10 @@ export function CommentImageButton({
             size="sm"
             className="text-secondary-text hover:text-primary-text h-7 w-7 p-0"
             aria-label="Attach images"
-            disabled={
-              images.disabled ||
-              (images.limit > 0 && images.uploads.length >= images.limit)
-            }
-            onClick={() =>
-              images.limit ? inputRef.current?.click() : images.showUpgrade(1)
-            }
+            disabled={images.disabled}
+            onClick={() => {
+              if (images.hasRoomFor(1)) inputRef.current?.click();
+            }}
           >
             <Icon icon="heroicons:photo" className="h-4 w-4" />
           </Button>
