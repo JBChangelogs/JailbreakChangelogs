@@ -27,6 +27,7 @@ test("browse filters keep demand/trend collapsed and the shared range visible", 
   const markup = renderToStaticMarkup(
     <BrowseItemFilters
       advancedFilterGroups={advancedFilterGroups}
+      seasonFilterGroups={[]}
       filters={["favorites"]}
       minValue={1_000_000}
       maxValue={5_000_000}

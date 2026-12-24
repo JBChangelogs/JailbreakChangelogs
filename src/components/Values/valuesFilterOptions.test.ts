@@ -71,3 +71,37 @@ test("stale demand/trend keys are dropped once the API list loads", () => {
     ),
   ).toEqual(["name-rims", "favorites", "demand-low", "trend-stable"]);
 });
+
+test("specific seasons and All seasons replace each other; seasons stack", () => {
+  expect(isValidFilterSort("season-5")).toBe(true);
+  expect(isValidFilterSort("season-x")).toBe(false);
+  expect(
+    toggleFilterSort(
+      ["name-seasonal-items", "demand-high"],
+      "season-5",
+      "single",
+    ),
+  ).toEqual(["demand-high", "season-5"]);
+  expect(toggleFilterSort(["season-5"], "season-6", "single")).toEqual([
+    "season-5",
+    "season-6",
+  ]);
+  expect(
+    toggleFilterSort(
+      ["season-5", "name-rims", "season-6"],
+      "name-seasonal-items",
+      "multi",
+    ),
+  ).toEqual(["name-rims", "name-seasonal-items"]);
+  expect(
+    dropUnofferedFilters(
+      ["season-5", "season-99"],
+      [
+        {
+          label: "Season",
+          options: [{ value: "season-5", label: "Season 5" }],
+        },
+      ],
+    ),
+  ).toEqual(["season-5"]);
+});

@@ -35,6 +35,7 @@ import {
   getFilterSortsDisplayNames,
 } from "./valuesFilterOptions";
 import { AdvancedFilterChip } from "./AdvancedFilterChip";
+import { SeasonFilterChip } from "./SeasonFilterChip";
 import { trackFilterSortEvent } from "@/utils/analytics/rybbit";
 import { useRouter } from "nextjs-toploader/app";
 import { usePartialItemFields } from "@/hooks/usePartialItems";
@@ -70,6 +71,7 @@ interface ValuesSearchControlsProps {
     options: { value: string; label: string }[];
   }[];
   advancedFilterGroups: FilterGroup[];
+  seasonFilterGroups: FilterGroup[];
   rangeValue: number[];
   setRangeValue: (value: number[]) => void;
   setAppliedMinValue: (value: number) => void;
@@ -92,6 +94,7 @@ export default function ValuesSearchControls({
   setValueSort,
   valueSortGroups,
   advancedFilterGroups,
+  seasonFilterGroups,
   rangeValue,
   setRangeValue,
   setAppliedMinValue,
@@ -638,29 +641,45 @@ export default function ValuesSearchControls({
                   </div>
                 );
               })}
-            {chipFilterOptions.map((option) => (
-              <Button
-                key={option.value}
-                type="button"
-                size="sm"
-                variant={
-                  selectedFilterSorts.includes(option.value)
-                    ? "default"
-                    : "secondary"
-                }
-                onClick={() => {
-                  if (option.value === "favorites" && !isAuthenticated) {
-                    toast.info("Please log in to view your favorites");
-                    return;
+            {chipFilterOptions.map((option) =>
+              option.value === "name-seasonal-items" ? (
+                <SeasonFilterChip
+                  key={option.value}
+                  option={option}
+                  seasonFilterGroups={seasonFilterGroups}
+                  filters={selectedFilterSorts}
+                  onToggle={(value) => {
+                    onToggleFilterSort(value);
+                    trackFilterSortEvent("values", "filter", value);
+                  }}
+                />
+              ) : (
+                <Button
+                  key={option.value}
+                  type="button"
+                  size="sm"
+                  variant={
+                    selectedFilterSorts.includes(option.value)
+                      ? "default"
+                      : "secondary"
                   }
-                  onToggleFilterSort(option.value);
-                  trackFilterSortEvent("values", "filter", option.value);
-                }}
-              >
-                <Icon icon={option.icon} style={{ color: option.iconColor }} />
-                <span>{option.label}</span>
-              </Button>
-            ))}
+                  onClick={() => {
+                    if (option.value === "favorites" && !isAuthenticated) {
+                      toast.info("Please log in to view your favorites");
+                      return;
+                    }
+                    onToggleFilterSort(option.value);
+                    trackFilterSortEvent("values", "filter", option.value);
+                  }}
+                >
+                  <Icon
+                    icon={option.icon}
+                    style={{ color: option.iconColor }}
+                  />
+                  <span>{option.label}</span>
+                </Button>
+              ),
+            )}
           </div>
 
           {/* Advanced Filters: Demand and Trend */}

@@ -49,10 +49,14 @@ import {
   filterGroups,
   filterOptions,
   getFilterSortsButtonLabel,
+  toggleFilterSort as toggleFilter,
   getServerFilters,
 } from "@/components/Values/valuesFilterOptions";
 import { useItemSortGroups } from "@/hooks/useItemSortGroups";
-import { useAdvancedFilterGroups } from "@/hooks/useAdvancedFilterGroups";
+import {
+  useAdvancedFilterGroups,
+  useSeasonFilterGroups,
+} from "@/hooks/useAdvancedFilterGroups";
 import {
   getTradeItemDetailHref,
   getTradeItemImagePath,
@@ -260,6 +264,7 @@ export default function TradeItemPickerV2({
   const [valueSort, setValueSort] = useState<ValueSort>("cash-desc");
   const valueSortGroups = useItemSortGroups();
   const advancedFilterGroups = useAdvancedFilterGroups();
+  const seasonFilterGroups = useSeasonFilterGroups();
   const valueSortOptions = useMemo(
     () => valueSortGroups.flatMap((group) => group.options),
     [valueSortGroups],
@@ -828,12 +833,11 @@ export default function TradeItemPickerV2({
 
         <BrowseItemFilters
           advancedFilterGroups={advancedFilterGroups}
+          seasonFilterGroups={seasonFilterGroups}
           filters={extraFilters}
           onToggle={(filter) => {
             setExtraFilters((current) =>
-              current.includes(filter)
-                ? current.filter((entry) => entry !== filter)
-                : [...current, filter],
+              toggleFilter(current, filter, "multi"),
             );
             setPage(1);
           }}

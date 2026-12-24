@@ -94,16 +94,21 @@ export const filterOptions = [
   ...chipFilterOptions,
 ];
 
+export function isSeasonFilter(value: string): value is `season-${number}` {
+  return /^season-\d+$/.test(value);
+}
+
 const localFilterValues = new Set<string>(
   filterOptions.map((option) => option.value),
 );
 
-// Demand/trend options load from the API after URL/saved filters are restored,
+// Demand/trend/season options load from the API after URL/saved filters are restored,
 // so accept their key shape here and let the API reject unknown values.
 export function isValidFilterSort(value: string): value is FilterSort {
   return (
     localFilterValues.has(value) ||
-    /^(demand|trend)-[a-z]+(-[a-z]+)*$/.test(value)
+    /^(demand|trend)-[a-z]+(-[a-z]+)*$/.test(value) ||
+    isSeasonFilter(value)
   );
 }
 
@@ -122,6 +127,10 @@ export function toggleFilterSort(
   if (prev.includes(value)) return prev.filter((v) => v !== value);
   if (mode === "single" && typeFilterValues.has(value))
     return [...prev.filter((v) => !typeFilterValues.has(v)), value];
+  if (isSeasonFilter(value))
+    return [...prev.filter((v) => v !== "name-seasonal-items"), value];
+  if (value === "name-seasonal-items")
+    return [...prev.filter((v) => !isSeasonFilter(v)), value];
   return [...prev, value];
 }
 
@@ -131,7 +140,7 @@ export function keepSingleTypeFilter(prev: FilterSort[]): FilterSort[] {
   return prev.filter((v) => !typeFilterValues.has(v) || v === lastType);
 }
 
-// Saved/URL demand & trend keys are accepted by shape before /filters loads;
+// Saved/URL demand, trend & season keys are accepted by shape before /filters loads;
 // once it has, drop any the API no longer offers so the items request doesn't
 // fail with invalid_filter. Other keys are validated locally and kept.
 export function dropUnofferedFilters(
@@ -142,7 +151,7 @@ export function dropUnofferedFilters(
     groups.flatMap((group) => group.options.map((option) => option.value)),
   );
   return prev.filter(
-    (value) => !/^(demand|trend)-/.test(value) || offered.has(value),
+    (value) => !/^(demand|trend|season)-/.test(value) || offered.has(value),
   );
 }
 
@@ -181,11 +190,21 @@ function getFilterDisplayName(filterSort: string): string {
     );
   }
 
+  if (isSeasonFilter(filterSort))
+    return filterSort.replace("season-", "Season ");
+
   return filterSort
     .replace("name-", "")
     .replace("-items", "")
     .replace(/-/g, " ")
     .toLowerCase();
+}
+
+export function getSeasonChipLabel(values: FilterSort[]): string {
+  const seasons = values.filter(isSeasonFilter);
+  if (seasons.length === 0) return "Seasonal";
+  if (seasons.length === 1) return getFilterDisplayName(seasons[0]);
+  return `${seasons.length} Seasons`;
 }
 
 // Short label for the filter dropdown trigger button (space-constrained)

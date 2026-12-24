@@ -154,7 +154,10 @@ function harness(startPage = 1) {
         if (name === "@/hooks/useItemSortGroups")
           return { useItemSortGroups: () => [] };
         if (name === "@/hooks/useAdvancedFilterGroups")
-          return { useAdvancedFilterGroups: () => [] };
+          return {
+            useAdvancedFilterGroups: () => [],
+            useSeasonFilterGroups: () => [],
+          };
         if (name === "./valuesFilterOptions")
           return {
             dropUnofferedFilters,

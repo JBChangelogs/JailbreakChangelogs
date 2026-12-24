@@ -76,6 +76,21 @@ describe("combined value page filters", () => {
     expect(filtered.map((entry) => entry.id)).toEqual([2, 3, 4]);
   });
 
+  test("specific seasons OR together and AND with other groups", () => {
+    const items = [
+      { ...item(1, "Vehicle", "High"), season: 5 },
+      { ...item(2, "Vehicle", "High"), season: 6 },
+      { ...item(3, "Rim", "High"), season: 5 },
+      { ...item(4, "Vehicle", "High"), season: 7 },
+      item(5, "Vehicle", "High"),
+    ];
+    expect(
+      filterByTypes(items, ["season-5", "season-6", "name-vehicles"]).map(
+        (entry) => entry.id,
+      ),
+    ).toEqual([1, 2]);
+  });
+
   test("favorites still respect category and demand filters", () => {
     const items = [
       item(1, "Vehicle", "High"),

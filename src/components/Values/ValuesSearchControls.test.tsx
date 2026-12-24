@@ -106,6 +106,7 @@ test("grouped filter summaries stay visible, open the panel, and clear only thei
     setValueSort: () => {},
     valueSortGroups: [],
     advancedFilterGroups,
+    seasonFilterGroups: [],
     rangeValue: [0, 50_000_000],
     setRangeValue: () => {},
     setAppliedMinValue: () => {},

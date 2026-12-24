@@ -9,6 +9,7 @@ import {
   ValueRangeFilter,
 } from "@/components/Values/ValueRangeFilter";
 import { AdvancedFilterChip } from "@/components/Values/AdvancedFilterChip";
+import { SeasonFilterChip } from "@/components/Values/SeasonFilterChip";
 import {
   chipFilterOptions,
   type FilterGroup,
@@ -16,6 +17,7 @@ import {
 
 export function BrowseItemFilters({
   advancedFilterGroups,
+  seasonFilterGroups,
   filters,
   onToggle,
   onClear,
@@ -24,6 +26,7 @@ export function BrowseItemFilters({
   onRangeChange,
 }: {
   advancedFilterGroups: FilterGroup[];
+  seasonFilterGroups: FilterGroup[];
   filters: FilterSort[];
   onToggle: (filter: FilterSort) => void;
   onClear: () => void;
@@ -54,19 +57,31 @@ export function BrowseItemFilters({
         </Button>
         {chipFilterOptions
           .filter((option) => option.value !== "name-untradeable-items")
-          .map((option) => (
-            <Button
-              key={option.value}
-              type="button"
-              size="sm"
-              variant={filters.includes(option.value) ? "default" : "secondary"}
-              aria-pressed={filters.includes(option.value)}
-              onClick={() => onToggle(option.value)}
-            >
-              <Icon icon={option.icon} style={{ color: option.iconColor }} />
-              {option.label}
-            </Button>
-          ))}
+          .map((option) =>
+            option.value === "name-seasonal-items" ? (
+              <SeasonFilterChip
+                key={option.value}
+                option={option}
+                seasonFilterGroups={seasonFilterGroups}
+                filters={filters}
+                onToggle={onToggle}
+              />
+            ) : (
+              <Button
+                key={option.value}
+                type="button"
+                size="sm"
+                variant={
+                  filters.includes(option.value) ? "default" : "secondary"
+                }
+                aria-pressed={filters.includes(option.value)}
+                onClick={() => onToggle(option.value)}
+              >
+                <Icon icon={option.icon} style={{ color: option.iconColor }} />
+                {option.label}
+              </Button>
+            ),
+          )}
         {active && (
           <Button type="button" size="sm" variant="ghost" onClick={onClear}>
             Clear filters

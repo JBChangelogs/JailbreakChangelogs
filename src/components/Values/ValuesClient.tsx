@@ -47,7 +47,10 @@ import {
 import NitroInlineVideoPlayer from "@/components/Ads/NitroInlineVideoPlayer";
 import { useSearchTracking } from "@/hooks/useSearchTracking";
 import { useItemSortGroups } from "@/hooks/useItemSortGroups";
-import { useAdvancedFilterGroups } from "@/hooks/useAdvancedFilterGroups";
+import {
+  useAdvancedFilterGroups,
+  useSeasonFilterGroups,
+} from "@/hooks/useAdvancedFilterGroups";
 import RelatedValuePages from "./RelatedValuePages";
 import LatestItemUpdate, { LatestItemUpdateSkeleton } from "./LatestItemUpdate";
 
@@ -91,6 +94,7 @@ export default function ValuesClient() {
 
   const valueSortGroups = useItemSortGroups();
   const advancedFilterGroups = useAdvancedFilterGroups();
+  const seasonFilterGroups = useSeasonFilterGroups();
   const valueSortOptions = useMemo(
     () => valueSortGroups.flatMap((group) => group.options),
     [valueSortGroups],
@@ -226,17 +230,25 @@ export default function ValuesClient() {
     };
   }, [persistFilterSorts]);
 
-  // Once /filters loads, drop saved demand/trend keys it no longer offers.
+  // Once /filters loads, drop saved demand/trend/season keys it no longer offers.
   useEffect(() => {
     if (advancedFilterGroups.length === 0) return;
     setSelectedFilterSortsState((prev) => {
-      const next = dropUnofferedFilters(prev, advancedFilterGroups);
+      const next = dropUnofferedFilters(prev, [
+        ...advancedFilterGroups,
+        ...seasonFilterGroups,
+      ]);
       if (next.length === prev.length) return prev;
       persistFilterSorts(next);
       publishFilterSorts(next);
       return next;
     });
-  }, [advancedFilterGroups, persistFilterSorts, publishFilterSorts]);
+  }, [
+    advancedFilterGroups,
+    seasonFilterGroups,
+    persistFilterSorts,
+    publishFilterSorts,
+  ]);
 
   const handleToggleFilterSort = useCallback(
     (value: FilterSort) => {
@@ -574,6 +586,7 @@ export default function ValuesClient() {
         setValueSort={setValueSort}
         valueSortGroups={valueSortGroups}
         advancedFilterGroups={advancedFilterGroups}
+        seasonFilterGroups={seasonFilterGroups}
         rangeValue={rangeValue}
         setRangeValue={setRangeValue}
         setAppliedMinValue={setAppliedMinValue}

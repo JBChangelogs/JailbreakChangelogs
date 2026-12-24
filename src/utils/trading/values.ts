@@ -441,7 +441,7 @@ const matchesFilterSort = (
           normalizeValueText(trendValueMap[filterSort]),
       );
     default:
-      return false;
+      return item.season != null && filterSort === `season-${item.season}`;
   }
 };
 
@@ -492,6 +492,9 @@ export const filterByTypes = <T extends FilterableItem>(
   const hasFavorites = filterSorts.includes("favorites");
   const dimensionFilters = FILTER_DIMENSIONS.map((dimension) =>
     filterSorts.filter((filterSort) => dimension.includes(filterSort)),
+  );
+  dimensionFilters.push(
+    filterSorts.filter((filterSort) => filterSort.startsWith("season-")),
   );
   const classifiedFilters = new Set(dimensionFilters.flat());
   const typeFilters = filterSorts.filter(

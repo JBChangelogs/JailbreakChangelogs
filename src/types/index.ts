@@ -30,6 +30,7 @@ export type FilterSort =
   | "name-horns"
   | "name-weapon-skins"
   | "favorites"
+  | `season-${number}`
   | "demand-close-to-none"
   | "demand-very-low"
   | "demand-low"
