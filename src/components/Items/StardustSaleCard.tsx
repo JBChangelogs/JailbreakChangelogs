@@ -4,8 +4,24 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import NumberFlow from "@number-flow/react";
+import { format, startOfDay } from "date-fns";
 import { formatTime, TimeBlocks } from "@/components/Seasons/SeasonCountdown";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Icon } from "@/components/ui/IconWrapper";
 import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   DAILY_DROP,
   FINAL_PRICE,
@@ -14,6 +30,7 @@ import {
   parsePrice,
   SALE_DAYS,
   SALE_END,
+  SALE_START,
   START_PRICE,
   type SaleBonus,
 } from "@/utils/items/stardustSale";
@@ -100,13 +117,74 @@ function BonusGrid({ bonuses }: { bonuses: SaleBonus[] }) {
   );
 }
 
+const fieldClassName =
+  "border-border-card bg-tertiary-bg text-primary-text hover:border-border-focus focus-visible:border-button-info hover:bg-tertiary-bg! active:bg-tertiary-bg! h-10 w-full justify-between rounded-lg border px-3 text-sm font-normal";
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+function TimeSelect({
+  label,
+  count,
+  value,
+  onChange,
+}: {
+  label: string;
+  count: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <div className="min-w-0 flex-1">
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label={label}
+            className={`${fieldClassName} tabular-nums`}
+          >
+            {pad(value)}
+            <Icon icon="heroicons:chevron-down" />
+          </Button>
+        </DropdownMenuTrigger>
+      </div>
+      <DropdownMenuContent
+        align="start"
+        className="max-h-64 w-(--radix-popper-anchor-width) min-w-(--radix-popper-anchor-width)"
+      >
+        <DropdownMenuRadioGroup
+          value={String(value)}
+          onValueChange={(next) => onChange(Number(next))}
+        >
+          {Array.from({ length: count }, (_, option) => (
+            <DropdownMenuRadioItem
+              key={option}
+              value={String(option)}
+              className="tabular-nums"
+            >
+              {pad(option)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function SaleCalculator() {
   const id = useId();
-  const [when, setWhen] = useState("");
+  const [date, setDate] = useState<Date>();
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [hour, setHour] = useState(() => new Date().getHours());
+  const [minute, setMinute] = useState(() => new Date().getMinutes());
   const [price, setPrice] = useState("");
   const [priceLeft, setPriceLeft] = useState(false);
-  const sale = when
-    ? getStardustSale(Math.floor(new Date(when).getTime() / 1000))
+  const firstDay = startOfDay(SALE_START * 1000);
+  const lastDay = startOfDay((SALE_END - 1) * 1000);
+  const sale = date
+    ? getStardustSale(
+        Math.floor(new Date(date).setHours(hour, minute, 0, 0) / 1000),
+      )
     : null;
   const priceTime = price ? getStardustPriceTime(parsePrice(price)) : null;
 
@@ -122,14 +200,62 @@ function SaleCalculator() {
         >
           Price at a date and time
         </label>
-        <Input
-          id={`${id}-time`}
-          type="datetime-local"
-          value={when}
-          onChange={(e) => setWhen(e.target.value)}
-          className="mt-1"
-        />
-        {when &&
+        <div className="mt-1 flex flex-wrap gap-2">
+          <div className="min-w-44 flex-[2_1_11rem]">
+            <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  id={`${id}-time`}
+                  type="button"
+                  variant="ghost"
+                  className={fieldClassName}
+                >
+                  <span className={date ? undefined : "text-secondary-text"}>
+                    {date ? format(date, "PPP") : "Pick a date"}
+                  </span>
+                  <Icon icon="heroicons:chevron-down" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                collisionPadding={16}
+                className="border-border-card bg-secondary-bg w-auto p-0"
+              >
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  defaultMonth={date ?? firstDay}
+                  startMonth={firstDay}
+                  endMonth={lastDay}
+                  onSelect={(next) => {
+                    setDate(next);
+                    setIsDatePickerOpen(false);
+                  }}
+                  disabled={(day) => day < firstDay || day > lastDay}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+          <div className="flex flex-[1_1_9rem] items-center gap-1">
+            <TimeSelect
+              label="Hour"
+              count={24}
+              value={hour}
+              onChange={setHour}
+            />
+            <span aria-hidden="true" className="text-secondary-text text-sm">
+              :
+            </span>
+            <TimeSelect
+              label="Minute"
+              count={60}
+              value={minute}
+              onChange={setMinute}
+            />
+          </div>
+        </div>
+        {date &&
           (sale ? (
             <>
               <p className="text-primary-text mt-1 text-sm font-semibold tabular-nums">
@@ -162,6 +288,7 @@ function SaleCalculator() {
         <Input
           id={`${id}-price`}
           placeholder="3,000,000 or 3m"
+          inputMode="decimal"
           autoComplete="off"
           value={price}
           onChange={(e) => {
