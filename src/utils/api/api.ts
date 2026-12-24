@@ -1185,6 +1185,23 @@ export async function fetchMostDuplicatedItems(): Promise<DuplicatedItem[]> {
 export interface ItemHoarder {
   user_id: string;
   count: number;
+  percent_of_copies: number;
+  percent_of_circulation: number;
+}
+
+export interface ItemHoarderSupply {
+  hoarder_count: number;
+  copies_held: number;
+  percent_of_copies_held: number;
+  percent_of_circulation_held: number;
+  circulation: number;
+  total_copies: number;
+  computed_at: number;
+}
+
+export interface ItemHoardersResponse {
+  supply: ItemHoarderSupply | null;
+  hoarders: ItemHoarder[];
 }
 
 export async function fetchSeasonsList() {
