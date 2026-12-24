@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  getStardustPaidPrice,
   getStardustPriceTime,
   getStardustSale,
   parsePrice,
@@ -61,6 +62,14 @@ test("Stardust price lookup returns the first second the price reaches a value",
   expect(getStardustSale(time - 1)?.price).toBe(4_673_250);
   expect(getStardustPriceTime(4_999_999)).toBe(SALE_START + 2);
   expect(getStardustPriceTime(1_250_001)).toBe(SALE_START + 5 * DAY);
+});
+
+test("Stardust paid price is full price before the sale start and unknown without a sale time", () => {
+  expect(getStardustPaidPrice(1797958428)).toBe(5_000_000);
+  expect(getStardustPaidPrice(SALE_START + DAY)).toBe(4_250_000);
+  expect(getStardustPaidPrice(SALE_END)).toBeUndefined();
+  expect(getStardustPaidPrice(undefined)).toBeUndefined();
+  expect(getStardustPaidPrice(0)).toBeUndefined();
 });
 
 test("Stardust price input accepts commas, a dollar sign and m or k", () => {

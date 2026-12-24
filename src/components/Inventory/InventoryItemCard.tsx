@@ -16,6 +16,10 @@ import { Button } from "@/components/ui/button";
 import { VerifiedBadgeIcon } from "@/components/Icons/VerifiedBadgeIcon";
 import { isSeasonalItem, unlockLevel } from "@/utils/items/season";
 import {
+  getStardustPaidPrice,
+  STARDUST_ITEM_ID,
+} from "@/utils/items/stardustSale";
+import {
   formatUnlockLevelBadge,
   formatUnlockRequirementsTooltip,
   hasUnlockLevel,
@@ -63,6 +67,10 @@ export default function InventoryItemCard({
   const createdAt = item.info.find(
     (info) => info.title === "Created At",
   )?.value;
+  const paidPrice =
+    item.item_id === STARDUST_ITEM_ID && !isMissingItem
+      ? getStardustPaidPrice(item.history?.[0]?.TradeTime)
+      : undefined;
   const displayedSeason = itemData?.season ?? undefined;
   const displayedLevel = unlockLevel(itemData?.level);
   const isSeasonal = isSeasonalItem(itemData);
@@ -125,6 +133,16 @@ export default function InventoryItemCard({
               </div>
             </TooltipTrigger>
             <TooltipContent>{requirementsTooltipText}</TooltipContent>
+          </Tooltip>
+        )}
+        {paidPrice && (
+          <Tooltip delayDuration={400}>
+            <TooltipTrigger asChild>
+              <span className="bg-button-info text-form-button-text absolute bottom-2 left-2 z-10 inline-flex h-6 cursor-help items-center rounded-md px-2 text-xs leading-none font-bold">
+                Paid ${paidPrice.toLocaleString("en-US")}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>Estimated from when they got it</TooltipContent>
           </Tooltip>
         )}
       </InventoryItemAppearance>

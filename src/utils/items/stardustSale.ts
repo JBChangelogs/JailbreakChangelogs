@@ -62,6 +62,11 @@ export function getStardustSale(now: number) {
   };
 }
 
+export function getStardustPaidPrice(boughtAt?: number) {
+  if (!boughtAt) return undefined;
+  return getStardustSale(Math.max(boughtAt, SALE_START))?.price;
+}
+
 export function getStardustPriceTime(price: number) {
   if (!(price >= FINAL_PRICE && price <= START_PRICE)) return null;
   const drop = Math.ceil((START_PRICE - price) / 10) * 10;
