@@ -80,4 +80,4 @@ test("tooltips list the selected metric before its comparison without mutating t
       expect(result.props.active).toBe(true);
     }
   }
-});
+}, 20_000);

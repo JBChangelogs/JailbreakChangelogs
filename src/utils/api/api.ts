@@ -2618,6 +2618,50 @@ export async function disableEmailNotifications(): Promise<{
   return { ok: response.ok, status: response.status, data };
 }
 
+export async function fetchDiscordNotificationStatus(): Promise<{
+  enabled: boolean;
+}> {
+  const { url, headers } = buildApiFetchRequest(
+    PUBLIC_API_URL!,
+    "/v2/notifications/discord",
+  );
+  const response = await fetch(url, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+    headers,
+  });
+  if (!response.ok)
+    throw new Error(
+      `Failed to fetch Discord notification status: ${response.status}`,
+    );
+  return response.json();
+}
+
+export async function setDiscordNotifications(enabled: boolean): Promise<{
+  ok: boolean;
+  status: number;
+  data: {
+    success?: boolean;
+    enabled?: boolean;
+    message?: string;
+    detail?: string;
+  };
+}> {
+  const { url, headers } = buildApiFetchRequest(
+    PUBLIC_API_URL!,
+    "/v2/notifications/discord",
+  );
+  const response = await fetch(url, {
+    method: enabled ? "PUT" : "DELETE",
+    credentials: "include",
+    headers,
+    cache: "no-store",
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data };
+}
+
 export async function unlinkEmail(): Promise<{
   ok: boolean;
   status: number;
