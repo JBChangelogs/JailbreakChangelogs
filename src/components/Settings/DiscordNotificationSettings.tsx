@@ -75,17 +75,11 @@ export function DiscordNotificationSettings({ userId }: { userId: string }) {
       action={
         <Switch
           aria-label="Discord DMs"
-          aria-describedby="discord-dm-note"
           checked={status.data?.enabled === true}
           onCheckedChange={handleToggle}
           disabled={saving || status.isPending || status.isError}
         />
       }
-    >
-      <p id="discord-dm-note" className="text-tertiary-text mt-2 text-xs">
-        Allow DMs from the Jailbreak Changelogs bot, or from members of a server
-        you share with it. If your DMs are closed, the bot turns this off.
-      </p>
-    </SettingRow>
+    />
   );
 }
