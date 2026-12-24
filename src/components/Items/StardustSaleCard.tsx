@@ -8,13 +8,6 @@ import { format, startOfDay } from "date-fns";
 import { formatTime, TimeBlocks } from "@/components/Seasons/SeasonCountdown";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Input } from "@/components/ui/input";
 import {
@@ -120,72 +113,22 @@ function BonusGrid({ bonuses }: { bonuses: SaleBonus[] }) {
 const fieldClassName =
   "border-border-card bg-tertiary-bg text-primary-text hover:border-border-focus focus-visible:border-button-info hover:bg-tertiary-bg! active:bg-tertiary-bg! h-10 w-full justify-between rounded-lg border px-3 text-sm font-normal";
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
-function TimeSelect({
-  label,
-  count,
-  value,
-  onChange,
-}: {
-  label: string;
-  count: number;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <DropdownMenu>
-      <div className="min-w-0 flex-1">
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            aria-label={`${label} ${pad(value)}`}
-            className={`${fieldClassName} tabular-nums`}
-          >
-            {pad(value)}
-            <Icon icon="heroicons:chevron-down" />
-          </Button>
-        </DropdownMenuTrigger>
-      </div>
-      <DropdownMenuContent
-        align="start"
-        className="max-h-64 w-(--radix-popper-anchor-width) min-w-(--radix-popper-anchor-width)"
-      >
-        <DropdownMenuRadioGroup
-          value={String(value)}
-          onValueChange={(next) => onChange(Number(next))}
-        >
-          {Array.from({ length: count }, (_, option) => (
-            <DropdownMenuRadioItem
-              key={option}
-              value={String(option)}
-              className="tabular-nums"
-            >
-              {pad(option)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 function SaleCalculator() {
   const id = useId();
   const [date, setDate] = useState<Date>();
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
-  const [hour, setHour] = useState(() => new Date().getHours());
-  const [minute, setMinute] = useState(() => new Date().getMinutes());
+  const [time, setTime] = useState(() => format(new Date(), "HH:mm"));
   const [price, setPrice] = useState("");
   const [priceLeft, setPriceLeft] = useState(false);
   const firstDay = startOfDay(SALE_START * 1000);
   const lastDay = startOfDay((SALE_END - 1) * 1000);
-  const sale = date
-    ? getStardustSale(
-        Math.floor(new Date(date).setHours(hour, minute, 0, 0) / 1000),
-      )
-    : null;
+  const [hour = 0, minute = 0] = time.split(":").map(Number);
+  const sale =
+    date && time
+      ? getStardustSale(
+          Math.floor(new Date(date).setHours(hour, minute, 0, 0) / 1000),
+        )
+      : null;
   const priceTime = price ? getStardustPriceTime(parsePrice(price)) : null;
 
   return (
@@ -228,6 +171,7 @@ function SaleCalculator() {
               >
                 <Calendar
                   mode="single"
+                  required
                   selected={date}
                   defaultMonth={date ?? firstDay}
                   startMonth={firstDay}
@@ -242,25 +186,16 @@ function SaleCalculator() {
               </PopoverContent>
             </Popover>
           </div>
-          <div className="flex flex-[1_1_9rem] items-center gap-1">
-            <TimeSelect
-              label="Hour"
-              count={24}
-              value={hour}
-              onChange={setHour}
-            />
-            <span aria-hidden="true" className="text-secondary-text text-sm">
-              :
-            </span>
-            <TimeSelect
-              label="Minute"
-              count={60}
-              value={minute}
-              onChange={setMinute}
-            />
-          </div>
+          <Input
+            type="time"
+            aria-label="Time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            className="flex-[1_1_9rem] appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+          />
         </div>
         {date &&
+          time &&
           (sale ? (
             <>
               <p className="text-primary-text mt-1 text-sm font-semibold tabular-nums">
