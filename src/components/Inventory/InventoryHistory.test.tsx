@@ -38,6 +38,8 @@ interface Node {
     data?: { cash_value?: string | null };
     isDuped?: boolean;
     userId?: string;
+    itemId?: number;
+    boughtAt?: number;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     datePickerOpen?: boolean;
@@ -191,6 +193,8 @@ function setup(
               data: [{ id: 341, cash_value: "28m" }],
             }),
           };
+        if (id.endsWith("/StardustPurchaseBadge"))
+          return { default: "purchase-badge" };
         if (id === "./InventoryItemAppearance")
           return { default: "item-appearance" };
         if (id === "./InventoryListControls")
@@ -842,4 +846,46 @@ test("loading, failed and empty scan history leave dates disabled with clear sta
     );
     if (queryState.isError) expect(content(view)).toContain("Try again");
   }
+});
+
+test("purchase estimates use only gap-free original acquisitions, never held-since or transfer times", async () => {
+  const { runner, respond, select } = setup();
+  const page = runner();
+  select(page.render(), "2026-12-23");
+  page.render();
+  const origin = {
+    from_user_id: null,
+    to_user_id: "123",
+    trade_time: 1797966617,
+    gap: false,
+  };
+  await respond(0, {
+    as_of: 1798083989,
+    items: [
+      { ...item, item_id: "origin", catalog_item_id: 981, history: [origin] },
+      {
+        ...item,
+        item_id: "transfer",
+        catalog_item_id: 981,
+        history: [{ ...origin, from_user_id: "456" }],
+      },
+      {
+        ...item,
+        item_id: "gap",
+        catalog_item_id: 981,
+        history: [{ ...origin, gap: true }],
+      },
+      { ...item, item_id: "missing", catalog_item_id: 981, history: [] },
+    ],
+  });
+  const badges = nodes(page.render()).filter(
+    (node) => node.type === "purchase-badge",
+  );
+  expect(badges.map((node) => node.props.boughtAt)).toEqual([
+    1797966617,
+    undefined,
+    undefined,
+    undefined,
+  ]);
+  expect(badges.every((node) => node.props.itemId === 981)).toBe(true);
 });

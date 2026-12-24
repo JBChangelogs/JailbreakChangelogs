@@ -89,7 +89,11 @@ test("card actions pass the original owner to the shared check and preserve hist
   );
   const item = {
     id: "instance&1",
-    item_id: 49,
+    item_id: 981,
+    history: [
+      { UserId: 123, TradeTime: 1797966617 },
+      { UserId: 456, TradeTime: 1798053017 },
+    ],
     title: "Spinner",
     categoryTitle: "Rim",
     info: [{ title: "Original Owner", value: "123" }],
@@ -123,6 +127,11 @@ test("card actions pass the original owner to the shared check and preserve hist
     "Run a check or compare ownership histories to review this record.",
   );
   const elements = flatten(card);
+  const purchaseBadge = elements.find(
+    (element) => element.type === "@/components/Items/StardustPurchaseBadge",
+  )!;
+  expect(purchaseBadge.props.itemId).toBe(981);
+  expect(purchaseBadge.props.boughtAt).toBe(1797966617);
   expect(elements.find((element) => element.type === "a")?.props.href).toBe(
     "https://www.roblox.com/users/123/profile",
   );

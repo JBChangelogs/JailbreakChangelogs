@@ -18,6 +18,7 @@ import {
 import { Icon } from "@/components/ui/IconWrapper";
 import InventoryItemsSkeleton from "./InventoryItemsSkeleton";
 import InventoryHistoryTip from "./InventoryHistoryTip";
+import StardustPurchaseBadge from "@/components/Items/StardustPurchaseBadge";
 import InventoryItemAppearance from "./InventoryItemAppearance";
 import InventoryMarketSummary from "./InventoryMarketSummary";
 import { useInventoryScanHistory } from "@/hooks/useInventoryScanHistory";
@@ -538,7 +539,17 @@ export default function InventoryHistory({
                         <InventoryItemAppearance
                           title={item.title}
                           categoryTitle={item.category_title}
-                        />
+                        >
+                          <StardustPurchaseBadge
+                            itemId={item.catalog_item_id}
+                            boughtAt={
+                              item.history[0]?.from_user_id === null &&
+                              !item.history[0].gap
+                                ? item.history[0].trade_time
+                                : undefined
+                            }
+                          />
+                        </InventoryItemAppearance>
                         <InventoryMarketSummary
                           data={catalogById.get(item.catalog_item_id)}
                           isDuped={item.is_duplicated}

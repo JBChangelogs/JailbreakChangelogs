@@ -36,6 +36,7 @@ import {
 import { bangers } from "@/app/fonts";
 import ItemSignatures from "@/components/Items/ItemSignatures";
 import { formatMonthDayYear } from "@/utils/helpers/timestamp";
+import StardustPurchaseBadge from "@/components/Items/StardustPurchaseBadge";
 import InventoryMarketSummary from "@/components/Inventory/InventoryMarketSummary";
 import { Button } from "@/components/ui/button";
 
@@ -219,6 +220,12 @@ export default function OGItemCard({
             onError={handleImageError}
           />
         )}
+        <StardustPurchaseBadge
+          itemId={item.item_id}
+          boughtAt={
+            Array.isArray(item.history) ? item.history[0]?.TradeTime : undefined
+          }
+        />
         <ItemSignatures signs={item.Sign} />
       </div>
 

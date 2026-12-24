@@ -184,6 +184,8 @@ for (const cardPath of ["./InventoryItemCard.tsx", "../OG/OGItemCard.tsx"]) {
           if (name === "@/components/ui/button") return { Button: "button" };
           if (name.endsWith("/InventoryMarketSummary"))
             return { default: "market-summary" };
+          if (name.endsWith("/StardustPurchaseBadge"))
+            return { default: "purchase-badge" };
           if (name === "next/image") return { default: "image" };
           if (name === "next/link") return { default: "link" };
           if (name === "@/app/fonts") return { bangers: { className: "" } };
@@ -201,6 +203,8 @@ for (const cardPath of ["./InventoryItemCard.tsx", "../OG/OGItemCard.tsx"]) {
     }
     const item = {
       id: "copy",
+      item_id: 981,
+      history: [{ UserId: 123, TradeTime: 1797966617 }],
       title: "Roadster",
       categoryTitle: "Vehicle",
       info: [
@@ -221,6 +225,28 @@ for (const cardPath of ["./InventoryItemCard.tsx", "../OG/OGItemCard.tsx"]) {
       onCardClick: (selected: unknown) => opened.push(selected),
     };
     let view = descendants(exports.default(props));
+    expect(
+      view.find((node) => node.type === "purchase-badge")!.props.boughtAt,
+    ).toBe(1797966617);
+    expect(
+      view.find((node) => node.type === "purchase-badge")!.props.itemId,
+    ).toBe(981);
+    if (cardPath === "./InventoryItemCard.tsx") {
+      expect(
+        descendants(
+          exports.default({ ...props, item: { ...item, id: "missing-981" } }),
+        ).some((node) => node.type === "purchase-badge"),
+      ).toBe(false);
+    } else {
+      expect(
+        descendants(
+          exports.default({
+            ...props,
+            item: { ...item, history: "unavailable" },
+          }),
+        ).find((node) => node.type === "purchase-badge")!.props.boughtAt,
+      ).toBeUndefined();
+    }
     if (cardPath === "./InventoryItemCard.tsx") {
       expect(
         view.find((node) => node.type === "market-summary")!.props.isDuped,

@@ -38,6 +38,7 @@ import {
 
 import { bangers } from "@/app/fonts";
 import ItemSignatures from "@/components/Items/ItemSignatures";
+import StardustPurchaseBadge from "@/components/Items/StardustPurchaseBadge";
 import InventoryMarketSummary from "@/components/Inventory/InventoryMarketSummary";
 import { formatMonthDayYear } from "@/utils/helpers/timestamp";
 
@@ -226,6 +227,12 @@ export default function DupeItemCard({
             onError={handleImageError}
           />
         )}
+        <StardustPurchaseBadge
+          itemId={item.item_id}
+          boughtAt={
+            Array.isArray(item.history) ? item.history[0]?.TradeTime : undefined
+          }
+        />
         <ItemSignatures signs={item.Sign} />
       </div>
 
