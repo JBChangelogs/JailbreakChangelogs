@@ -13,7 +13,7 @@ export default function CriminalTeamFullNotice({
   if (criminalSideCount < limit) return null;
 
   return (
-    <div className="border-status-warning/30 bg-status-warning/10 text-primary-text mr-2 mb-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold">
+    <div className="border-status-warning/30 bg-status-warning/10 text-primary-text mr-2 mb-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 align-top text-xs font-semibold">
       <Icon
         icon="heroicons:exclamation-triangle"
         className="text-status-warning h-4 w-4 shrink-0"
