@@ -140,7 +140,7 @@ function TimeSelect({
           <Button
             type="button"
             variant="ghost"
-            aria-label={label}
+            aria-label={`${label} ${pad(value)}`}
             className={`${fieldClassName} tabular-nums`}
           >
             {pad(value)}
@@ -195,6 +195,7 @@ function SaleCalculator() {
       </summary>
       <div className="mt-2">
         <label
+          id={`${id}-time-label`}
           htmlFor={`${id}-time`}
           className="text-secondary-text text-sm font-medium"
         >
@@ -208,9 +209,13 @@ function SaleCalculator() {
                   id={`${id}-time`}
                   type="button"
                   variant="ghost"
+                  aria-labelledby={`${id}-time-label ${id}-time-value`}
                   className={fieldClassName}
                 >
-                  <span className={date ? undefined : "text-secondary-text"}>
+                  <span
+                    id={`${id}-time-value`}
+                    className={date ? undefined : "text-secondary-text"}
+                  >
                     {date ? format(date, "PPP") : "Pick a date"}
                   </span>
                   <Icon icon="heroicons:chevron-down" />
@@ -288,7 +293,6 @@ function SaleCalculator() {
         <Input
           id={`${id}-price`}
           placeholder="3,000,000 or 3m"
-          inputMode="decimal"
           autoComplete="off"
           value={price}
           onChange={(e) => {
