@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { getStardustSale, SALE_END, SALE_START } from "./stardustSale";
+import {
+  getStardustPriceTime,
+  getStardustSale,
+  SALE_END,
+  SALE_START,
+} from "./stardustSale";
 
 const DAY = 86400;
 
@@ -40,4 +45,16 @@ test("Stardust bonuses end when the next day offers fewer, so days 3 and 4 share
       DAY,
   );
   expect(endDays).toEqual([1, 2, 4, 4, 5, 6]);
+});
+
+test("Stardust price lookup returns the first second the price reaches a value", () => {
+  expect(getStardustPriceTime(5_000_001)).toBeNull();
+  expect(getStardustPriceTime(1_249_999)).toBeNull();
+  expect(getStardustPriceTime(Number.NaN)).toBeNull();
+  expect(getStardustPriceTime(5_000_000)).toBe(SALE_START);
+  expect(getStardustPriceTime(4_250_000)).toBe(SALE_START + DAY);
+  expect(getStardustPriceTime(1_250_000)).toBe(SALE_START + 5 * DAY);
+  const time = getStardustPriceTime(4_673_240)!;
+  expect(getStardustSale(time)?.price).toBe(4_673_240);
+  expect(getStardustSale(time - 1)?.price).toBe(4_673_250);
 });
