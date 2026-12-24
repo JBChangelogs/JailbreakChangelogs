@@ -522,6 +522,7 @@ export default function CustomThemeEditor({
   const pickColors = (keys: string[], element: Element) => {
     const available = keys.filter((key) => current && key in current.vars);
     if (!available.length) return;
+    setPicking(false);
     if (mode === "css") {
       // After render, so a Fix's new value is in the text first.
       requestAnimationFrame(() => {
@@ -590,8 +591,12 @@ export default function CustomThemeEditor({
 
     const hitAt = (target: EventTarget | null) => {
       const el = target instanceof Element ? target : null;
-      // The editor itself isn't pickable.
-      if (!el || el.closest("[data-theme-editor]")) return null;
+      // The editor and its popups aren't pickable.
+      if (
+        !el ||
+        el.closest("[data-theme-editor], [data-radix-popper-content-wrapper]")
+      )
+        return null;
       return colorKeysAt(el, known);
     };
     const onMove = (event: MouseEvent) => {
@@ -624,7 +629,6 @@ export default function CustomThemeEditor({
       const hit = hitAt(event.target);
       if (!hit) return;
       block(event);
-      setPicking(false);
       pickColors(hit.keys, hit.el);
     };
     const onKey = (event: KeyboardEvent) => {

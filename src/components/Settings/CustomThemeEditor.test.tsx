@@ -433,6 +433,20 @@ for (const original of [
   });
 }
 
+test("clicking a preview color ends an element pick", () => {
+  const view = editor({ existing: true });
+  const pickButton = () =>
+    view.render().find((node) => node.props["aria-pressed"] !== undefined)!;
+  (pickButton().props.onClick as () => void)();
+  expect(pickButton().props["aria-pressed"]).toBe(true);
+  const preview = view.render().find((node) => node.props.onPick)!;
+  (preview.props.onPick as (keys: string[], element: Element) => void)(
+    ["--color-primary-bg"],
+    {} as Element,
+  );
+  expect(pickButton().props["aria-pressed"]).toBe(false);
+});
+
 test("an unchanged main color disables reset and leaves its saved hover color unchanged", () => {
   const view = editor({
     collapsed: false,
