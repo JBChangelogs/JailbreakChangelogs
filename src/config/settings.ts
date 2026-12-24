@@ -75,6 +75,11 @@ export const FRONTEND_SETTINGS: Record<string, FrontendSetting> = {
     title: "Tab style",
     description: "Choose how tabs appear across the site.",
   },
+  "holiday-effects": {
+    title: "Holiday effects",
+    description:
+      "Show snow, lights and frost across the site in December. Saved on this browser.",
+  },
   "navigation-shortcut": {
     title: "Layout button in header",
     description:

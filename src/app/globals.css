@@ -1316,6 +1316,14 @@ html[data-profile-underglow] [data-profile-preview-banner] {
   background: linear-gradient(rgb(210 230 255 / 0.12), transparent 35%);
 }
 
+html[data-holiday-effects="off"] :is(.holiday-snow, .holiday-lights),
+html[data-holiday-effects="off"] .holiday-frost::before {
+  display: none;
+}
+html[data-holiday-effects="off"] .holiday-banner-gap:not(:empty) {
+  padding-top: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .holiday-snow::before,
   .holiday-snow::after,

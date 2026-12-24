@@ -8,6 +8,7 @@ import Image from "next/image";
 import "./globals.css";
 import { DESKTOP_NAVIGATION_INIT_SCRIPT } from "@/utils/ui/desktopNavigation";
 import { TAB_STYLE_INIT_SCRIPT } from "@/utils/ui/tabStyle";
+import { HOLIDAY_EFFECTS_INIT_SCRIPT } from "@/utils/ui/holidayEffects";
 import { CUSTOM_THEME_INIT_SCRIPT } from "@/utils/ui/customTheme";
 import Header from "@/components/Layout/Header";
 import MaintenanceBypass from "@/components/Layout/MaintenanceBypass";
@@ -146,6 +147,7 @@ export default async function RootLayout({
               __html:
                 DESKTOP_NAVIGATION_INIT_SCRIPT +
                 TAB_STYLE_INIT_SCRIPT +
+                HOLIDAY_EFFECTS_INIT_SCRIPT +
                 CUSTOM_THEME_INIT_SCRIPT,
             }}
           />
@@ -307,6 +309,7 @@ export default async function RootLayout({
             __html:
               DESKTOP_NAVIGATION_INIT_SCRIPT +
               TAB_STYLE_INIT_SCRIPT +
+              HOLIDAY_EFFECTS_INIT_SCRIPT +
               CUSTOM_THEME_INIT_SCRIPT,
           }}
         />

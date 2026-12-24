@@ -44,6 +44,10 @@ import {
 } from "@/utils/ui/desktopNavigation";
 import { getTabStyle, setTabStyle } from "@/utils/ui/tabStyle";
 import {
+  getHolidayEffectsEnabled,
+  setHolidayEffectsEnabled,
+} from "@/utils/ui/holidayEffects";
+import {
   getThemeCursorEnabled,
   setThemeCursorEnabled,
 } from "@/utils/ui/themeCursor";
@@ -479,6 +483,11 @@ export default function GlobalSearch({ onClose }: { onClose: () => void }) {
     switch (id) {
       case "theme-cursor":
         return { on: getThemeCursorEnabled(), set: setThemeCursorEnabled };
+      case "holiday-effects":
+        return {
+          on: getHolidayEffectsEnabled(),
+          set: setHolidayEffectsEnabled,
+        };
       case "theme-shortcut":
         return {
           on: !getThemeShortcutHidden(),

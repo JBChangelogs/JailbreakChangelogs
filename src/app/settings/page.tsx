@@ -21,6 +21,7 @@ import { AppearancePreview } from "@/components/Settings/AppearancePreview";
 import { BackgroundSettings } from "@/components/Settings/BackgroundSettings";
 import DesktopNavigationSettings from "@/components/Settings/DesktopNavigationSettings";
 import ThemeSettings from "@/components/Settings/ThemeSettings";
+import HolidayEffectsSetting from "@/components/Settings/HolidayEffectsSetting";
 import TabStyleSettings from "@/components/Settings/TabStyleSettings";
 import SettingsCard, {
   SETTINGS_LIST,
@@ -309,6 +310,16 @@ export default function SettingsPage() {
             }
           >
             <DesktopNavigationSettings />
+          </div>
+          <div
+            id="holiday-effects"
+            className="scroll-mt-24 rounded-lg transition-colors duration-500"
+            style={getSectionHighlightStyle("holiday-effects")}
+            ref={(el) =>
+              scrollHighlightedSectionIntoView("holiday-effects", el)
+            }
+          >
+            <HolidayEffectsSetting />
           </div>
         </div>
       </SettingsCard>
