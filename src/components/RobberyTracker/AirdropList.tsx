@@ -18,11 +18,9 @@ export function filterAirdrops(
   airdrops: AirdropData[],
   location: string,
   color: string,
-  searchQuery: string,
   serverSize: "all" | "big" | "small",
   timeSort: "newest" | "oldest",
 ) {
-  const query = searchQuery.trim().toLowerCase();
   return airdrops
     .filter((airdrop) => {
       const playerCount = airdrop.server?.players?.length ?? 0;
@@ -30,10 +28,7 @@ export function filterAirdrops(
         (location === "all" || airdrop.location === location) &&
         (color === "all" || airdrop.color === color) &&
         (serverSize === "all" ||
-          (serverSize === "big" ? playerCount >= 9 : playerCount < 9)) &&
-        `${airdrop.location} ${airdrop.location.replace(/([A-Z])/g, " $1")} ${airdrop.color}`
-          .toLowerCase()
-          .includes(query)
+          (serverSize === "big" ? playerCount >= 9 : playerCount < 9))
       );
     })
     .sort((a, b) =>
@@ -45,7 +40,6 @@ export function filterAirdrops(
 
 export default function AirdropList({
   airdrops,
-  searchQuery,
   serverSize,
   timeSort,
   serverRegions,
@@ -53,7 +47,6 @@ export default function AirdropList({
   onJoin,
 }: {
   airdrops: AirdropData[];
-  searchQuery: string;
   serverSize: "all" | "big" | "small";
   timeSort: "newest" | "oldest";
   serverRegions: Record<string, ServerRegionData | null>;
@@ -63,16 +56,8 @@ export default function AirdropList({
   const [location, setLocation] = useState("all");
   const [color, setColor] = useState("all");
   const filtered = useMemo(
-    () =>
-      filterAirdrops(
-        airdrops,
-        location,
-        color,
-        searchQuery,
-        serverSize,
-        timeSort,
-      ),
-    [airdrops, location, color, searchQuery, serverSize, timeSort],
+    () => filterAirdrops(airdrops, location, color, serverSize, timeSort),
+    [airdrops, location, color, serverSize, timeSort],
   );
 
   return (
@@ -139,7 +124,7 @@ export default function AirdropList({
           </h2>
           <p className="text-secondary-text">
             {airdrops.length > 0
-              ? "Try adjusting your search or filters"
+              ? "Try adjusting your filters"
               : "Waiting for airdrop data..."}
           </p>
         </div>

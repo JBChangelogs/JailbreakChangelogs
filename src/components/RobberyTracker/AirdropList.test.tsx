@@ -58,7 +58,6 @@ test("difficulty uses filter chips while locations stay in tabs", () => {
   const markup = renderCard(
     <AirdropList
       airdrops={[]}
-      searchQuery=""
       serverSize="all"
       timeSort="newest"
       serverRegions={{}}
@@ -76,39 +75,30 @@ test("difficulty uses filter chips while locations stay in tabs", () => {
   expect(markup).toContain('aria-label="Airdrop location"');
 });
 
-test("airdrop filters combine location, difficulty, search and server size", () => {
+test("airdrop filters combine location, difficulty and server size", () => {
   const drops = [easy, hard, { ...easy, color: "Blue" as const }];
+  expect(filterAirdrops(drops, "Dunes", "Red", "big", "newest")).toEqual([
+    hard,
+  ]);
   expect(
-    filterAirdrops(drops, "Dunes", "Red", " red ", "big", "newest"),
-  ).toEqual([hard]);
-  expect(
-    filterAirdrops(
-      drops,
-      "CactusValley",
-      "Brown",
-      "cactus valley",
-      "small",
-      "newest",
-    ),
+    filterAirdrops(drops, "CactusValley", "Brown", "small", "newest"),
   ).toEqual([easy]);
-  expect(filterAirdrops(drops, "all", "Blue", "", "all", "newest")).toEqual([
+  expect(filterAirdrops(drops, "all", "Blue", "all", "newest")).toEqual([
     drops[2],
   ]);
-  expect(filterAirdrops(drops, "Dunes", "Brown", "", "all", "newest")).toEqual(
-    [],
+  expect(filterAirdrops(drops, "Dunes", "Brown", "all", "newest")).toEqual([]);
+  expect(filterAirdrops(drops, "all", "all", "small", "newest")).not.toContain(
+    hard,
   );
-  expect(
-    filterAirdrops(drops, "all", "all", "", "small", "newest"),
-  ).not.toContain(hard);
 });
 
 test("airdrop time sorting never mutates the live snapshot", () => {
   const drops = [easy, hard];
-  expect(filterAirdrops(drops, "all", "all", "", "all", "newest")).toEqual([
+  expect(filterAirdrops(drops, "all", "all", "all", "newest")).toEqual([
     hard,
     easy,
   ]);
-  expect(filterAirdrops(drops, "all", "all", "", "all", "oldest")).toEqual([
+  expect(filterAirdrops(drops, "all", "all", "all", "oldest")).toEqual([
     easy,
     hard,
   ]);
@@ -156,7 +146,6 @@ test("airdrop cards show synced server joins and follow roster updates", () => {
     renderCard(
       <AirdropList
         airdrops={[hard]}
-        searchQuery=""
         serverSize="all"
         timeSort="newest"
         serverRegions={{}}

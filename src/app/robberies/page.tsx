@@ -110,7 +110,6 @@ function computeComboResults(
     label: string;
     types: ReadonlyArray<string>;
   }>,
-  query: string,
 ): RobberyComboResult[] {
   const results: RobberyComboResult[] = [];
 
@@ -143,16 +142,6 @@ function computeComboResults(
       const comboRobberies = preset.types
         .map((type) => robberyMap.get(type))
         .filter(Boolean) as RobberyData[];
-
-      if (
-        query &&
-        !(
-          preset.label.toLowerCase().includes(query) ||
-          comboRobberies.some((r) => r.name.toLowerCase().includes(query))
-        )
-      ) {
-        continue;
-      }
 
       results.push({
         comboId: preset.id,
@@ -278,7 +267,6 @@ function RobberyTrackerContent() {
 
   const hasData = isAirdrops ? airdrops.length > 0 : robberies.length > 0;
 
-  const [searchQuery, setSearchQuery] = useState("");
   const [robberiesTimeSort, setRobberiesTimeSort] = useState<TimeSort>(() => {
     const storedTimeSort = safeSessionStorage.getItem(
       ROBBERIES_TIME_SORT_STORAGE_KEY,
@@ -571,7 +559,6 @@ function RobberyTrackerContent() {
   );
 
   const comboPresetCounts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
     let base = robberies;
     if (serverSize !== "all") {
       base = base.filter((robbery) => {
@@ -580,13 +567,13 @@ function RobberyTrackerContent() {
       });
     }
     base = base.filter(matchesCountryFilter);
-    const results = computeComboResults(base, ROBBERY_COMBO_PRESETS, query);
+    const results = computeComboResults(base, ROBBERY_COMBO_PRESETS);
     const counts = new Map<string, number>();
     for (const result of results) {
       counts.set(result.comboId, (counts.get(result.comboId) ?? 0) + 1);
     }
     return counts;
-  }, [robberies, serverSize, searchQuery, matchesCountryFilter]);
+  }, [robberies, serverSize, matchesCountryFilter]);
 
   const filteredRobberies = useMemo(() => {
     const typeSet = new Set(selectedRobberyTypes);
@@ -638,13 +625,6 @@ function RobberyTrackerContent() {
       }
     }
 
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter((robbery) =>
-        robbery.name.toLowerCase().includes(query),
-      );
-    }
-
     return filtered.sort((a, b) => {
       if (a.status !== b.status) {
         return a.status - b.status;
@@ -658,7 +638,6 @@ function RobberyTrackerContent() {
     robberies,
     selectedRobberyTypes,
     robberyFilterMode,
-    searchQuery,
     timeSort,
     serverSize,
     matchesCountryFilter,
@@ -719,12 +698,11 @@ function RobberyTrackerContent() {
     }
     base = base.filter(matchesCountryFilter);
 
-    const query = searchQuery.trim().toLowerCase();
     const activePresets = ROBBERY_COMBO_PRESETS.filter((preset) =>
       activeComboPresetIds.includes(preset.id),
     );
 
-    return computeComboResults(base, activePresets, query).sort((a, b) =>
+    return computeComboResults(base, activePresets).sort((a, b) =>
       timeSort === "newest"
         ? b.latestTimestamp - a.latestTimestamp
         : a.latestTimestamp - b.latestTimestamp,
@@ -734,7 +712,6 @@ function RobberyTrackerContent() {
     robberies,
     serverSize,
     activeComboPresetIds,
-    searchQuery,
     timeSort,
     matchesCountryFilter,
   ]);
@@ -963,7 +940,6 @@ function RobberyTrackerContent() {
   }
 
   const hasActiveRobberyFilters =
-    Boolean(searchQuery) ||
     selectedRobberyTypes.length > 0 ||
     serverSize !== "all" ||
     selectedCountryCodes.length > 0;
@@ -1036,163 +1012,127 @@ function RobberyTrackerContent() {
                   />
                 </div>
 
-                <div className="flex flex-col gap-4 lg:flex-row lg:gap-4">
-                  <div className="w-full lg:w-1/3">
-                    <div className="relative">
-                      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                        <Icon
-                          icon="heroicons:magnifying-glass"
-                          className="text-secondary-text h-5 w-5"
-                        />
-                      </div>
-                      <input
-                        type="text"
-                        aria-label={
-                          isAirdrops ? "Search airdrops" : "Search robberies"
-                        }
-                        placeholder={
-                          isAirdrops
-                            ? "Search airdrops..."
-                            : "Search robberies..."
-                        }
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="border-border-card bg-secondary-bg text-primary-text placeholder-secondary-text hover:border-border-focus focus:border-button-info h-14 w-full rounded-lg border px-4 py-2 pr-10 pl-10 transition-all focus:outline-none"
-                      />
-                      {searchQuery && (
-                        <button
-                          onClick={() => setSearchQuery("")}
-                          className="text-secondary-text hover:text-primary-text absolute top-1/2 right-3 -translate-y-1/2"
-                          aria-label="Clear search"
-                        >
-                          <Icon icon="heroicons:x-mark" className="h-5 w-5" />
-                        </button>
+                <div className="flex flex-wrap gap-4">
+                  <Tabs
+                    radio
+                    value={serverSize}
+                    onValueChange={(value) =>
+                      setServerSize(value as ServerSize)
+                    }
+                    className="min-w-0 flex-[2_1_18rem] lg:max-w-lg"
+                  >
+                    <TabsList
+                      fullWidth
+                      data-variant="filled"
+                      aria-label="Filter by server size"
+                      className={cn(
+                        "h-14",
+                        serverSize === "all" &&
+                          "[--color-form-button-text:var(--color-primary-text)] [--color-tab-active:var(--color-quaternary-bg)]",
                       )}
-                    </div>
-                  </div>
-
-                  <div className="flex w-full flex-wrap gap-4 lg:flex-1">
-                    <Tabs
-                      radio
-                      value={serverSize}
-                      onValueChange={(value) =>
-                        setServerSize(value as ServerSize)
-                      }
-                      className="min-w-0 flex-[2_1_18rem]"
                     >
-                      <TabsList
-                        fullWidth
-                        data-variant="filled"
-                        aria-label="Filter by server size"
-                        className={cn(
-                          "h-14",
-                          serverSize === "all" &&
-                            "[--color-form-button-text:var(--color-primary-text)] [--color-tab-active:var(--color-quaternary-bg)]",
-                        )}
-                      >
-                        <TabsTrigger value="all" fullWidth className="h-full">
-                          Any Size
-                        </TabsTrigger>
-                        <TabsTrigger value="small" fullWidth className="h-full">
-                          0-8 Players
-                        </TabsTrigger>
-                        <TabsTrigger value="big" fullWidth className="h-full">
-                          9+ Players
-                        </TabsTrigger>
-                      </TabsList>
-                    </Tabs>
+                      <TabsTrigger value="all" fullWidth className="h-full">
+                        Any Size
+                      </TabsTrigger>
+                      <TabsTrigger value="small" fullWidth className="h-full">
+                        0-8 Players
+                      </TabsTrigger>
+                      <TabsTrigger value="big" fullWidth className="h-full">
+                        9+ Players
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
 
-                    {!isAirdrops && (
-                      <div className="min-w-0 flex-[1_1_9rem]">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              disabled={
-                                isLoadingServerRegionStats ||
-                                (isLocationFilterUnavailable &&
-                                  selectedCountryCodes.length === 0)
-                              }
-                              className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus disabled:hover:border-border-card flex h-14 w-full items-center justify-between rounded-lg border px-4 py-2 text-sm transition-all focus:ring-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                              aria-label="Filter by server location"
-                            >
-                              <span className="truncate">{locationLabel}</span>
-                              <Icon
-                                icon="heroicons:chevron-down"
-                                className="text-secondary-text h-5 w-5"
-                              />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="start"
-                            className="border-border-card bg-secondary-bg text-primary-text max-h-80 w-(--radix-popper-anchor-width) min-w-(--radix-popper-anchor-width) scrollbar-thin overflow-x-hidden overflow-y-auto rounded-xl border p-1 shadow-lg"
+                  {!isAirdrops && (
+                    <div className="min-w-0 flex-[1_1_9rem] lg:max-w-xs">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            disabled={
+                              isLoadingServerRegionStats ||
+                              (isLocationFilterUnavailable &&
+                                selectedCountryCodes.length === 0)
+                            }
+                            className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus disabled:hover:border-border-card flex h-14 w-full items-center justify-between rounded-lg border px-4 py-2 text-sm transition-all focus:ring-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                            aria-label="Filter by server location"
                           >
-                            {countryOptions.length === 0 ? (
-                              <div className="text-secondary-text px-3 py-2 text-sm">
-                                {isLoadingServerRegionStats
-                                  ? "Loading locations..."
-                                  : "Location data unavailable"}
-                              </div>
-                            ) : (
-                              <>
-                                {selectedCountryCodes.length > 0 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedCountryCodes([])}
-                                    className="text-link hover:text-link-hover w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium"
-                                  >
-                                    Clear Locations
-                                  </button>
-                                )}
-                                {countryOptions.map((option) => (
-                                  <DropdownMenuCheckboxItem
-                                    key={option.countryCode}
-                                    checked={selectedCountryCodes.includes(
-                                      option.countryCode,
-                                    )}
-                                    onSelect={(e) => e.preventDefault()}
-                                    onCheckedChange={(checked) => {
-                                      setSelectedCountryCodes((prev) =>
-                                        checked
-                                          ? [...prev, option.countryCode]
-                                          : prev.filter(
-                                              (code) =>
-                                                code !== option.countryCode,
-                                            ),
-                                      );
-                                    }}
-                                    className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg py-2 pr-8 pl-3 text-sm"
-                                  >
-                                    {option.label}
-                                  </DropdownMenuCheckboxItem>
-                                ))}
-                              </>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRobberiesTimeSort(
-                          timeSort === "newest" ? "oldest" : "newest",
-                        )
+                            <span className="truncate">{locationLabel}</span>
+                            <Icon
+                              icon="heroicons:chevron-down"
+                              className="text-secondary-text h-5 w-5"
+                            />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="start"
+                          className="border-border-card bg-secondary-bg text-primary-text max-h-80 w-(--radix-popper-anchor-width) min-w-(--radix-popper-anchor-width) scrollbar-thin overflow-x-hidden overflow-y-auto rounded-xl border p-1 shadow-lg"
+                        >
+                          {countryOptions.length === 0 ? (
+                            <div className="text-secondary-text px-3 py-2 text-sm">
+                              {isLoadingServerRegionStats
+                                ? "Loading locations..."
+                                : "Location data unavailable"}
+                            </div>
+                          ) : (
+                            <>
+                              {selectedCountryCodes.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedCountryCodes([])}
+                                  className="text-link hover:text-link-hover w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium"
+                                >
+                                  Clear Locations
+                                </button>
+                              )}
+                              {countryOptions.map((option) => (
+                                <DropdownMenuCheckboxItem
+                                  key={option.countryCode}
+                                  checked={selectedCountryCodes.includes(
+                                    option.countryCode,
+                                  )}
+                                  onSelect={(e) => e.preventDefault()}
+                                  onCheckedChange={(checked) => {
+                                    setSelectedCountryCodes((prev) =>
+                                      checked
+                                        ? [...prev, option.countryCode]
+                                        : prev.filter(
+                                            (code) =>
+                                              code !== option.countryCode,
+                                          ),
+                                    );
+                                  }}
+                                  className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg py-2 pr-8 pl-3 text-sm"
+                                >
+                                  {option.label}
+                                </DropdownMenuCheckboxItem>
+                              ))}
+                            </>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRobberiesTimeSort(
+                        timeSort === "newest" ? "oldest" : "newest",
+                      )
+                    }
+                    className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus flex h-14 min-w-32 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm transition-all focus:ring-1 focus:outline-none"
+                  >
+                    <Icon
+                      icon={
+                        timeSort === "newest"
+                          ? "heroicons:bars-arrow-down"
+                          : "heroicons:bars-arrow-up"
                       }
-                      className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus flex h-14 min-w-32 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm transition-all focus:ring-1 focus:outline-none"
-                    >
-                      <Icon
-                        icon={
-                          timeSort === "newest"
-                            ? "heroicons:bars-arrow-down"
-                            : "heroicons:bars-arrow-up"
-                        }
-                        className="text-secondary-text h-5 w-5"
-                      />
-                      <span className="sr-only">Sort by logged time: </span>
-                      {timeSort === "newest" ? "Newest" : "Oldest"}
-                    </button>
-                  </div>
+                      className="text-secondary-text h-5 w-5"
+                    />
+                    <span className="sr-only">Sort by logged time: </span>
+                    {timeSort === "newest" ? "Newest" : "Oldest"}
+                  </button>
                 </div>
               </div>
               <NitroInlineVideoPlayer
@@ -1316,7 +1256,6 @@ function RobberyTrackerContent() {
             (hasData || isConnected) && (
               <AirdropList
                 airdrops={airdrops}
-                searchQuery={searchQuery}
                 serverSize={serverSize}
                 timeSort={timeSort}
                 serverRegions={serverRegionsByJobId}
@@ -1546,7 +1485,7 @@ function RobberyTrackerContent() {
                       No servers found
                     </h3>
                     <p className="text-secondary-text">
-                      Try changing your filters or search query
+                      Try changing your filters
                     </p>
                   </div>
                 )
@@ -1590,17 +1529,9 @@ function RobberyTrackerContent() {
                   </h3>
                   {hasActiveRobberyFilters && (
                     <p className="text-secondary-text">
-                      {selectedRobberyTypes.length > 0 && !searchQuery ? (
-                        <span>
-                          {`No robberies logged yet for the selected type${selectedRobberyTypes.length > 1 ? "s" : ""}`}
-                        </span>
-                      ) : selectedRobberyTypes.length > 0 && searchQuery ? (
-                        <span>No robberies match your filters and search</span>
-                      ) : searchQuery ? (
-                        <span>Try adjusting your search query</span>
-                      ) : (
-                        <span>No robberies found for your current filters</span>
-                      )}
+                      {selectedRobberyTypes.length > 0
+                        ? `No robberies logged yet for the selected type${selectedRobberyTypes.length > 1 ? "s" : ""}`
+                        : "No robberies found for your current filters"}
                     </p>
                   )}
                   <StatusPageAction />
