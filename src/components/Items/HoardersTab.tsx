@@ -18,7 +18,7 @@ import {
   INVENTORY_API_URL,
   INVENTORY_API_SOURCE_HEADER,
 } from "@/utils/api/api";
-import { formatRelativeDate } from "@/utils/helpers/timestamp";
+import { useOptimizedRealTimeRelativeDate } from "@/hooks/useSharedTimer";
 import Image from "next/image";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import Link from "next/link";
@@ -72,6 +72,11 @@ function SupplyBar({ label, value }: { label: string; value: number }) {
 }
 
 function SupplyConcentrationCard({ supply }: { supply: ItemHoarderSupply }) {
+  const computedAgo = useOptimizedRealTimeRelativeDate(
+    supply.computed_at,
+    "hoarder-supply-computed",
+  );
+
   return (
     <div className="border-border-card bg-secondary-bg rounded-lg border p-4">
       <h4 className="text-primary-text mb-1 text-lg font-semibold">
@@ -91,9 +96,7 @@ function SupplyConcentrationCard({ supply }: { supply: ItemHoarderSupply }) {
           value={supply.percent_of_circulation_held}
         />
       </div>
-      <p className="text-tertiary-text mt-4 text-xs">
-        Computed {formatRelativeDate(supply.computed_at)}
-      </p>
+      <p className="text-tertiary-text mt-4 text-xs">Computed {computedAgo}</p>
     </div>
   );
 }

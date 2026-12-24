@@ -22,7 +22,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { DefaultAvatar } from "@/utils/ui/avatar";
-import { formatRelativeDate } from "@/utils/helpers/timestamp";
+import { LiveRelativeDate } from "@/components/ui/LiveRelativeDate";
 import MetricHistoryChart, {
   toSeries,
 } from "@/components/charts/MetricHistoryChart";
@@ -263,7 +263,7 @@ function LeaderboardRow({
               @{username}
               {user.last_scanned !== null && (
                 <span className="hidden md:inline">
-                  , scanned {formatRelativeDate(user.last_scanned)}
+                  , scanned <LiveRelativeDate timestamp={user.last_scanned} />
                 </span>
               )}
             </span>

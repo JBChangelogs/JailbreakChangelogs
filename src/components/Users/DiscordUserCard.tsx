@@ -7,10 +7,8 @@ import { getProfileBanner } from "@/components/Profile/Banner";
 import { RobloxIcon } from "@/components/Icons/RobloxIcon";
 import { UserBadges } from "@/components/Profile/UserBadges";
 import { UserAvatar } from "@/utils/ui/avatar";
-import {
-  formatMonthDayYear,
-  formatRelativeDate,
-} from "@/utils/helpers/timestamp";
+import { LiveRelativeDate } from "@/components/ui/LiveRelativeDate";
+import { formatMonthDayYear } from "@/utils/helpers/timestamp";
 import {
   type UserSettingsV2,
   type UserPresence,
@@ -106,7 +104,7 @@ export default function DiscordUserCard({
             </span>
           ) : presence?.last_updated ? (
             <span className="text-secondary-text text-xs">
-              Active {formatRelativeDate(presence.last_updated)}
+              Active <LiveRelativeDate timestamp={presence.last_updated} />
             </span>
           ) : null}
         </div>

@@ -17,10 +17,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  formatRelativeDate,
-  formatCustomDate,
-} from "@/utils/helpers/timestamp";
+import { LiveRelativeDate } from "@/components/ui/LiveRelativeDate";
+import { formatCustomDate } from "@/utils/helpers/timestamp";
 import Link from "next/link";
 import Image from "next/image";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
@@ -255,7 +253,6 @@ export default function Comment({
   const isLoading = propIsLoading || false;
 
   const timestamp = edited_at || parseInt(date);
-  const formattedDate = formatRelativeDate(timestamp);
   const isReply =
     typeof parent_id === "number" || typeof reply_to_id === "number";
   const contentType = ["vsuggestion", "value_suggestion"].includes(
@@ -645,7 +642,7 @@ export default function Comment({
                 className="text-secondary-text cursor-help text-xs"
               >
                 {edited_at ? "Edited " : ""}
-                {formattedDate}
+                <LiveRelativeDate timestamp={timestamp} />
               </time>
             </TooltipTrigger>
             <TooltipContent>{formatCustomDate(timestamp)}</TooltipContent>
