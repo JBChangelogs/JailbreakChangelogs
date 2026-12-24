@@ -71,6 +71,8 @@ const MOVING_KINDS: Record<string, RobberyMapKind | undefined> = {
   TrainPassenger: "passenger_train",
 };
 
+export const AIRDROP_LIFETIME = 300;
+
 export const MOVING_ROBBERIES: Record<string, string> = {
   CargoShip: ROUTE_COLORS.cargo_ship,
   CargoPlane: ROUTE_COLORS.cargo_plane,

@@ -14,6 +14,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useBottomPanel } from "@/components/ui/bottom-panel";
 import { useSharedTimer } from "@/hooks/useSharedTimer";
 import {
+  AIRDROP_LIFETIME,
   formatClock,
   getRouteStatus,
   ROUTE_DURATIONS,
@@ -35,23 +36,28 @@ function MoverStatus({ mover }: { mover: Mover }) {
     useCallback(() => setNow(Date.now() / 1000), []),
   );
 
-  if ("airdrop" in mover) {
-    return `Despawns in ${formatClock(mover.airdrop.gone_at - now)}`;
-  }
-
   if ("at" in mover) return mover.status;
 
-  const { kind, born } = mover.route;
-  const progress = Math.min(
-    100,
-    Math.max(0, ((now - born) / ROUTE_DURATIONS[kind]) * 100),
-  );
+  let label: string;
+  let elapsed: number;
+  if ("airdrop" in mover) {
+    const remaining = mover.airdrop.gone_at - now;
+    label = `Despawns in ${formatClock(remaining)}`;
+    elapsed = 1 - remaining / AIRDROP_LIFETIME;
+  } else {
+    const { kind, born } = mover.route;
+    label = getRouteStatus(kind, now - born);
+    elapsed = (now - born) / ROUTE_DURATIONS[kind];
+  }
+  const progress = Math.min(100, Math.max(0, elapsed * 100));
   return (
     <>
-      {getRouteStatus(kind, now - born)}
+      {label}
       <span
         role="progressbar"
-        aria-label="Route progress"
+        aria-label={
+          "airdrop" in mover ? "Airdrop time elapsed" : "Route progress"
+        }
         aria-valuenow={Math.round(progress)}
         aria-valuemin={0}
         aria-valuemax={100}
