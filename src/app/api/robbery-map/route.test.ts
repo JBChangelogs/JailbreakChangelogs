@@ -33,12 +33,19 @@ test("the map is refreshed hourly and survives a Data API outage", async () => {
     const { dominant } = await sharp(await response.arrayBuffer()).stats();
     return dominant.r > dominant.b;
   };
-  clock.mockReturnValue(1_000);
+  let now = 1_000;
+  const wait = (ms: number) => clock.mockReturnValue((now += ms));
+  wait(0);
 
   fail();
   const missing = await GET();
   expect(missing.status).toBe(502);
   expect(missing.headers.get("cache-control")).toBe("no-store");
+  fetchSpy.mockClear();
+  expect((await GET()).status).toBe(502);
+  expect(fetchSpy).not.toHaveBeenCalled();
+
+  wait(60_000);
 
   await serve("red");
   fetchSpy.mockClear();
@@ -46,10 +53,14 @@ test("the map is refreshed hourly and survives a Data API outage", async () => {
   expect(await isRed(both[0])).toBe(true);
   expect(fetchSpy).toHaveBeenCalledTimes(1);
 
-  clock.mockReturnValue(1_000 + 3_600_000);
+  wait(3_600_000);
   fail();
   expect(await isRed(await GET())).toBe(true);
   await settle();
+  fetchSpy.mockClear();
+  expect(await isRed(await GET())).toBe(true);
+  expect(fetchSpy).not.toHaveBeenCalled();
+  wait(60_000);
 
   await serve("blue");
   expect(await isRed(await GET())).toBe(true);

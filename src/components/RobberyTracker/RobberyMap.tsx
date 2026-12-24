@@ -546,9 +546,9 @@ export default function RobberyMap({
     const items: MapServers["items"] = [];
     if (ids) {
       const visible = new Set(groups.flat());
-      for (const id of ids) {
-        const mover = moversById.get(id);
-        if (!mover || !visible.has(id)) continue;
+      const selected = new Set(ids);
+      for (const [id, mover] of moversById) {
+        if (!selected.has(id) || !visible.has(id)) continue;
         items.push({
           key: id,
           mover,

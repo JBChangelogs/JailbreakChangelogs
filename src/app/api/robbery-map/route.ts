@@ -4,8 +4,10 @@ import { createLogger } from "@/services/logger";
 const log = createLogger("API");
 
 const REFRESH_MS = 60 * 60 * 1000;
+const RETRY_MS = 60 * 1000;
 
-let cached: { image: Uint8Array<ArrayBuffer>; loadedAt: number } | null = null;
+let cached: Uint8Array<ArrayBuffer> | null = null;
+let nextLoadAt = 0;
 let pending: Promise<void> | null = null;
 
 async function loadMap() {
@@ -23,16 +25,18 @@ async function loadMap() {
       .resize(2048, 2048)
       .webp({ quality: 80 })
       .toBuffer();
-    cached = { image: new Uint8Array(image), loadedAt: Date.now() };
+    cached = new Uint8Array(image);
+    nextLoadAt = Date.now() + REFRESH_MS;
   } catch (error) {
     log.error("Error in /api/robbery-map:", error);
+    nextLoadAt = Date.now() + RETRY_MS;
   } finally {
     pending = null;
   }
 }
 
 export async function GET() {
-  if (!cached || Date.now() - cached.loadedAt >= REFRESH_MS) {
+  if (Date.now() >= nextLoadAt) {
     pending ??= loadMap();
     if (!cached) await pending;
   }
@@ -42,7 +46,7 @@ export async function GET() {
       headers: { "Cache-Control": "no-store" },
     });
   }
-  return new Response(cached.image, {
+  return new Response(cached, {
     headers: {
       "Content-Type": "image/webp",
       "Cache-Control": "public, max-age=3600",

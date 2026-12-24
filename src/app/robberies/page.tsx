@@ -328,7 +328,15 @@ function RobberyTrackerContent() {
     [reportJoin],
   );
 
-  const hasData = isAirdrops ? airdrops.length > 0 : robberies.length > 0;
+  const hasData = isAirdrops
+    ? airdrops.length > 0
+    : robberies.length > 0 || (isMapView && airdrops.length > 0);
+  const hasLostMapAirdrops =
+    isMapView &&
+    isConnected &&
+    !airdropTracker.isConnected &&
+    !airdropTracker.isIdle &&
+    Boolean(airdropTracker.error);
 
   const [robberiesTimeSort, setRobberiesTimeSort] = useState<TimeSort>(() => {
     const storedTimeSort = safeSessionStorage.getItem(
@@ -899,7 +907,7 @@ function RobberyTrackerContent() {
       };
     }
 
-    if (robberiesDisplayMode === "grouped") {
+    if (robberiesDisplayMode === "grouped" && !isMapView) {
       return {
         total: groupedRobberies.length,
         baselineTotal: baselineStats.groupedTotal,
@@ -926,6 +934,7 @@ function RobberyTrackerContent() {
     filteredRobberies,
     filteredRobberyCombos.length,
     groupedRobberies.length,
+    isMapView,
     isPowerComboMode,
     robberiesDisplayMode,
   ]);
@@ -1290,15 +1299,21 @@ function RobberyTrackerContent() {
                     <span
                       className={cn(
                         "inline-flex items-center gap-1.5 font-semibold",
-                        isConnected
+                        isConnected && !hasLostMapAirdrops
                           ? "text-status-success"
-                          : isIdle
+                          : isConnected || isIdle
                             ? "text-status-warning"
                             : "text-status-error",
                       )}
                     >
                       <Icon icon="fluent:live-24-filled" className="size-4" />
-                      {isConnected ? "Live" : isIdle ? "Idle" : "Offline"}
+                      {hasLostMapAirdrops
+                        ? "Partly live"
+                        : isConnected
+                          ? "Live"
+                          : isIdle
+                            ? "Idle"
+                            : "Offline"}
                     </span>
                     {!isAirdrops && (
                       <span>
@@ -1583,6 +1598,23 @@ function RobberyTrackerContent() {
                 </div>
               </div>
             )}
+
+          {hasLostMapAirdrops && (
+            <div className="border-border-card bg-secondary-bg mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 shadow-sm">
+              <div>
+                <span className="text-primary-text text-base font-bold">
+                  Airdrops Disconnected
+                </span>
+                <p className="text-secondary-text mt-1 text-sm">
+                  Airdrops on the map may be missing or out of date. Robberies
+                  are still live.
+                </p>
+              </div>
+              <Button onClick={airdropTracker.reconnect}>
+                Reconnect Airdrops
+              </Button>
+            </div>
+          )}
 
           {isAirdrops ? (
             (hasData || isConnected) && (
