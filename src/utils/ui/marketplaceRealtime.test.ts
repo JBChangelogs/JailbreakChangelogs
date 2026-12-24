@@ -91,6 +91,7 @@ test("new matching themes prepend, keep page size and counts, and do not duplica
     previous,
   );
   expect(applyMarketplaceEvent(previous, event, "", "oldest")).toBe(previous);
+  expect(applyMarketplaceEvent(previous, event, "", "trending")).toBe(previous);
   const later = { ...previous, page: 2 };
   expect(applyMarketplaceEvent(later, event, "", "newest")).toBe(later);
   expect(applyMarketplaceEvent(undefined, event, "", "newest")).toBeUndefined();
