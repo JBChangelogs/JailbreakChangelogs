@@ -55,6 +55,7 @@ for (const name of [
                 ];
               },
               useEffect: () => {},
+              useRef: () => ({ current: null }),
               useMemo: (callback: () => unknown) => callback(),
               useCallback: (callback: unknown) => callback,
             };

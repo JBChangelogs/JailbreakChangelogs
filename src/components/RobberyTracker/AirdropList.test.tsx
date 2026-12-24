@@ -216,6 +216,7 @@ test("airdrop joins report before opening Roblox and map opens track their locat
           return {
             useState: (initial: unknown) => [initial, () => {}],
             useEffect: () => {},
+            useRef: () => ({ current: null }),
           };
         if (name === "@/hooks/useRobberyTrackerLastJoinedServer")
           return {

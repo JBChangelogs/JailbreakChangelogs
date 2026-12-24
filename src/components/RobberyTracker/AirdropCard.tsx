@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { HoverCard } from "radix-ui";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +48,8 @@ export default function AirdropCard({
   onJoin,
 }: AirdropCardProps) {
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const previewTimer = useRef<number | undefined>(undefined);
+  const [isMapPreviewOpen, setIsMapPreviewOpen] = useState(false);
   const [isMapImageLoading, setIsMapImageLoading] = useState(true);
   const [isJoining, setIsJoining] = useState(false);
   const [despawnCountdown, setDespawnCountdown] = useState<string | null>(null);
@@ -172,145 +175,213 @@ export default function AirdropCard({
 
   const players = airdrop.server?.players || [];
   const mapImageUrl = `${INVENTORY_API_URL}/v2/maps/airdrop?x=${airdrop.x}&z=${airdrop.z}`;
+  const mapImage = (
+    <div className="relative aspect-square">
+      {isMapImageLoading && (
+        <Skeleton
+          role="status"
+          aria-label="Loading map"
+          className="absolute inset-0 rounded-lg"
+        />
+      )}
+      <Image
+        src={mapImageUrl}
+        alt="Airdrop Map Location"
+        width={1200}
+        height={1200}
+        className={cn(
+          "h-auto w-full rounded-lg shadow-md",
+          isMapImageLoading && "opacity-0",
+        )}
+        onLoad={() => setIsMapImageLoading(false)}
+        onError={() => setIsMapImageLoading(false)}
+      />
+    </div>
+  );
 
   return (
-    <div
-      className={cn(
-        "border-border-card bg-secondary-bg flex flex-col overflow-hidden rounded-xl border transition-all duration-200 hover:shadow-lg",
-        isLastJoined && "bg-tertiary-bg",
-      )}
-    >
-      <div className="flex flex-col gap-3 p-3 sm:flex-row">
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-white/5 sm:aspect-auto sm:h-16 sm:w-24">
-          <Image
-            draggable={false}
-            src={imageUrl}
-            alt={`${airdrop.color} Airdrop at ${airdrop.location}`}
-            fill
-            className="object-cover"
-          />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-primary-text min-w-0 flex-1 truncate text-base font-semibold">
-              {airdrop.location.replace(/([A-Z])/g, " $1").trim()} Airdrop
-            </h3>
-            <div className="shrink-0">{getDifficultyBadge()}</div>
-          </div>
-
-          {despawnCountdown && (
-            <div className="text-secondary-text mt-0.5 flex items-center gap-2 text-xs">
-              <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
-              <span className="text-primary-text font-mono font-semibold tabular-nums">
-                {despawnCountdown.includes("Despawned")
-                  ? despawnCountdown
-                  : `Despawns in ${despawnCountdown}`}
-              </span>
-            </div>
-          )}
-
-          <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
-            <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
-            <span className="text-primary-text font-mono tabular-nums">
-              {formatServerTime(airdrop.server_time)}
-            </span>
-          </div>
-
-          <InlineTeamPlayers players={players} className="mt-1" />
-          <JoinedUsers users={joinedUsers} />
-
-          <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
-            <Icon icon="heroicons:map-pin" className="h-4 w-4 shrink-0" />
-            <span className="text-primary-text truncate font-medium">
-              {regionData ? (
-                `${regionData.city}, ${regionData.regionName}, ${regionData.country}`
-              ) : (
-                <span className="text-secondary-text inline-flex items-center gap-2">
-                  <Spinner className="h-3.5 w-3.5" />
-                  Loading region...
-                </span>
-              )}
-            </span>
-          </div>
-
-          <div className="mt-2">
-            {isLastJoined && lastJoinedRelative && (
-              <div className="border-status-success/30 bg-status-success/10 text-primary-text mb-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold">
-                <span className="truncate">
-                  Last joined {lastJoinedRelative}
-                </span>
-              </div>
+    <>
+      <HoverCard.Root
+        open={isMapPreviewOpen && !isMapModalOpen}
+        onOpenChange={setIsMapPreviewOpen}
+      >
+        <HoverCard.Trigger
+          asChild
+          onFocus={(e) => e.preventDefault()}
+          // React can skip pointerenter when a modal closes above the card.
+          onPointerEnter={(e) => e.preventDefault()}
+          onPointerOver={(e) => {
+            if (e.pointerType === "touch") return;
+            previewTimer.current ??= window.setTimeout(
+              () => setIsMapPreviewOpen(true),
+              200,
+            );
+          }}
+          // Radix won't close on leave while page text is selected.
+          onPointerLeave={() => {
+            window.clearTimeout(previewTimer.current);
+            previewTimer.current = undefined;
+            setIsMapPreviewOpen(false);
+          }}
+        >
+          <div
+            className={cn(
+              "border-border-card bg-secondary-bg flex flex-col overflow-hidden rounded-xl border transition-all duration-200 hover:shadow-lg",
+              isLastJoined && "bg-tertiary-bg",
             )}
+          >
+            <div className="flex flex-col gap-3 p-3 sm:flex-row">
+              <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-white/5 sm:aspect-auto sm:h-16 sm:w-24">
+                <Image
+                  draggable={false}
+                  src={imageUrl}
+                  alt={`${airdrop.color} Airdrop at ${airdrop.location}`}
+                  fill
+                  className="object-cover"
+                />
+              </div>
 
-            <div className="grid min-w-0 grid-cols-2 gap-2">
-              {jobId ? (
-                <Button
-                  size="sm"
-                  variant="default"
-                  className="w-full min-w-0"
-                  disabled={isJoining}
-                  data-rybbit-event="Join Server"
-                  data-rybbit-prop-tracker="Airdrop_Tracker"
-                  data-rybbit-prop-term={`${airdrop.color} Airdrop`}
-                  onClick={() => {
-                    setIsJoining(true);
-                    onJoin({
-                      server_id: jobId,
-                      marker_name: `Airdrop:${locationLower}:${difficulty}`,
-                      display_name: `${airdrop.location.replace(/([A-Z])/g, " $1").trim()} Airdrop`,
-                      tracker_type: "robbery",
-                    });
-                    setLastJoined({
-                      kind: "airdrop",
-                      jobId,
-                      location: airdrop.location,
-                      color: airdrop.color,
-                      joinedAt: Math.floor(Date.now() / 1000),
-                      label: `${airdrop.color} Airdrop`,
-                      tracker: "airdrops",
-                    });
-                    const joiningToastId = toast.loading("Joining server...");
-                    window.setTimeout(() => {
-                      toast.dismiss(joiningToastId);
-                      setIsJoining(false);
-                    }, 5000);
-                    window.location.assign(buildRobloxServerDeepLink(jobId));
-                  }}
-                >
-                  <Icon icon="heroicons:arrow-top-right-on-square" />
-                  {isJoining ? "Joining..." : isLastJoined ? "Rejoin" : "Join"}
-                </Button>
-              ) : (
-                <div />
-              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-primary-text min-w-0 flex-1 truncate text-base font-semibold">
+                    {airdrop.location.replace(/([A-Z])/g, " $1").trim()} Airdrop
+                  </h3>
+                  <div className="shrink-0">{getDifficultyBadge()}</div>
+                </div>
 
-              <Button
-                size="sm"
-                onClick={() => {
-                  trackWebEvent("airdrop_map_open", {
-                    location: airdrop.location,
-                  });
-                  setIsMapModalOpen(true);
-                }}
-                variant="secondary"
-                className="w-full min-w-0"
-                data-rybbit-event="View Airdrop Map"
-                data-rybbit-prop-location={airdrop.location}
-              >
-                <Icon icon="heroicons:map-pin" />
-                Location
-              </Button>
+                {despawnCountdown && (
+                  <div className="text-secondary-text mt-0.5 flex items-center gap-2 text-xs">
+                    <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
+                    <span className="text-primary-text font-mono font-semibold tabular-nums">
+                      {despawnCountdown.includes("Despawned")
+                        ? despawnCountdown
+                        : `Despawns in ${despawnCountdown}`}
+                    </span>
+                  </div>
+                )}
+
+                <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
+                  <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
+                  <span className="text-primary-text font-mono tabular-nums">
+                    {formatServerTime(airdrop.server_time)}
+                  </span>
+                </div>
+
+                <InlineTeamPlayers players={players} className="mt-1" />
+                <JoinedUsers users={joinedUsers} />
+
+                <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
+                  <Icon icon="heroicons:map-pin" className="h-4 w-4 shrink-0" />
+                  <span className="text-primary-text truncate font-medium">
+                    {regionData ? (
+                      `${regionData.city}, ${regionData.regionName}, ${regionData.country}`
+                    ) : (
+                      <span className="text-secondary-text inline-flex items-center gap-2">
+                        <Spinner className="h-3.5 w-3.5" />
+                        Loading region...
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                <div className="mt-2">
+                  {isLastJoined && lastJoinedRelative && (
+                    <div className="border-status-success/30 bg-status-success/10 text-primary-text mb-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold">
+                      <span className="truncate">
+                        Last joined {lastJoinedRelative}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="grid min-w-0 grid-cols-2 gap-2">
+                    {jobId ? (
+                      <Button
+                        size="sm"
+                        variant="default"
+                        className="w-full min-w-0"
+                        disabled={isJoining}
+                        data-rybbit-event="Join Server"
+                        data-rybbit-prop-tracker="Airdrop_Tracker"
+                        data-rybbit-prop-term={`${airdrop.color} Airdrop`}
+                        onClick={() => {
+                          setIsJoining(true);
+                          onJoin({
+                            server_id: jobId,
+                            marker_name: `Airdrop:${locationLower}:${difficulty}`,
+                            display_name: `${airdrop.location.replace(/([A-Z])/g, " $1").trim()} Airdrop`,
+                            tracker_type: "robbery",
+                          });
+                          setLastJoined({
+                            kind: "airdrop",
+                            jobId,
+                            location: airdrop.location,
+                            color: airdrop.color,
+                            joinedAt: Math.floor(Date.now() / 1000),
+                            label: `${airdrop.color} Airdrop`,
+                            tracker: "airdrops",
+                          });
+                          const joiningToastId =
+                            toast.loading("Joining server...");
+                          window.setTimeout(() => {
+                            toast.dismiss(joiningToastId);
+                            setIsJoining(false);
+                          }, 5000);
+                          window.location.assign(
+                            buildRobloxServerDeepLink(jobId),
+                          );
+                        }}
+                      >
+                        <Icon icon="heroicons:arrow-top-right-on-square" />
+                        {isJoining
+                          ? "Joining..."
+                          : isLastJoined
+                            ? "Rejoin"
+                            : "Join"}
+                      </Button>
+                    ) : (
+                      <div />
+                    )}
+
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        trackWebEvent("airdrop_map_open", {
+                          location: airdrop.location,
+                        });
+                        setIsMapModalOpen(true);
+                      }}
+                      variant="secondary"
+                      className="w-full min-w-0"
+                      data-rybbit-event="View Airdrop Map"
+                      data-rybbit-prop-location={airdrop.location}
+                    >
+                      <Icon icon="heroicons:map-pin" />
+                      Location
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-border-card border-t px-3 py-2">
+              <div className="text-secondary-text text-center text-xs font-medium tabular-nums">
+                Logged {relativeTime || "Just now"}
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="border-border-card border-t px-3 py-2">
-        <div className="text-secondary-text text-center text-xs font-medium tabular-nums">
-          Logged {relativeTime || "Just now"}
-        </div>
-      </div>
+        </HoverCard.Trigger>
+        <HoverCard.Portal>
+          <HoverCard.Content
+            side="right"
+            sideOffset={8}
+            collisionPadding={12}
+            onPointerDownOutside={(e) => e.preventDefault()}
+            className="border-border-card bg-primary-bg data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 pointer-events-none z-1300 w-96 max-w-(--radix-hover-card-content-available-width) rounded-lg border p-2 shadow-lg motion-reduce:animate-none max-sm:hidden"
+          >
+            {mapImage}
+          </HoverCard.Content>
+        </HoverCard.Portal>
+      </HoverCard.Root>
 
       <Dialog
         open={isMapModalOpen}
@@ -330,29 +401,7 @@ export default function AirdropCard({
             </div>
           </div>
 
-          <div className="flex-1 overflow-auto p-4">
-            <div className="relative aspect-square">
-              {isMapImageLoading && (
-                <Skeleton
-                  role="status"
-                  aria-label="Loading map"
-                  className="absolute inset-0 rounded-lg"
-                />
-              )}
-              <Image
-                src={mapImageUrl}
-                alt="Airdrop Map Location"
-                width={1200}
-                height={1200}
-                className={cn(
-                  "h-auto w-full rounded-lg shadow-md",
-                  isMapImageLoading && "opacity-0",
-                )}
-                onLoad={() => setIsMapImageLoading(false)}
-                onError={() => setIsMapImageLoading(false)}
-              />
-            </div>
-          </div>
+          <div className="flex-1 overflow-auto p-4">{mapImage}</div>
 
           <DialogFooter className="shrink-0 px-6 pt-2 pb-6">
             <DialogClose asChild>
@@ -363,6 +412,6 @@ export default function AirdropCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }
