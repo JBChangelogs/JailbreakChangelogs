@@ -13,9 +13,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useBatchUserData } from "@/hooks/useBatchUserData";
 import {
   ItemHoarder,
+  ItemHoardersResponse,
+  ItemHoarderSupply,
   INVENTORY_API_URL,
   INVENTORY_API_SOURCE_HEADER,
 } from "@/utils/api/api";
+import { formatRelativeDate } from "@/utils/helpers/timestamp";
 import Image from "next/image";
 import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import Link from "next/link";
@@ -43,6 +46,57 @@ const getUserName = (
   if (!user) return userId;
   return user.name || user.displayName || userId;
 };
+
+const formatPercent = (value: number) =>
+  `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}%`;
+
+const barWidth = (value: number) => `${Math.min(Math.max(value, 0), 100)}%`;
+
+function SupplyBar({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between text-sm">
+        <span className="text-secondary-text">{label}</span>
+        <span className="text-primary-text font-semibold">
+          {formatPercent(value)}
+        </span>
+      </div>
+      <div className="bg-quaternary-bg h-2 w-full overflow-hidden rounded-full">
+        <div
+          className="bg-button-info h-full rounded-full"
+          style={{ width: barWidth(value) }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function SupplyConcentrationCard({ supply }: { supply: ItemHoarderSupply }) {
+  return (
+    <div className="border-border-card bg-secondary-bg rounded-lg border p-4">
+      <h4 className="text-primary-text mb-1 text-lg font-semibold">
+        Supply concentration
+      </h4>
+      <p className="text-secondary-text mb-4 text-sm">
+        {supply.hoarder_count.toLocaleString()} hoarders hold{" "}
+        {supply.copies_held.toLocaleString()} copies
+      </p>
+      <div className="space-y-4">
+        <SupplyBar
+          label={`Total copies (${supply.total_copies.toLocaleString()})`}
+          value={supply.percent_of_copies_held}
+        />
+        <SupplyBar
+          label={`Circulation (${supply.circulation.toLocaleString()} seen in the last 30 days)`}
+          value={supply.percent_of_circulation_held}
+        />
+      </div>
+      <p className="text-tertiary-text mt-4 text-xs">
+        Computed {formatRelativeDate(supply.computed_at)}
+      </p>
+    </div>
+  );
+}
 
 function HoarderRowSkeleton() {
   return (
@@ -90,7 +144,7 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
     queryKey: ["item-hoarders", itemName, itemType],
     staleTime: 60_000,
     gcTime: 5 * 60_000,
-    queryFn: async () => {
+    queryFn: async (): Promise<ItemHoardersResponse> => {
       if (!INVENTORY_API_URL) {
         throw new Error("Missing NEXT_PUBLIC_INVENTORY_API_URL");
       }
@@ -106,17 +160,21 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
       await throwIfVerificationRequired(response);
       if (!response.ok) {
         if (response.status === 404) {
-          return [];
+          return { supply: null, hoarders: [] };
         }
         const body = await response.json().catch(() => ({}));
         log.error("fetch hoarders failed", { status: response.status, body });
         throw new Error("Failed to fetch hoarders");
       }
-      const data: unknown = await response.json();
-      return Array.isArray(data) ? (data as ItemHoarder[]) : [];
+      const data = (await response.json()) as Partial<ItemHoardersResponse>;
+      return {
+        supply: data.supply ?? null,
+        hoarders: Array.isArray(data.hoarders) ? data.hoarders : [],
+      };
     },
   });
-  const hoarders = hoardersData ?? EMPTY_HOARDERS;
+  const hoarders = hoardersData?.hoarders ?? EMPTY_HOARDERS;
+  const supply = hoardersData?.supply ?? null;
 
   const userIds = useMemo(
     () => hoarders.map((h) => h.user_id).filter(Boolean),
@@ -225,6 +283,8 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
           <Link href="/inventories">Inventory Checker</Link>
         </Button>
       </div>
+
+      {supply && <SupplyConcentrationCard supply={supply} />}
 
       <div className="relative">
         <input
@@ -356,12 +416,30 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
                       </span>
                     </div>
                   </div>
-                  <div className="text-primary-text shrink-0 text-left sm:text-right">
-                    <span className="text-base font-bold sm:text-lg">
-                      {hoarder.count.toLocaleString()}
-                    </span>
-                    <span className="text-secondary-text ml-1 text-xs sm:text-sm">
-                      copies
+                  <div className="text-primary-text flex shrink-0 flex-col gap-1.5 text-left sm:w-56 sm:text-right">
+                    <div>
+                      <span className="text-base font-bold sm:text-lg">
+                        {hoarder.count.toLocaleString()}
+                      </span>
+                      <span className="text-secondary-text ml-1 text-xs sm:text-sm">
+                        copies
+                      </span>
+                    </div>
+                    <div className="bg-quaternary-bg relative h-1.5 w-full overflow-hidden rounded-full">
+                      <div
+                        className="bg-button-info/40 absolute inset-y-0 left-0 rounded-full"
+                        style={{
+                          width: barWidth(hoarder.percent_of_circulation),
+                        }}
+                      />
+                      <div
+                        className="bg-button-info absolute inset-y-0 left-0 rounded-full"
+                        style={{ width: barWidth(hoarder.percent_of_copies) }}
+                      />
+                    </div>
+                    <span className="text-secondary-text text-xs">
+                      {formatPercent(hoarder.percent_of_copies)} copies ·{" "}
+                      {formatPercent(hoarder.percent_of_circulation)} circ
                     </span>
                   </div>
                 </div>
