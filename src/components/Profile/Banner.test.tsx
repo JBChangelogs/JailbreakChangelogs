@@ -2,10 +2,13 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Banner, getProfileBanner } from "./Banner";
 
-test("banners use the resolved API URL unchanged, including animated Discord banners", () => {
-  for (const bannerUrl of [
-    "https://cdn.discordapp.com/banners/123/a_animated.gif",
-    "https://uploads.jailbreakchangelogs.com/banners/custom.webp",
+test("profile banners request full size from Discord and leave other URLs unchanged", () => {
+  const discord = "https://cdn.discordapp.com/banners/123/a_animated.gif";
+  const custom = "https://uploads.jailbreakchangelogs.com/banners/custom.webp";
+  for (const [bannerUrl, expected] of [
+    [discord, `${discord}?size=2048`],
+    [`${discord}?size=1024`, `${discord}?size=1024`],
+    [custom, custom],
   ]) {
     expect(getProfileBanner({ userId: "123", bannerUrl }).primary).toBe(
       bannerUrl,
@@ -14,9 +17,9 @@ test("banners use the resolved API URL unchanged, including animated Discord ban
       <Banner userId="123" username="Test" bannerUrl={bannerUrl} />,
     );
     expect(
-      html.includes(bannerUrl) || html.includes(encodeURIComponent(bannerUrl)),
+      html.includes(`src="${expected}"`) ||
+        html.includes(`url=${encodeURIComponent(expected)}&amp;`),
     ).toBe(true);
-    expect(html).not.toContain("?size=");
   }
 });
 

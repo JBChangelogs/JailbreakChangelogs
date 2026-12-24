@@ -52,7 +52,14 @@ export const Banner = ({
 }: BannerProps) => {
   const previewAspectRatio = useProfileBannerAspectRatio(preview);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const { primary, fallback } = getProfileBanner({ userId, bannerUrl });
+  const { primary, fallback } = getProfileBanner({
+    userId,
+    // Discord serves a 128px wide banner unless a size is requested.
+    bannerUrl: bannerUrl?.replace(
+      /^https:\/\/cdn\.discordapp\.com\/banners\/[^?]+$/,
+      "$&?size=2048",
+    ),
+  });
   const primaryBannerFailed = primary === failedUrl;
   const src = primary && !primaryBannerFailed ? primary : fallback;
 
