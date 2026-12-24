@@ -1,6 +1,7 @@
 import Breadcrumb from "@/components/Layout/Breadcrumb";
 import ThemeMarketplace from "@/components/Settings/ThemeMarketplace";
 import CompetitionCard from "@/components/Themes/CompetitionCard";
+import TrendingThemes from "@/components/Themes/TrendingThemes";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -31,6 +32,7 @@ export default async function ThemeMarketplacePage({
           </div>
         </div>
         <CompetitionCard />
+        <TrendingThemes />
         <div className="mb-4">
           <h2 className="text-xl font-semibold">All marketplace themes</h2>
           <p className="text-secondary-text mt-1 text-sm">
