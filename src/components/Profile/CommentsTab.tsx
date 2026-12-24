@@ -37,6 +37,7 @@ interface CommentData {
   id: number;
   author: string;
   content: string;
+  images?: string[];
   date: string;
   item_id: number | string;
   item_type: string;
@@ -205,6 +206,7 @@ export default function CommentsTab({
           (item: {
             id: number;
             content: string;
+            images?: string[];
             date: string;
             item_id: number | string;
             item_type: string;
@@ -217,6 +219,7 @@ export default function CommentsTab({
             id: item.id,
             author: item.user?.username ?? "",
             content: item.content,
+            images: item.images,
             date: item.date,
             item_id: item.item_id,
             item_type: item.item_type,
@@ -462,7 +465,9 @@ export default function CommentsTab({
                         return {
                           id: target.id,
                           author: target.author,
-                          content: target.content,
+                          content:
+                            target.content ||
+                            (target.images?.length ? "Image" : ""),
                         };
                       })()}
                       changelogDetails={

@@ -46,6 +46,7 @@ import { getCategoryColor } from "@/utils/items/categoryIcons";
 import { convertUrlsToLinks } from "@/utils/ui/urlConverter";
 import { UserAvatar } from "@/utils/ui/avatar";
 import { Icon } from "@/components/ui/IconWrapper";
+import { CommentImages } from "@/components/PageComments/CommentImages";
 import Twemoji from "react-twemoji";
 import { TwemojiText } from "@/components/ui/TwemojiText";
 
@@ -69,6 +70,7 @@ interface CommentProps {
   id: number;
   author: string;
   content: string;
+  images?: string[];
   date: string;
   item_id: number | string;
   item_type: string;
@@ -227,6 +229,7 @@ function ProfileReactionsDialog({
 export default function Comment({
   id,
   content,
+  images,
   date,
   item_type,
   item_id,
@@ -680,6 +683,7 @@ export default function Comment({
               </p>
             </Twemoji>
           }
+          <CommentImages images={images} />
         </div>
         {hasReactions && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">

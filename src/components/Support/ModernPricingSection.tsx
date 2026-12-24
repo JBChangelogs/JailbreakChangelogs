@@ -51,6 +51,7 @@ const supporterTiers: SupporterTier[] = [
     features: [
       "**All Free tier benefits**",
       "Post Comments up to 400 characters",
+      "Attach 1 image per comment",
       "Monitor up to 5 OG Items",
       "Create up to 5 Custom Themes",
       "Trade Ad Duration: +6 Hours (12 Hours total)",
@@ -70,6 +71,7 @@ const supporterTiers: SupporterTier[] = [
       "**All Supporter I benefits**",
       "Hide all advertisements",
       "Post Comments up to 800 characters",
+      "Attach up to 2 images per comment",
       "Monitor up to 10 OG Items",
       "Create up to 10 Custom Themes",
       "Trade Ad Duration: +12 Hours (24 Hours total)",
@@ -89,6 +91,7 @@ const supporterTiers: SupporterTier[] = [
     features: [
       "**All Supporter II benefits**",
       "Post Comments up to 2,000 characters",
+      "Attach up to 4 images per comment (25 MB each)",
       "Monitor up to 15 OG Items",
       "Create up to 25 Custom Themes",
       "Trade Ad Duration: +24 Hours (48 Hours total)",

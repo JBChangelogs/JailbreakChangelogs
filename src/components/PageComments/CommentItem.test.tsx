@@ -111,6 +111,12 @@ test("comment authors stay visible and copied comment links preserve the target 
         if (name === "react") return { ...react, default: react };
         if (name === "./CommentsContext")
           return { useCommentsContext: () => context };
+        if (name === "./CommentImageUploads")
+          return {
+            useCommentImages: () => ({ urls: [], uploads: [], clear() {} }),
+            CommentImageButton: "CommentImageButton",
+            CommentImagePreviews: "CommentImagePreviews",
+          };
         if (name === "./CommentTimestamp")
           return { default: "CommentTimestamp" };
         if (name === "./commentUtils")

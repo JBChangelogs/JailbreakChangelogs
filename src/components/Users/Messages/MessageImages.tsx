@@ -9,17 +9,19 @@ function MessageImage({
   index,
   images,
   header,
+  failedText,
 }: {
   url: string;
   index: number;
   images: { src: string; alt: string }[];
   header?: ReactNode;
+  failedText: string;
 }) {
   const [failed, setFailed] = useState(false);
   if (failed)
     return (
       <div className="border-border-card text-secondary-text flex h-24 w-36 items-center justify-center rounded-lg border text-sm">
-        Image expired
+        {failedText}
       </div>
     );
   return (
@@ -48,12 +50,15 @@ function MessageImage({
 
 export function MessageImages({
   metadata,
+  images = getMessageImages(metadata),
   header,
+  failedText = "Image expired",
 }: {
-  metadata: Record<string, unknown> | null | undefined;
+  metadata?: Record<string, unknown> | null;
+  images?: string[];
   header?: ReactNode;
+  failedText?: string;
 }) {
-  const images = getMessageImages(metadata);
   if (!images.length) return null;
   const gallery = images.map((src, index) => ({
     src,
@@ -72,6 +77,7 @@ export function MessageImages({
           index={index}
           images={gallery}
           header={header}
+          failedText={failedText}
         />
       ))}
     </div>

@@ -151,15 +151,17 @@ export const handleCommentApiError = (
   data: CommentApiErrorData | null | undefined,
   defaultMessage: string,
 ) => {
-  const profileErrors: Record<string, string> = {
+  const knownErrors: Record<string, string> = {
+    invalid_images:
+      "Some images couldn't be attached. Remove them and upload them again.",
     user_not_found: "This profile no longer exists.",
     comments_disabled: "The profile owner has turned profile comments off.",
     blocked:
       "You cannot comment because you or the profile owner has blocked the other.",
   };
-  if (data?.error && profileErrors[data.error]) {
+  if (data?.error && knownErrors[data.error]) {
     toast.error(formatErrorTitle(data.error), {
-      description: data.message || profileErrors[data.error],
+      description: data.message || knownErrors[data.error],
     });
     return true;
   }

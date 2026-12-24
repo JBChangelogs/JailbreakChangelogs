@@ -18,28 +18,34 @@ export function validateMessageImage(file: File, premiumType: number): void {
   }
 }
 
+export const isUploadUrl = (
+  url: unknown,
+  folder: "message-images" | "comment-images",
+): url is string =>
+  typeof url === "string" &&
+  url.startsWith(`https://uploads.jailbreakchangelogs.com/${folder}/`);
+
 export function getMessageImages(
   metadata: Record<string, unknown> | null | undefined,
 ): string[] {
   if (metadata?.type !== "images" || !Array.isArray(metadata.images)) return [];
   return metadata.images
-    .filter(
-      (url): url is string =>
-        typeof url === "string" &&
-        /^https:\/\/uploads\.jailbreakchangelogs\.com\/message-images\//.test(
-          url,
-        ),
-    )
+    .filter((url) => isUploadUrl(url, "message-images"))
     .slice(0, MAX_MESSAGE_IMAGES);
 }
 
-export async function uploadMessageImage(
+export const uploadMessageImage = (file: File, signal: AbortSignal) =>
+  uploadImage(file, signal, "/v2/conversations/images", "message-images");
+
+export async function uploadImage(
   file: File,
   signal: AbortSignal,
+  path: string,
+  folder: "message-images" | "comment-images",
 ): Promise<string> {
   const { url, headers } = buildApiFetchRequest(
     process.env.NEXT_PUBLIC_API_URL,
-    "/v2/conversations/images",
+    path,
   );
   const body = new FormData();
   body.append("image", file);
@@ -60,12 +66,14 @@ export async function uploadMessageImage(
           ? "Image review is unavailable. Please try again shortly."
           : code === "upload_failed"
             ? "Upload failed. Check the image type and size."
-            : response.status === 429
-              ? "Too many uploads. Please try again shortly."
-              : "Failed to upload image. Please try again.",
+            : code === "supporter_required"
+              ? "Only supporters can attach images."
+              : response.status === 429
+                ? "Too many uploads. Please try again shortly."
+                : "Failed to upload image. Please try again.",
     );
   }
-  if (getMessageImages({ type: "images", images: [data?.url] }).length !== 1) {
+  if (!isUploadUrl(data?.url, folder)) {
     throw new Error("The server returned an invalid image URL.");
   }
   return data.url;

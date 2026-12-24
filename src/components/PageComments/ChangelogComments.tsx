@@ -309,7 +309,10 @@ function CommentsLayout() {
         onSubmit={handleReportSubmit}
         reportReason={reportReason}
         setReportReason={setReportReason}
-        commentContent={reportingComment?.content || ""}
+        commentContent={
+          reportingComment?.content ||
+          (reportingComment?.images?.length ? "Image" : "")
+        }
         commentOwner={(() => {
           const ruid = reportingComment?.user_id || "";
           if (!ruid) return "";

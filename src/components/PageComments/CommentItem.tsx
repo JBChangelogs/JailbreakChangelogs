@@ -48,6 +48,12 @@ import { useCommentsContext } from "./CommentsContext";
 import Twemoji from "react-twemoji";
 import { toast } from "sonner";
 import { CommentTextarea } from "./CommentTextarea";
+import { CommentImages } from "./CommentImages";
+import {
+  CommentImageButton,
+  CommentImagePreviews,
+  useCommentImages,
+} from "./CommentImageUploads";
 
 // Replies shown before "View N more replies".
 const PREVIEW_REPLIES = 3;
@@ -153,6 +159,7 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
     setBreakdownTab,
     getStableReactionOrder,
     canDeleteAnyComment,
+    openModal,
   } = useCommentsContext();
 
   const isReplying = replyingToId === comment.id;
@@ -161,6 +168,25 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
   const [replyEmojiOpen, setReplyEmojiOpen] = useState(false);
   const replyTextareaRef = useRef<HTMLTextAreaElement>(null);
   const replyCursorPosRef = useRef<number | null>(null);
+  const replyImages = useCommentImages(
+    isBlocked || isSubmittingComment,
+    openModal,
+  );
+  const { clear: clearReplyImages } = replyImages;
+  const canSubmitReply =
+    (replyDraft.trim() || replyImages.urls.length > 0) &&
+    !replyImages.uploading &&
+    !isSubmittingComment &&
+    !isBlocked;
+  const resetReply = useCallback(() => {
+    setReplyDraft("");
+    clearReplyImages();
+  }, [clearReplyImages]);
+  const submitReply = async () => {
+    if (!canSubmitReply) return;
+    if (await handleSubmitReply(comment.id, replyDraft, replyImages.urls))
+      resetReply();
+  };
 
   const insertReplyEmoji = useCallback(
     (emoji: string, keepOpen = false) => {
@@ -185,9 +211,9 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
 
   useEffect(() => {
     if (!isReplying) {
-      setReplyDraft("");
+      resetReply();
     }
-  }, [isReplying]);
+  }, [isReplying, resetReply]);
 
   useEffect(() => {
     if (editingCommentId === comment.id) {
@@ -271,7 +297,10 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
 
   const replyForm =
     isLoggedIn && replyingToId === comment.id ? (
-      <div className="border-border-card bg-tertiary-bg focus-within:border-button-info rounded-lg border transition-colors">
+      <div
+        {...replyImages.dropProps}
+        className={`bg-tertiary-bg focus-within:border-button-info rounded-lg border transition-colors ${replyImages.dragging ? "border-button-info border-dashed" : "border-border-card"}`}
+      >
         {replyTargetName && (
           <div className="text-secondary-text flex items-center gap-1 px-3 pt-2.5 text-xs">
             <span>Replying to</span>
@@ -298,7 +327,7 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
             if (e.key === "Escape") {
               setReplyingToId(null);
               setReplyingToReplyId(null);
-              setReplyDraft("");
+              resetReply();
             }
             if (
               e.key === "Enter" &&
@@ -306,49 +335,52 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
               !e.nativeEvent.isComposing
             ) {
               e.preventDefault();
-              if (replyDraft.trim() && !isSubmittingComment && !isBlocked) {
-                void handleSubmitReply(comment.id, replyDraft).then((ok) => {
-                  if (ok) setReplyDraft("");
-                });
-              }
+              void submitReply();
             }
           }}
         />
+        <CommentImagePreviews images={replyImages} />
         <div className="border-border-card flex items-center justify-between gap-2 border-t px-3 py-2">
-          <Popover open={replyEmojiOpen} onOpenChange={setReplyEmojiOpen}>
-            <Tooltip delayDuration={500}>
-              <TooltipTrigger asChild>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-secondary-text hover:text-primary-text h-7 w-7 p-0"
-                    disabled={isBlocked}
-                    onPointerDown={() => {
-                      replyCursorPosRef.current =
-                        replyTextareaRef.current?.selectionStart ?? null;
-                    }}
-                  >
-                    <Icon icon="heroicons:face-smile" className="h-4 w-4" />
-                  </Button>
-                </PopoverTrigger>
-              </TooltipTrigger>
-              <TooltipContent>Add an emoji</TooltipContent>
-            </Tooltip>
-            <PopoverContent
-              align="start"
-              side="bottom"
-              sideOffset={8}
-              className="w-auto p-0"
-              onOpenAutoFocus={(e) => e.preventDefault()}
-            >
-              <EmojiPicker
-                quickEmojis={Object.values(emojiStringMap)}
-                onSelect={insertReplyEmoji}
-              />
-            </PopoverContent>
-          </Popover>
+          <div className="flex items-center gap-1">
+            <Popover open={replyEmojiOpen} onOpenChange={setReplyEmojiOpen}>
+              <Tooltip delayDuration={500}>
+                <TooltipTrigger asChild>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-secondary-text hover:text-primary-text h-7 w-7 p-0"
+                      disabled={isBlocked}
+                      onPointerDown={() => {
+                        replyCursorPosRef.current =
+                          replyTextareaRef.current?.selectionStart ?? null;
+                      }}
+                    >
+                      <Icon icon="heroicons:face-smile" className="h-4 w-4" />
+                    </Button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Add an emoji</TooltipContent>
+              </Tooltip>
+              <PopoverContent
+                align="start"
+                side="bottom"
+                sideOffset={8}
+                className="w-auto p-0"
+                onOpenAutoFocus={(e) => e.preventDefault()}
+              >
+                <EmojiPicker
+                  quickEmojis={Object.values(emojiStringMap)}
+                  onSelect={insertReplyEmoji}
+                />
+              </PopoverContent>
+            </Popover>
+            <CommentImageButton
+              images={replyImages}
+              textareaRef={replyTextareaRef}
+            />
+          </div>
           <div className="flex items-center gap-2 lg:hidden">
             <Button
               size="sm"
@@ -356,19 +388,15 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
               onClick={() => {
                 setReplyingToId(null);
                 setReplyingToReplyId(null);
-                setReplyDraft("");
+                resetReply();
               }}
             >
               Cancel
             </Button>
             <Button
               size="sm"
-              disabled={!replyDraft.trim() || isSubmittingComment || isBlocked}
-              onClick={() => {
-                void handleSubmitReply(comment.id, replyDraft).then((ok) => {
-                  if (ok) setReplyDraft("");
-                });
-              }}
+              disabled={!canSubmitReply}
+              onClick={() => void submitReply()}
             >
               {isSubmittingComment ? (
                 <>
@@ -398,7 +426,7 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                   onClick={() => {
                     setReplyingToId(null);
                     setReplyingToReplyId(null);
-                    setReplyDraft("");
+                    resetReply();
                   }}
                 >
                   cancel
@@ -407,16 +435,8 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                 <button
                   type="button"
                   className="text-link cursor-pointer hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={
-                    !replyDraft.trim() || isSubmittingComment || isBlocked
-                  }
-                  onClick={() => {
-                    void handleSubmitReply(comment.id, replyDraft).then(
-                      (ok) => {
-                        if (ok) setReplyDraft("");
-                      },
-                    );
-                  }}
+                  disabled={!canSubmitReply}
+                  onClick={() => void submitReply()}
                 >
                   reply
                 </button>
@@ -548,13 +568,13 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                             if (replyingToId === comment.id) {
                               setReplyingToId(null);
                               setReplyingToReplyId(null);
-                              setReplyDraft("");
+                              resetReply();
                             } else {
                               setEditingCommentId(null);
                               setEditDraft("");
                               setReplyingToId(comment.id);
                               setReplyingToReplyId(null);
-                              setReplyDraft("");
+                              resetReply();
                             }
                           }}
                         >
@@ -889,6 +909,7 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                     </>
                   </div>
                 )}
+                <CommentImages images={comment.images} />
               </div>
 
               {/* Reactions */}
@@ -1030,6 +1051,9 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                       replyToTarget.author
                   : null;
 
+                const replyToTargetText =
+                  sanitizeText(replyToTarget?.content || "") ||
+                  (replyToTarget?.images?.length ? "Image" : "");
                 const hasQuote = Boolean(replyToTargetName && replyToTarget);
 
                 return (
@@ -1088,7 +1112,7 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                                     }, 10_000);
                                   });
                                 }}
-                                aria-label={`Replying to ${replyToTargetName}: ${sanitizeText(replyToTarget.content || "")}`}
+                                aria-label={`Replying to ${replyToTargetName}: ${replyToTargetText}`}
                                 className="text-secondary-text hover:text-primary-text focus-visible:ring-button-info flex min-w-0 items-center gap-1.5 rounded-sm text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
                               >
                                 <Icon
@@ -1123,7 +1147,7 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                                   {replyToTargetName}
                                 </span>
                                 <span className="text-secondary-text min-w-0 truncate">
-                                  {sanitizeText(replyToTarget.content || "")}
+                                  {replyToTargetText}
                                 </span>
                               </a>
                             </div>
@@ -1214,13 +1238,13 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                                           ) {
                                             setReplyingToId(null);
                                             setReplyingToReplyId(null);
-                                            setReplyDraft("");
+                                            resetReply();
                                           } else {
                                             setEditingCommentId(null);
                                             setEditDraft("");
                                             setReplyingToId(comment.id);
                                             setReplyingToReplyId(reply.id);
-                                            setReplyDraft("");
+                                            resetReply();
                                           }
                                         }}
                                       >
@@ -1491,6 +1515,8 @@ function CommentItemInner({ comment }: { comment: CommentData }) {
                                 {sanitizeText(reply.content || "")}
                               </p>
                             )}
+
+                            <CommentImages images={reply.images} />
 
                             {/* Reply Reactions */}
                             <CommentReactions

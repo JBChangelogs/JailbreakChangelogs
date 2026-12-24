@@ -92,6 +92,19 @@ const getFeatureDescription = (
         current: `Current limit: ${currentLimit} characters`,
         required: `Required: ${requiredLimit} characters`,
       };
+    case "comment_images":
+      return {
+        title: currentLimit
+          ? "Unlock More Comment Images"
+          : "Unlock Comment Images",
+        description: currentLimit
+          ? `Upgrade to attach up to ${requiredLimit} images per comment.`
+          : "Attach images to your comments with Supporter I or higher.",
+        current: currentLimit
+          ? `Current limit: ${currentLimit} per comment`
+          : "Current tier: Free",
+        required: `Required: ${requiredLimit} per comment`,
+      };
     case "custom_avatar":
       return {
         title: "Unlock Custom Avatars",
@@ -264,6 +277,14 @@ export default function SupporterModal({
                                   SUPPORTER_TIERS.indexOf(recommendedTier)
                                 ]
                               }
+                            </span>
+                          );
+                        } else if (feature === "comment_images") {
+                          return (
+                            <span className="text-secondary-text block">
+                              {requiredLimit === 1
+                                ? "Attach 1 image per comment"
+                                : `Attach up to ${requiredLimit} images per comment`}
                             </span>
                           );
                         } else if (feature === "trade_ad_duration") {

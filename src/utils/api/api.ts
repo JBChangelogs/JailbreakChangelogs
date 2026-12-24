@@ -1417,6 +1417,7 @@ export interface CommentReaction {
 export interface CommentData {
   id: number;
   content: string;
+  images?: string[];
   date: string;
   item_id: number | string;
   item_type: string;

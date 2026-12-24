@@ -1247,10 +1247,13 @@ export function useCommentState(props: ChangelogCommentsProps) {
    * Submits a new top-level comment.
    * Optimistically updates the UI before confirming with a silent refresh.
    */
-  const handleSubmitComment = async (content: string): Promise<boolean> => {
+  const handleSubmitComment = async (
+    content: string,
+    images: string[] = [],
+  ): Promise<boolean> => {
     if (
       !isLoggedIn ||
-      !content.trim() ||
+      (!content.trim() && !images.length) ||
       isSubmittingComment ||
       profileCommentsDisabled
     )
@@ -1272,6 +1275,7 @@ export function useCommentState(props: ChangelogCommentsProps) {
         credentials: "include",
         body: JSON.stringify({
           content: apiContent,
+          ...(images.length ? { images } : {}),
           item_id: changelogId,
           item_type: type === "item" ? itemType : type,
         }),
@@ -1346,6 +1350,7 @@ export function useCommentState(props: ChangelogCommentsProps) {
         id: realId || Date.now(),
         author: user?.username || "You",
         content: displayContent,
+        images,
         date: Math.floor(Date.now() / 1000).toString(),
         item_id:
           type === "user" || type === "theme"
@@ -1666,10 +1671,11 @@ export function useCommentState(props: ChangelogCommentsProps) {
   const handleSubmitReply = async (
     parentId: number,
     content: string,
+    images: string[] = [],
   ): Promise<boolean> => {
     if (
       !isLoggedIn ||
-      !content.trim() ||
+      (!content.trim() && !images.length) ||
       isSubmittingComment ||
       profileCommentsDisabled
     )
@@ -1688,6 +1694,7 @@ export function useCommentState(props: ChangelogCommentsProps) {
         credentials: "include",
         body: JSON.stringify({
           content: apiContent,
+          ...(images.length ? { images } : {}),
           item_id: changelogId,
           item_type: type === "item" ? itemType : type,
           parent_id: replyingToReplyId ?? parentId,
@@ -1763,6 +1770,7 @@ export function useCommentState(props: ChangelogCommentsProps) {
         id: realId || Date.now(),
         author: user?.username || "You",
         content: displayContent,
+        images,
         date: Math.floor(Date.now() / 1000).toString(),
         item_id:
           type === "user" || type === "theme"
@@ -2001,6 +2009,7 @@ export function useCommentState(props: ChangelogCommentsProps) {
     hoverInlinePickerTimer,
     hoverInlinePickerCloseTimer,
     modalState,
+    openModal,
     closeModal,
     filteredComments,
     currentComments,
