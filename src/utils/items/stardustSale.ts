@@ -52,10 +52,10 @@ export function getStardustSale(now: number) {
   );
   return {
     day,
-    // The game shows the price rounded down to $10
+    // The game rounds the amount dropped, not the price, down to $10
     price: Math.max(
       FINAL_PRICE,
-      Math.floor((START_PRICE - (elapsed * DAILY_DROP) / DAY) / 10) * 10,
+      START_PRICE - Math.floor((elapsed * DAILY_DROP) / (DAY * 10)) * 10,
     ),
     bonuses,
     bonusesEndAt: SALE_START + (lastBonusDay + 1) * DAY,

@@ -9,10 +9,14 @@ test("Stardust price drops by 750k a day in $10 steps and stops at the sale end"
     day: 1,
     price: 5_000_000,
   });
-  expect(getStardustSale(SALE_START + 1)?.price).toBe(4_999_990);
-  // In game: $4,673,240 with 5d 13h 32m 38s left
+  expect(getStardustSale(SALE_START + 1)?.price).toBe(5_000_000);
+  expect(getStardustSale(SALE_START + 2)?.price).toBe(4_999_990);
+  // In game: $4,673,240 within the second showing 5d 13h 32m 38s left
   expect(
     getStardustSale(SALE_END - (5 * DAY + 13 * 3600 + 32 * 60 + 38))?.price,
+  ).toBe(4_673_250);
+  expect(
+    getStardustSale(SALE_END - (5 * DAY + 13 * 3600 + 32 * 60 + 37))?.price,
   ).toBe(4_673_240);
   expect(getStardustSale(SALE_START + DAY - 1)?.day).toBe(1);
   expect(getStardustSale(SALE_START + DAY)).toMatchObject({
@@ -23,8 +27,8 @@ test("Stardust price drops by 750k a day in $10 steps and stops at the sale end"
     day: 6,
     price: 1_250_000,
   });
-  expect(getStardustSale(SALE_START + 5 * DAY - 1)?.price).toBe(1_250_000);
-  expect(getStardustSale(SALE_START + 5 * DAY - 2)?.price).toBe(1_250_010);
+  expect(getStardustSale(SALE_START + 5 * DAY - 1)?.price).toBe(1_250_010);
+  expect(getStardustSale(SALE_START + 5 * DAY - 2)?.price).toBe(1_250_020);
   expect(getStardustSale(SALE_END - 1)?.price).toBe(1_250_000);
   expect(getStardustSale(SALE_END)).toBeNull();
 });
