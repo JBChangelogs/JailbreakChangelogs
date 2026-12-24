@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
   getStardustPriceTime,
   getStardustSale,
+  parsePrice,
   SALE_END,
   SALE_START,
 } from "./stardustSale";
@@ -60,4 +61,14 @@ test("Stardust price lookup returns the first second the price reaches a value",
   expect(getStardustSale(time - 1)?.price).toBe(4_673_250);
   expect(getStardustPriceTime(4_999_999)).toBe(SALE_START + 2);
   expect(getStardustPriceTime(1_250_001)).toBe(SALE_START + 5 * DAY);
+});
+
+test("Stardust price input accepts commas, a dollar sign and m or k", () => {
+  for (const text of ["3000000", "$3,000,000", "3m", "3.0 M", "3000k"]) {
+    expect(parsePrice(text)).toBe(3_000_000);
+  }
+  expect(parsePrice("4.67324m")).toBe(4_673_240);
+  for (const text of ["", "m", "abc", "3.000.000", "-3m"]) {
+    expect(parsePrice(text)).toBeNaN();
+  }
 });

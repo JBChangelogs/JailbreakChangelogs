@@ -67,3 +67,10 @@ export function getStardustPriceTime(price: number) {
   const drop = Math.ceil((START_PRICE - price) / 10) * 10;
   return SALE_START + Math.ceil((drop * DAY) / DAILY_DROP);
 }
+
+export function parsePrice(text: string) {
+  const match = /^\$?(\d+(?:\.\d+)?)([mk]?)$/i.exec(text.replace(/[\s,]/g, ""));
+  if (!match) return NaN;
+  const unit = { m: 1_000_000, k: 1000 }[match[2].toLowerCase()] ?? 1;
+  return Math.round(Number(match[1]) * unit);
+}

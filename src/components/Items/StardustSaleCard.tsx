@@ -11,6 +11,7 @@ import {
   FINAL_PRICE,
   getStardustPriceTime,
   getStardustSale,
+  parsePrice,
   SALE_DAYS,
   SALE_END,
   START_PRICE,
@@ -103,17 +104,18 @@ function SaleCalculator() {
   const id = useId();
   const [when, setWhen] = useState("");
   const [price, setPrice] = useState("");
+  const [priceLeft, setPriceLeft] = useState(false);
   const sale = when
     ? getStardustSale(Math.floor(new Date(when).getTime() / 1000))
     : null;
-  const priceTime = price ? getStardustPriceTime(Number(price)) : null;
+  const priceTime = price ? getStardustPriceTime(parsePrice(price)) : null;
 
   return (
-    <div className="border-border-card mt-3 grid gap-3 border-t pt-3">
-      <h4 className="text-primary-text text-sm font-semibold">
+    <details className="mt-3">
+      <summary className="text-link hover:text-link-hover w-fit cursor-pointer text-sm font-medium">
         Price calculator
-      </h4>
-      <div>
+      </summary>
+      <div className="mt-2">
         <label
           htmlFor={`${id}-time`}
           className="text-secondary-text text-sm font-medium"
@@ -150,7 +152,7 @@ function SaleCalculator() {
             </p>
           ))}
       </div>
-      <div>
+      <div className="mt-3">
         <label
           htmlFor={`${id}-price`}
           className="text-secondary-text text-sm font-medium"
@@ -159,32 +161,33 @@ function SaleCalculator() {
         </label>
         <Input
           id={`${id}-price`}
-          type="number"
-          inputMode="numeric"
-          min={FINAL_PRICE}
-          max={START_PRICE}
-          placeholder={`${formatPrice(FINAL_PRICE)} to ${formatPrice(START_PRICE)}`}
+          placeholder="3,000,000 or 3m"
+          autoComplete="off"
           value={price}
-          onChange={(e) => setPrice(e.target.value)}
+          onChange={(e) => {
+            setPrice(e.target.value);
+            setPriceLeft(false);
+          }}
+          onBlur={() => setPriceLeft(true)}
           className="mt-1"
         />
-        {price &&
-          (priceTime === null ? (
-            <p className="text-form-error mt-1 text-sm">
-              Enter a price between {formatPrice(FINAL_PRICE)} and{" "}
-              {formatPrice(START_PRICE)}
-            </p>
-          ) : (
-            <p className="text-primary-text mt-1 text-sm font-semibold">
-              {timeFormat.format(priceTime * 1000)}
-              <span className="text-secondary-text font-normal">
-                {" "}
-                (your local time)
-              </span>
-            </p>
-          ))}
+        {priceTime !== null && (
+          <p className="text-primary-text mt-1 text-sm font-semibold">
+            {timeFormat.format(priceTime * 1000)}
+            <span className="text-secondary-text font-normal">
+              {" "}
+              (your local time)
+            </span>
+          </p>
+        )}
+        {price && priceTime === null && priceLeft && (
+          <p className="text-form-error mt-1 text-sm">
+            Enter a price between {formatPrice(FINAL_PRICE)} and{" "}
+            {formatPrice(START_PRICE)}
+          </p>
+        )}
       </div>
-    </div>
+    </details>
   );
 }
 
