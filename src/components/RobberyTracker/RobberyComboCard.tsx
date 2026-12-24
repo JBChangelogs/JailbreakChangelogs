@@ -129,14 +129,16 @@ function RobberyComboCard({
 
         <div className="min-w-0 flex-1">
           <h3 className="text-primary-text flex min-w-0 items-center gap-1.5 text-base font-semibold">
-            {displayRobberies.map((robbery) => (
-              <RobberyMarkerIcon
-                key={robbery.marker_name}
-                markerName={robbery.marker_name}
-                name={robbery.name}
-                className="size-6"
-              />
-            ))}
+            <span className="flex shrink-0 -space-x-1">
+              {displayRobberies.map((robbery) => (
+                <RobberyMarkerIcon
+                  key={robbery.marker_name}
+                  markerName={robbery.marker_name}
+                  name={robbery.name}
+                  className="size-6"
+                />
+              ))}
+            </span>
             <span className="truncate">{comboLabel}</span>
           </h3>
 
