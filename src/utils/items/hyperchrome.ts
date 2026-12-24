@@ -44,3 +44,57 @@ export function calculateRobberiesToPublicPityGoal(
 
   return Math.max(0, Math.ceil(publicGoal - robberiesDone));
 }
+
+export const HYPERCHROMES = [
+  {
+    name: "HyperRed",
+    robbery: "Tomb",
+    markers: ["Tomb"],
+    hsl: "358, 99%, 53%",
+  },
+  {
+    name: "HyperOrange",
+    robbery: "Museum",
+    markers: ["Museum"],
+    hsl: "45, 87%, 66%",
+  },
+  {
+    name: "HyperYellow",
+    robbery: "Cargo Train / Passenger Train",
+    markers: ["TrainCargo", "TrainPassenger"],
+    hsl: "57, 99%, 59%",
+  },
+  {
+    name: "HyperGreen",
+    robbery: "Rising City Bank",
+    markers: ["Bank"],
+    hsl: "119, 100%, 60%",
+  },
+  {
+    name: "HyperDiamond",
+    robbery: "Jewelry Store",
+    markers: ["Jewelry"],
+    hsl: "180, 99%, 51%",
+  },
+  {
+    name: "HyperBlue",
+    robbery: "Cargo Plane",
+    markers: ["CargoPlane"],
+    hsl: "275, 99%, 52%",
+  },
+  {
+    name: "HyperPurple",
+    robbery: "Power Plant",
+    markers: ["PowerPlant"],
+    hsl: "296, 88%, 78%",
+  },
+  {
+    name: "HyperPink",
+    robbery: "Crown Jewel",
+    markers: ["Casino"],
+    hsl: "327, 93%, 54%",
+  },
+];
+
+export const getHyperchromeJarUrl = (name: string) =>
+  `https://assets.jailbreakchangelogs.com/assets/images/items/hyperchromes/jars/${name}.webp`;
