@@ -226,7 +226,7 @@ export default function AirdropCard({
         >
           <div
             className={cn(
-              "border-border-card bg-secondary-bg flex flex-col overflow-hidden rounded-xl border transition-all duration-200 hover:shadow-lg",
+              "border-border-card bg-secondary-bg flex flex-col overflow-hidden rounded-xl border transition-all duration-200 hover:bg-tertiary-bg hover:shadow-lg",
               isLastJoined && "bg-tertiary-bg",
             )}
           >
