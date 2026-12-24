@@ -48,5 +48,9 @@ test("a preset replaces the selection and clears it when clicked again", () => {
     "HyperYellow",
   ]);
   expect(renderPresets(["TrainCargo"]).active).toEqual([]);
-  expect(renderPresets(["Bank", "Tomb"]).active).toEqual([]);
+
+  const combo = renderPresets(["Jewelry", "PowerPlant"]);
+  expect([...combo.active].sort()).toEqual(["HyperDiamond", "HyperPurple"]);
+  combo.preset("HyperPurple").props.onClick();
+  expect(combo.changes).toEqual([["PowerPlant"]]);
 });

@@ -20,9 +20,11 @@ export default function HyperchromePresets({
       </p>
       <div className="grid grid-cols-4 gap-x-1 gap-y-3 lg:grid-cols-8">
         {HYPERCHROMES.map(({ name, robbery, markers, hsl }) => {
-          const isActive =
-            selectedTypes.length === markers.length &&
-            markers.every((marker) => selectedTypes.includes(marker));
+          const isActive = markers.every((marker) =>
+            selectedTypes.includes(marker),
+          );
+          const isOnlySelection =
+            isActive && selectedTypes.length === markers.length;
           const count = markers.reduce(
             (total, marker) => total + (typeCounts.get(marker) ?? 0),
             0,
@@ -33,7 +35,7 @@ export default function HyperchromePresets({
               type="button"
               aria-pressed={isActive}
               aria-label={`${name}, ${robbery}, ${count} available`}
-              onClick={() => onChange(isActive ? [] : markers)}
+              onClick={() => onChange(isOnlySelection ? [] : markers)}
               style={{ "--hyper": hsl } as CSSProperties}
               className={cn(
                 "group hover:bg-tertiary-bg focus-visible:ring-border-focus flex min-w-0 cursor-pointer flex-col items-center rounded-lg px-1 py-2 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none",

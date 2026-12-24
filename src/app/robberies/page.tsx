@@ -83,8 +83,12 @@ const ROBBERY_COMBO_PRESETS = [
   {
     id: "museum-power",
     label: "Museum + Power",
-    description: "Museum + Power Plant open",
     types: ["Museum", "PowerPlant"],
+  },
+  {
+    id: "jewelry-power",
+    label: "Jewelry + Power",
+    types: ["Jewelry", "PowerPlant"],
   },
 ] as const;
 
@@ -1388,7 +1392,13 @@ function RobberyTrackerContent() {
           ) : hasData ? (
             <>
               <HyperchromePresets
-                selectedTypes={selectedRobberyTypes}
+                selectedTypes={
+                  isPowerComboMode
+                    ? ROBBERY_COMBO_PRESETS.filter((preset) =>
+                        activeComboPresetIds.includes(preset.id),
+                      ).flatMap((preset) => [...preset.types])
+                    : selectedRobberyTypes
+                }
                 typeCounts={robberyTypeCounts}
                 onChange={(types) => {
                   setRobberyFilterMode("any");
@@ -1489,26 +1499,18 @@ function RobberyTrackerContent() {
                         }}
                         variant={isActive ? "default" : "secondary"}
                         size="sm"
-                        title={preset.description}
                       >
                         {isActive && (
                           <Icon icon="heroicons:check" className="h-4 w-4" />
                         )}
-                        <span className="text-xs font-semibold tabular-nums">
-                          ({comboPresetCounts.get(preset.id) || 0})
+                        <span>
+                          ({comboPresetCounts.get(preset.id) || 0}){" "}
+                          {preset.label}
                         </span>
-                        <span>{preset.label}</span>
                       </Button>
                     );
                   })}
                 </div>
-                {isPowerComboMode && (
-                  <p className="text-secondary-text mt-3 text-xs">
-                    Power Combo mode supports multiple combo presets at once. If
-                    no preset is selected, all supported combo presets are
-                    shown.
-                  </p>
-                )}
               </div>
 
               {!isPowerComboMode && (

@@ -51,6 +51,8 @@ function getStatusText(status: number): string {
 const COMBO_IMAGE_URLS: Record<string, string> = {
   "museum-power":
     "https://assets.jailbreakchangelogs.com/assets/images/robberies/combos/Power_Museum_Combo.webp",
+  "jewelry-power":
+    "https://assets.jailbreakchangelogs.com/assets/images/robberies/combos/Power_Jewelry_Combo.webp",
 };
 
 function RobberyComboCard({
@@ -74,28 +76,18 @@ function RobberyComboCard({
     useRobberyTrackerLastJoinedServer(serverId);
   const isLastJoined = Boolean(serverId && lastJoined?.jobId === serverId);
 
-  const { sortedRobberies, latestTimestamp, isAllOpen, isAllInProgress } =
-    useMemo(() => {
-      const sorted = [...robberies].sort((a, b) =>
+  const { sortedRobberies, latestTimestamp } = useMemo(
+    () => ({
+      sortedRobberies: [...robberies].sort((a, b) =>
         a.name.localeCompare(b.name),
-      );
-      const latest = sorted.reduce(
-        (max, r) => (r.timestamp > max ? r.timestamp : max),
-        sorted[0]?.timestamp ?? 0,
-      );
-      let allOpen = sorted.length > 0;
-      let allInProgress = sorted.length > 0;
-      for (const r of sorted) {
-        if (r.status !== 1) allOpen = false;
-        if (r.status !== 2) allInProgress = false;
-      }
-      return {
-        sortedRobberies: sorted,
-        latestTimestamp: latest,
-        isAllOpen: allOpen,
-        isAllInProgress: allInProgress,
-      };
-    }, [robberies]);
+      ),
+      latestTimestamp: robberies.reduce(
+        (max, r) => Math.max(max, r.timestamp),
+        0,
+      ),
+    }),
+    [robberies],
+  );
 
   const timerId = `combo-${serverId}-${latestTimestamp}`;
 
@@ -112,18 +104,12 @@ function RobberyComboCard({
     });
   }, [useExternalRegionData, serverId, fetchRegionData, internalRegionData]);
 
-  const comboHeaderStatusText = isAllOpen ? "All Open" : "All Active";
-  const comboHeaderStatusClass = isAllOpen
-    ? getStatusBadgeClass(1)
-    : getStatusBadgeClass(2);
-
   const displayRobberies = sortedRobberies.slice(0, 4);
   const remainingCount = sortedRobberies.length - displayRobberies.length;
 
   return (
     <div className="border-border-card bg-secondary-bg @container flex flex-col overflow-hidden rounded-xl border transition-all duration-200 hover:shadow-lg">
       <div className="flex flex-col gap-3 p-3 @[24rem]:flex-row">
-        {/* Thumbnail */}
         <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-lg border border-white/5 @[24rem]:h-16 @[24rem]:w-24">
           {comboImageUrl ? (
             <Image
@@ -141,28 +127,18 @@ function RobberyComboCard({
           )}
         </div>
 
-        {/* Content */}
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-primary-text flex min-w-0 flex-1 items-center gap-1.5 text-base font-semibold">
-              {displayRobberies.map((robbery) => (
-                <RobberyMarkerIcon
-                  key={robbery.marker_name}
-                  markerName={robbery.marker_name}
-                  name={robbery.name}
-                  className="size-6"
-                />
-              ))}
-              <span className="truncate">{comboLabel}</span>
-            </h3>
-            {(isAllOpen || isAllInProgress) && (
-              <span
-                className={`${comboHeaderStatusClass} inline-flex h-6 items-center rounded-md border px-2.5 text-xs font-medium`}
-              >
-                {comboHeaderStatusText}
-              </span>
-            )}
-          </div>
+          <h3 className="text-primary-text flex min-w-0 items-center gap-1.5 text-base font-semibold">
+            {displayRobberies.map((robbery) => (
+              <RobberyMarkerIcon
+                key={robbery.marker_name}
+                markerName={robbery.marker_name}
+                name={robbery.name}
+                className="size-6"
+              />
+            ))}
+            <span className="truncate">{comboLabel}</span>
+          </h3>
 
           <div className="mt-2 flex flex-wrap gap-2">
             {displayRobberies.map((robbery) => (
