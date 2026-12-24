@@ -380,6 +380,7 @@ const AddServerModal: React.FC<AddServerModalProps> = ({
                     >
                       <Calendar
                         mode="single"
+                        required
                         selected={expires ?? undefined}
                         defaultMonth={initialCalendarMonth}
                         startMonth={minSelectableDate}
@@ -387,7 +388,7 @@ const AddServerModal: React.FC<AddServerModalProps> = ({
                           new Date(minSelectableDate.getFullYear() + 100, 11)
                         }
                         onSelect={(date) => {
-                          setExpires(date ?? null);
+                          setExpires(date);
                           setIsDatePickerOpen(false);
                         }}
                         disabled={(date) => date < minSelectableDate}

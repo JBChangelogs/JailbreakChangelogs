@@ -23,6 +23,7 @@ import {
   type ServerRegionData,
 } from "@/hooks/useRobberyTrackerWebSocket";
 import { Icon } from "@/components/ui/IconWrapper";
+import HyperchromePresets from "@/components/RobberyTracker/HyperchromePresets";
 import RobberyGrid from "@/components/RobberyTracker/RobberyGrid";
 import RobberyCard from "@/components/RobberyTracker/RobberyCard";
 import { getRobberyFilterTypes } from "@/components/RobberyTracker/utils";
@@ -1370,6 +1371,15 @@ function RobberyTrackerContent() {
             )
           ) : hasData ? (
             <>
+              <HyperchromePresets
+                selectedTypes={selectedRobberyTypes}
+                typeCounts={robberyTypeCounts}
+                onChange={(types) => {
+                  setRobberyFilterMode("any");
+                  setSelectedComboPresetIds([]);
+                  setSelectedRobberyTypes(types);
+                }}
+              />
               <div className="mb-6">
                 <div className="mb-3 flex items-center justify-between">
                   <p className="text-secondary-text text-sm font-medium">
