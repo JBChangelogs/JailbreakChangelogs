@@ -18,6 +18,7 @@ import { useServerRegions } from "@/hooks/useServerRegions";
 import { toast } from "sonner";
 import { buildRobloxServerDeepLink } from "./deepLink";
 import InlineTeamPlayers from "./InlineTeamPlayers";
+import CriminalTeamFullNotice from "./CriminalTeamFullNotice";
 import {
   formatServerTime,
   isValidCasinoCode,
@@ -331,6 +332,7 @@ function RobberyCard({
           {/* Actions */}
           {jobId && (
             <div className="mt-2">
+              <CriminalTeamFullNotice players={players} />
               {isLastJoined && lastJoined && (
                 <div className="border-status-success/30 bg-status-success/10 text-primary-text mb-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold">
                   <span className="truncate">
