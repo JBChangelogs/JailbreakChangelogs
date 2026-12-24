@@ -276,6 +276,7 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
         <h3 className="text-primary-text text-2xl font-bold">
           Hoarders{" "}
           <span className="text-secondary-text ml-1 text-sm font-normal">
+            {supply && supply.hoarder_count > hoarders.length && "Top "}
             {hoarders.length}
           </span>
         </h3>
@@ -416,7 +417,7 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
                       </span>
                     </div>
                   </div>
-                  <div className="text-primary-text flex shrink-0 flex-col gap-1.5 text-left sm:w-56 sm:text-right">
+                  <div className="text-primary-text flex shrink-0 flex-col gap-1 text-left sm:text-right">
                     <div>
                       <span className="text-base font-bold sm:text-lg">
                         {hoarder.count.toLocaleString()}
@@ -425,21 +426,10 @@ export default function HoardersTab({ itemName, itemType }: HoardersTabProps) {
                         copies
                       </span>
                     </div>
-                    <div className="bg-quaternary-bg relative h-1.5 w-full overflow-hidden rounded-full">
-                      <div
-                        className="bg-button-info/40 absolute inset-y-0 left-0 rounded-full"
-                        style={{
-                          width: barWidth(hoarder.percent_of_circulation),
-                        }}
-                      />
-                      <div
-                        className="bg-button-info absolute inset-y-0 left-0 rounded-full"
-                        style={{ width: barWidth(hoarder.percent_of_copies) }}
-                      />
-                    </div>
                     <span className="text-secondary-text text-xs">
                       {formatPercent(hoarder.percent_of_copies)} copies ·{" "}
-                      {formatPercent(hoarder.percent_of_circulation)} circ
+                      {formatPercent(hoarder.percent_of_circulation)}{" "}
+                      circulation
                     </span>
                   </div>
                 </div>
