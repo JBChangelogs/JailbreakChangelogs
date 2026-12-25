@@ -505,12 +505,11 @@ export default function HyperchromeCalculatorModal({
                           {left}
                         </div>
                         <div className="text-secondary-text text-sm">
-                          {left === 1 ? "robbery" : "robberies"} until
-                          guaranteed
+                          {left === 1 ? "robbery" : "robberies"} at most
                         </div>
                         {average < left && (
                           <div className="text-primary-text mt-2 text-sm font-medium">
-                            About {average} on average with luck
+                            {average} on average
                           </div>
                         )}
                       </>
