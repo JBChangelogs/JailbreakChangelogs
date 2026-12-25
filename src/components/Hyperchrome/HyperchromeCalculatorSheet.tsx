@@ -696,7 +696,9 @@ export default function HyperchromeCalculatorModal({
                           className="text-2xl font-black"
                           style={{ color: barColor }}
                         >
-                          {isGuaranteed ? "100%" : `${publicPity.toFixed(2)}%`}
+                          {isGuaranteed
+                            ? "100%"
+                            : `${Number(publicPity.toFixed(1))}%`}
                         </div>
                         <div className="flex flex-col gap-1">
                           <div className="bg-button-secondary h-1.5 w-full overflow-hidden rounded-full">
