@@ -23,7 +23,6 @@ import {
 import { safeLocalStorage } from "@/utils/storage/safeStorage";
 import WikiCredit from "@/components/common/WikiCredit";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 
 const STORAGE_KEY = "hyperchromePity";
 
@@ -94,7 +93,6 @@ export default function HyperchromeCalculatorModal({
   const [mounted, setMounted] = useState(false);
   const [level, setLevel] = useState<string>("");
   const [pity, setPity] = useState<string>("");
-  const [isSmallServer, setIsSmallServer] = useState(false);
   // Last pity in range, kept so results stay visible while the input is too high
   const [validPity, setValidPity] = useState<string>("");
 
@@ -109,7 +107,6 @@ export default function HyperchromeCalculatorModal({
     setLevel(entry?.level ?? "");
     setPity(entry?.pity ?? "");
     setValidPity(entry?.pity ?? "");
-    if (entry) setIsSmallServer(entry.small);
   };
 
   useEffect(() => {
@@ -137,7 +134,6 @@ export default function HyperchromeCalculatorModal({
     const entry = {
       level: level as HyperchromeProgress["level"],
       pity: validPity,
-      small: isSmallServer,
       ...patch,
     };
     if (!entry.level && !entry.pity) return;
@@ -157,7 +153,6 @@ export default function HyperchromeCalculatorModal({
     setLevel("");
     setPity("");
     setValidPity("");
-    setIsSmallServer(false);
     setSaved((current) => ({ ...current, selected: null }));
     onClose?.();
   }, [onClose]);
@@ -175,12 +170,6 @@ export default function HyperchromeCalculatorModal({
       saveProgress({ pity: value });
     }
   };
-  const resultPityBase = (
-    isSmallServer ? HYPERCHROME_PITY_SMALL : HYPERCHROME_PITY_PUBLIC
-  )[resultLevel];
-  const outlook = (small: boolean) =>
-    calculatePityOutlook(resultLevel, resultPity, isSmallServer, small);
-
   if (!mounted) {
     if (asPage) {
       return (
@@ -418,19 +407,6 @@ export default function HyperchromeCalculatorModal({
               ? "That's too high. Enter the % the game shows, like 46.4."
               : "The game shows this under the bonus roll once it passes 10%."}
           </div>
-          <div className="mt-4 flex items-center gap-2">
-            <span className="text-primary-text text-sm">
-              I saw this % in a small server (0-8 players)
-            </span>
-            <Switch
-              checked={isSmallServer}
-              onCheckedChange={(small) => {
-                setIsSmallServer(small);
-                saveProgress({ small });
-              }}
-              aria-label="I saw this % in a small server (0-8 players)"
-            ></Switch>
-          </div>
         </div>
       </div>
 
@@ -455,31 +431,66 @@ export default function HyperchromeCalculatorModal({
             )}
           >
             <div className={sectionTitleClass}>Result</div>
-            <div className="flex items-center gap-3">
-              <div className="relative h-14 w-14 shrink-0">
-                <Image
-                  placeholder={IMAGE_PLACEHOLDER}
-                  src={getHyperchromeJarUrl(selected ?? "HyperChrome_Wildcard")}
-                  alt=""
-                  fill
-                  className="object-contain"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="text-primary-text text-lg font-bold">
-                  {selected ?? "HyperChrome"} Level {resultLevel + 1}
-                </div>
-                {selectedColor && (
-                  <div className="text-secondary-text text-sm">
-                    from {selectedColor.robbery}
+            <div
+              className={cn(
+                "relative overflow-hidden rounded-lg",
+                selectedColor && "flex h-28 items-end sm:h-36",
+              )}
+            >
+              {selectedColor && (
+                <>
+                  <div className="absolute inset-0 flex">
+                    {selectedColor.markers.map((marker) => (
+                      <div key={marker} className="relative flex-1">
+                        <Image
+                          placeholder={IMAGE_PLACEHOLDER}
+                          src={`https://assets.jailbreakchangelogs.com/assets/images/robberies/${marker}.webp`}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 600px, 100vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    ))}
                   </div>
+                  <div className="absolute inset-0 bg-linear-to-t from-black/85 to-black/10" />
+                </>
+              )}
+              <div
+                className={cn(
+                  "relative flex items-center gap-3",
+                  selectedColor ? "p-3 text-white" : "text-primary-text",
                 )}
+              >
+                <div className="relative h-12 w-12 shrink-0">
+                  <Image
+                    placeholder={IMAGE_PLACEHOLDER}
+                    src={getHyperchromeJarUrl(
+                      selected ?? "HyperChrome_Wildcard",
+                    )}
+                    alt=""
+                    fill
+                    className="object-contain"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-lg leading-tight font-bold">
+                    {selected ?? "HyperChrome"} Level {resultLevel + 1}
+                  </div>
+                  {selectedColor && (
+                    <div className="text-sm">{selectedColor.robbery}</div>
+                  )}
+                </div>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               {[false, true].map((small) => {
-                const { left, average, oneIn } = outlook(small);
+                const { left, average, oneIn } = calculatePityOutlook(
+                  resultLevel,
+                  resultPity,
+                  small,
+                );
                 return (
                   <div
                     key={String(small)}
@@ -535,19 +546,18 @@ export default function HyperchromeCalculatorModal({
             )}
 
             <div className="text-secondary-text space-y-2 text-sm leading-relaxed">
+              <p>Look at the server you were in when the game showed your %.</p>
               <p>
-                <span className="text-warning font-bold">Tip: </span>
-                {isSmallServer &&
-                outlook(false).left === 0 &&
-                outlook(true).left > 0
-                  ? "Switch to a big server now. Your next roll there is guaranteed."
-                  : "Stay in big servers. You need fewer robberies for the guarantee, and each roll has 1.5x better odds. Your progress carries over if you switch."}
+                <span className="text-warning font-bold">Tip: </span>Stay in big
+                servers. You need fewer robberies, and each roll has 1.5x better
+                odds. If you switch, 66% in a small server equals 100% in a big
+                one.
               </p>
               <p>
-                <span className="text-primary-text font-bold">Wildcard: </span>
-                {outlook(isSmallServer).left === 0
-                  ? "at the same level and pity, your next VP / Mansion defeat is guaranteed to give one (random color)."
-                  : `at the same level and pity, it takes ${outlook(isSmallServer).left} VP / Mansion defeats to guarantee one (random color).`}
+                <span className="text-primary-text font-bold">
+                  Wildcard (random color):{" "}
+                </span>
+                same numbers, but with VP / Mansion defeats.
               </p>
             </div>
           </div>
@@ -571,8 +581,8 @@ export default function HyperchromeCalculatorModal({
                     : "text-primary-text mb-4 text-xs font-medium"
                 }
               >
-                Trading doesn&apos;t reset pity. Here&apos;s your big server
-                pity if you owned this color at another level:
+                Trading doesn&apos;t reset pity. Here&apos;s your pity if you
+                owned this color at another level:
               </div>
 
               <div
@@ -584,8 +594,8 @@ export default function HyperchromeCalculatorModal({
                 {[0, 1, 2, 3, 4]
                   .filter((lvlNum) => lvlNum !== resultLevel)
                   .map((lvlNum) => {
-                    // Always show public/big server pity here as it's the standard for trading
-                    const robberiesDone = (resultPity / 100) * resultPityBase;
+                    const robberiesDone =
+                      (resultPity / 100) * HYPERCHROME_PITY_PUBLIC[resultLevel];
                     const publicPity =
                       (robberiesDone / HYPERCHROME_PITY_PUBLIC[lvlNum]) * 100;
                     const isGuaranteed = publicPity >= 100;
@@ -624,9 +634,7 @@ export default function HyperchromeCalculatorModal({
                             />
                           </div>
                           <div className="text-secondary-text text-xs">
-                            {isGuaranteed
-                              ? "Guaranteed next roll"
-                              : "Big server pity"}
+                            {isGuaranteed ? "Guaranteed next roll" : "Pity"}
                           </div>
                         </div>
                       </div>

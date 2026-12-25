@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { calculatePityOutlook, parseSavedHyperchromePity } from "./hyperchrome";
 
 test("restores valid saved pity and drops anything malformed", () => {
-  const green = { level: "1", pity: "26.1", small: true } as const;
-  const over = { level: "0", pity: "100.1", small: false } as const;
-  const unknownLevel = { level: "", pity: "40", small: false } as const;
+  const green = { level: "1", pity: "26.1" } as const;
+  const over = { level: "0", pity: "100.1" } as const;
+  const unknownLevel = { level: "", pity: "40" } as const;
   expect(
     parseSavedHyperchromePity(
       JSON.stringify({
@@ -35,15 +35,18 @@ test("restores valid saved pity and drops anything malformed", () => {
   }
 });
 
-test("converts pity between server sizes", () => {
-  expect(calculatePityOutlook(1, 32.7, false, false)).toEqual({
+test("works out what is left in each server size", () => {
+  expect(calculatePityOutlook(1, 32.7, false)).toEqual({
     left: 319,
     oneIn: 378,
     average: 216,
   });
-  expect(calculatePityOutlook(1, 32.7, false, true).left).toBe(562);
-  expect(calculatePityOutlook(1, 32.7, true, true).left).toBe(482);
-  expect(calculatePityOutlook(0, 0, false, false).left).toBe(224);
-  expect(calculatePityOutlook(0, 100.1, false, false).left).toBe(0);
-  expect(calculatePityOutlook(0, 66, true, false).left).toBe(0);
+  expect(calculatePityOutlook(1, 32.7, true)).toEqual({
+    left: 482,
+    oneIn: 573,
+    average: 326,
+  });
+  expect(calculatePityOutlook(0, 0, false).left).toBe(224);
+  expect(calculatePityOutlook(0, 99.7, false).left).toBe(1);
+  expect(calculatePityOutlook(0, 100.1, false).left).toBe(0);
 });

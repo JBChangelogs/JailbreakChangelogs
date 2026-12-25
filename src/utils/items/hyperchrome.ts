@@ -23,13 +23,12 @@ export type HyperchromeLevel = 0 | 1 | 2 | 3 | 4;
 export function calculatePityOutlook(
   level: HyperchromeLevel,
   pityPercent: number,
-  pityFromSmall: boolean,
   small: boolean,
 ) {
-  const base = (isSmall: boolean) =>
-    (isSmall ? HYPERCHROME_PITY_SMALL : HYPERCHROME_PITY_PUBLIC)[level];
-  const done = (pityPercent / 100) * base(pityFromSmall);
-  const left = Math.max(0, Math.ceil(Number((base(small) - done).toFixed(6))));
+  const base = (small ? HYPERCHROME_PITY_SMALL : HYPERCHROME_PITY_PUBLIC)[
+    level
+  ];
+  const left = Math.max(0, Math.ceil(base * (1 - pityPercent / 100)));
   const oneIn =
     HYPERCHROME_CHANCE_DENOMINATORS[level] /
     (small ? HYPERCHROME_SMALL_SERVER_ODDS_MULTIPLIER : 1);
@@ -98,7 +97,6 @@ export const getHyperchromeJarUrl = (name: string) =>
 export interface HyperchromeProgress {
   level: "" | "0" | "1" | "2" | "3" | "4";
   pity: string;
-  small: boolean;
 }
 
 export interface SavedHyperchromePity {
@@ -125,7 +123,6 @@ export function parseSavedHyperchromePity(
         result.colors[name] = {
           level: entry.level,
           pity: entry.pity,
-          small: entry.small === true,
         };
       }
     }
