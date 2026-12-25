@@ -70,7 +70,6 @@ import type {
 } from "@/hooks/trackerJoinHistory";
 import { useServerRegions } from "@/hooks/useServerRegions";
 import { Button } from "@/components/ui/button";
-import NitroRailAd from "@/components/Ads/NitroRailAd";
 import NitroInlineVideoPlayer from "@/components/Ads/NitroInlineVideoPlayer";
 import TotalRobberiesLoggedPolling from "@/components/RobberyTracker/TotalRobberiesLoggedPolling";
 import { useAuthContext } from "@/contexts/AuthContext";
@@ -107,12 +106,6 @@ type TimeSort = "newest" | "oldest";
 type ServerSize = "all" | "big" | "small";
 type RobberyFilterMode = "any" | "all";
 type RobberiesDisplayMode = "individual" | "grouped";
-
-const ROBBERIES_RAIL_WIDE_SIZES: [string, string][] = [
-  ["300", "600"],
-  ["300", "250"],
-  ["160", "600"],
-];
 
 const EMPTY_JOINED_USERS: TrackerJoinUser[] = [];
 
@@ -1276,17 +1269,6 @@ function RobberyTrackerContent() {
 
   return (
     <>
-      <NitroRailAd
-        adIdSmall="np-rail-left-robberies"
-        adIdWide="np-rail-left-robberies-wide"
-        wideSizes={ROBBERIES_RAIL_WIDE_SIZES}
-      />
-      <NitroRailAd
-        adIdSmall="np-rail-right-robberies"
-        adIdWide="np-rail-right-robberies-wide"
-        side="right"
-        wideSizes={ROBBERIES_RAIL_WIDE_SIZES}
-      />
       <main className="text-primary-text min-h-screen">
         <div className="container mx-auto mb-8 px-4">
           <Breadcrumb />
