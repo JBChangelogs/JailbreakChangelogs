@@ -15,6 +15,9 @@ export const HYPERCHROME_PITY_SMALL = HYPERCHROME_CHANCE_DENOMINATORS.map(
     ),
 );
 
+// The game can show just over 100%, e.g. 100.1%
+export const HYPERCHROME_MAX_PITY_INPUT = 200;
+
 export type HyperchromeLevel = 0 | 1 | 2 | 3 | 4;
 
 export function calculateRobberiesToLevelUp(
@@ -98,3 +101,41 @@ export const HYPERCHROMES = [
 
 export const getHyperchromeJarUrl = (name: string) =>
   `https://assets.jailbreakchangelogs.com/assets/images/items/hyperchromes/jars/${name}.webp`;
+
+export interface HyperchromeProgress {
+  level: "" | "0" | "1" | "2" | "3" | "4";
+  pity: string;
+  small: boolean;
+}
+
+export interface SavedHyperchromePity {
+  selected: string | null;
+  colors: Record<string, HyperchromeProgress>;
+}
+
+export function parseSavedHyperchromePity(
+  raw: string | null,
+): SavedHyperchromePity {
+  const result: SavedHyperchromePity = { selected: null, colors: {} };
+  try {
+    const data = JSON.parse(raw ?? "null");
+    for (const { name } of HYPERCHROMES) {
+      if (data?.selected === name) result.selected = name;
+      const entry = data?.colors?.[name];
+      if (
+        entry &&
+        ["", "0", "1", "2", "3", "4"].includes(entry.level) &&
+        typeof entry.pity === "string" &&
+        Number(entry.pity) >= 0 &&
+        Number(entry.pity) <= HYPERCHROME_MAX_PITY_INPUT
+      ) {
+        result.colors[name] = {
+          level: entry.level,
+          pity: entry.pity,
+          small: entry.small === true,
+        };
+      }
+    }
+  } catch {}
+  return result;
+}

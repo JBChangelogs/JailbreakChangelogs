@@ -12,14 +12,24 @@ import {
   calculateRobberiesToLevelUp,
   calculateRobberiesToPublicPityGoal,
   getHyperchromeJarUrl,
+  HYPERCHROME_MAX_PITY_INPUT,
   HYPERCHROME_PITY_PUBLIC,
   HYPERCHROME_PITY_SMALL,
   HYPERCHROMES,
+  parseSavedHyperchromePity,
   type HyperchromeLevel,
+  type HyperchromeProgress,
+  type SavedHyperchromePity,
 } from "@/utils/items/hyperchrome";
+import { safeLocalStorage } from "@/utils/storage/safeStorage";
 import WikiCredit from "@/components/common/WikiCredit";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+
+const STORAGE_KEY = "hyperchromePity";
+
+const loadSaved = () =>
+  parseSavedHyperchromePity(safeLocalStorage.getItem(STORAGE_KEY));
 
 function sanitizeDecimalInput(raw: string): string {
   const digitsAndDots = raw.replace(/[^0-9.]/g, "").replace(/^0+(?=\d)/, "");
@@ -86,12 +96,62 @@ export default function HyperchromeCalculatorModal({
   const [level, setLevel] = useState<string>("");
   const [pity, setPity] = useState<string>("");
   const [isSmallServer, setIsSmallServer] = useState(false);
-  // Last pity <= 100, kept so results stay visible while the input is over 100
+  // Last pity in range, kept so results stay visible while the input is too high
   const [validPity, setValidPity] = useState<string>("");
 
+  const [saved, setSaved] = useState<SavedHyperchromePity>({
+    selected: null,
+    colors: {},
+  });
+  const selected = saved.selected;
+  const selectedColor = HYPERCHROMES.find(({ name }) => name === selected);
+
+  const showEntry = (entry: HyperchromeProgress | undefined) => {
+    setLevel(entry?.level ?? "");
+    setPity(entry?.pity ?? "");
+    setValidPity(entry?.pity ?? "");
+    if (entry) setIsSmallServer(entry.small);
+  };
+
   useEffect(() => {
+    const initial = loadSaved();
+    setSaved(initial);
+    if (initial.selected) showEntry(initial.colors[initial.selected]);
     setMounted(true);
   }, []);
+
+  const store = (next: SavedHyperchromePity) => {
+    setSaved(next);
+    safeLocalStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  };
+
+  const selectColor = (name: string | null) => {
+    if (name === selected) return;
+    // Reread so another tab's changes aren't overwritten
+    const next = { ...loadSaved(), selected: name };
+    store(next);
+    showEntry(name ? next.colors[name] : undefined);
+  };
+
+  const saveProgress = (patch: Partial<HyperchromeProgress>) => {
+    if (!selected) return;
+    const entry = {
+      level: level as HyperchromeProgress["level"],
+      pity: validPity,
+      small: isSmallServer,
+      ...patch,
+    };
+    if (!entry.level && !entry.pity) return;
+    store({ selected, colors: { ...loadSaved().colors, [selected]: entry } });
+  };
+
+  const clearColor = () => {
+    if (!selected) return;
+    const colors = { ...loadSaved().colors };
+    delete colors[selected];
+    store({ selected, colors });
+    showEntry(undefined);
+  };
 
   const handleClose = useCallback(() => {
     // reset when closing
@@ -99,22 +159,27 @@ export default function HyperchromeCalculatorModal({
     setPity("");
     setValidPity("");
     setIsSmallServer(false);
+    setSaved((current) => ({ ...current, selected: null }));
     onClose?.();
   }, [onClose]);
 
   const resultLevel = parseInt(level) as HyperchromeLevel;
   const resultPity = Number(validPity);
   const levelSelected = resultLevel >= 0 && resultLevel <= 4;
-  const pityTooHigh = Number(pity) > 100;
+  const pityTooHigh = Number(pity) > HYPERCHROME_MAX_PITY_INPUT;
   const showResults = levelSelected;
 
   const updatePity = (value: string) => {
     setPity(value);
-    if (Number(value) <= 100) setValidPity(value);
+    if (Number(value) <= HYPERCHROME_MAX_PITY_INPUT) {
+      setValidPity(value);
+      saveProgress({ pity: value });
+    }
   };
   const resultRobberiesNeeded = showResults
     ? calculateRobberiesToLevelUp(resultLevel, resultPity, isSmallServer)
     : 0;
+  const guaranteed = showResults && resultRobberiesNeeded === 0;
   const resultTipRobberies = showResults
     ? calculateRobberiesToPublicPityGoal(resultLevel, resultPity, isSmallServer)
     : 0;
@@ -169,6 +234,103 @@ export default function HyperchromeCalculatorModal({
   const calculatorControls = (
     <div className="space-y-4">
       <div>
+        <div className="flex min-h-6 items-center justify-between gap-3">
+          <span id="color-label" className={inputLabelClass}>
+            HyperChrome
+          </span>
+          {selected && saved.colors[selected] && (
+            <button
+              type="button"
+              onClick={clearColor}
+              className="text-secondary-text hover:text-primary-text focus-visible:ring-border-focus flex shrink-0 cursor-pointer items-center gap-1 rounded text-xs focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <Icon icon="heroicons:trash" className="text-sm" />
+              Clear {selected}
+            </button>
+          )}
+        </div>
+        <div
+          className={cn(
+            "text-secondary-text mb-2",
+            asPage ? "text-sm" : "text-xs",
+          )}
+        >
+          Pick a color to save its level and pity in this browser, or use Quick
+          calc for a one-off calculation.
+        </div>
+        <div
+          role="group"
+          aria-labelledby="color-label"
+          className="grid grid-cols-3 gap-2"
+        >
+          {[null, ...HYPERCHROMES].map((color) => {
+            const name = color?.name ?? null;
+            const isSelected = selected === name;
+            const entry = name ? saved.colors[name] : undefined;
+            const status = !name
+              ? "Doesn't save"
+              : entry
+                ? `${entry.level ? `Lvl ${entry.level}` : "Set level"} · ${Number(entry.pity)}%`
+                : "Not set";
+            return (
+              <button
+                key={name ?? "quick"}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => selectColor(name)}
+                className={cn(
+                  "focus-visible:ring-border-focus flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-lg border px-1 py-2 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none sm:flex-row sm:gap-3 sm:px-2 sm:text-left",
+                  "text-primary-text",
+                  !isSelected &&
+                    "border-border-card bg-tertiary-bg hover:border-button-info/50",
+                  isSelected &&
+                    !color &&
+                    "border-button-info bg-button-info/15",
+                )}
+                style={
+                  isSelected && color
+                    ? {
+                        borderColor: `hsl(${color.hsl})`,
+                        backgroundColor: `hsla(${color.hsl}, 0.15)`,
+                      }
+                    : undefined
+                }
+              >
+                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
+                  {name ? (
+                    <Image
+                      placeholder={IMAGE_PLACEHOLDER}
+                      src={getHyperchromeJarUrl(name)}
+                      alt=""
+                      fill
+                      className="object-contain"
+                    />
+                  ) : (
+                    <Icon icon="heroicons:calculator" className="text-3xl" />
+                  )}
+                </span>
+                <span className="w-full min-w-0">
+                  <span className="block truncate text-[11px] font-semibold tracking-tight sm:text-sm sm:tracking-normal">
+                    {name ?? "Quick calc"}
+                  </span>
+                  <span
+                    className={cn(
+                      "block text-xs",
+                      entry
+                        ? "font-semibold tabular-nums sm:text-sm sm:leading-4"
+                        : "text-secondary-text",
+                    )}
+                  >
+                    {status}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
         <span id="level-label" className={inputLabelClass}>
           Current HyperChrome Level
         </span>
@@ -186,16 +348,19 @@ export default function HyperchromeCalculatorModal({
           aria-labelledby="level-label"
           className="grid grid-cols-5 gap-2"
         >
-          {[0, 1, 2, 3, 4].map((lvl) => (
+          {(["0", "1", "2", "3", "4"] as const).map((lvl) => (
             <button
               key={lvl}
               type="button"
               role="radio"
-              aria-checked={level === String(lvl)}
-              onClick={() => setLevel(String(lvl))}
+              aria-checked={level === lvl}
+              onClick={() => {
+                setLevel(lvl);
+                saveProgress({ level: lvl });
+              }}
               className={cn(
                 "cursor-pointer rounded-lg border py-2.5 text-sm font-bold transition-all duration-150 focus-visible:ring-border-focus focus-visible:ring-2 focus-visible:outline-none",
-                level === String(lvl)
+                level === lvl
                   ? "border-button-info bg-button-info text-form-button-text shadow-sm"
                   : "border-border-card bg-tertiary-bg text-primary-text hover:border-button-info/50",
               )}
@@ -245,10 +410,10 @@ export default function HyperchromeCalculatorModal({
         </div>
         <div className={cn(helperTextClass, pityTooHigh && "text-form-error")}>
           {pityTooHigh
-            ? "Pity can't go above 100%."
+            ? "That's too high. Enter the % the game shows, like 46.4."
             : isSmallServer
               ? "Enter the % shown in a small server. 66% here equals 100% in a big server."
-              : "Enter the % shown in a big server. At 100%, your next roll is a guaranteed level-up."}
+              : "Enter the % shown in a big server. At 100% or more, your next roll is a guaranteed level-up."}
         </div>
         <div className="mt-4 flex items-center gap-2">
           <span
@@ -262,7 +427,10 @@ export default function HyperchromeCalculatorModal({
           </span>
           <Switch
             checked={isSmallServer}
-            onCheckedChange={setIsSmallServer}
+            onCheckedChange={(small) => {
+              setIsSmallServer(small);
+              saveProgress({ small });
+            }}
             aria-label="Toggle small server mode"
           ></Switch>
         </div>
@@ -314,191 +482,160 @@ export default function HyperchromeCalculatorModal({
               </div>
 
               <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-5">
-                  <div className="mb-2 flex items-center justify-center gap-3">
-                    <div
-                      className={
-                        asPage
-                          ? "text-primary-text text-5xl font-black"
-                          : "text-primary-text text-4xl font-black"
-                      }
-                    >
-                      {resultRobberiesNeeded}
+                <div className="border-border-card bg-secondary-bg flex flex-col items-center rounded-lg border p-5 text-center text-balance">
+                  {selectedColor && (
+                    <div className="relative mb-2 h-16 w-16">
+                      <Image
+                        placeholder={IMAGE_PLACEHOLDER}
+                        src={getHyperchromeJarUrl(selectedColor.name)}
+                        alt=""
+                        fill
+                        className="object-contain"
+                      />
                     </div>
-                    <div
-                      className={
-                        asPage
-                          ? "text-secondary-text text-xl font-bold"
-                          : "text-secondary-text text-lg font-bold"
-                      }
-                    >
-                      robberies
+                  )}
+                  {guaranteed ? (
+                    <div className="text-primary-text mb-2 text-3xl font-black">
+                      Next roll guaranteed
                     </div>
-                  </div>
+                  ) : (
+                    <div className="mb-2">
+                      <div
+                        className={cn(
+                          "text-primary-text font-black",
+                          asPage ? "text-5xl" : "text-4xl",
+                        )}
+                      >
+                        {resultRobberiesNeeded}
+                      </div>
+                      <div
+                        className={cn(
+                          "text-secondary-text font-bold",
+                          asPage ? "text-xl" : "text-lg",
+                        )}
+                      >
+                        {selectedColor && `${selectedColor.robbery} `}robberies
+                      </div>
+                    </div>
+                  )}
                   <div
-                    className={
-                      asPage
-                        ? "text-primary-text text-center text-base font-medium"
-                        : "text-primary-text text-center text-sm font-medium"
-                    }
-                  >
-                    remaining to reach{" "}
-                    <span className="font-black">
-                      HyperChrome Level {Math.min(resultLevel + 1, 5)}
-                    </span>
-                    <br />
-                    <span
-                      className={
-                        asPage
-                          ? "text-secondary-text mt-1 inline-block text-sm font-normal"
-                          : "text-secondary-text mt-1 inline-block text-[13px] font-normal"
-                      }
-                    >
-                      from your current pity in{" "}
-                      {isSmallServer ? "small servers" : "big servers"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-4">
-                  <div className="mb-2 flex items-center gap-2">
-                    <Icon
-                      icon="emojione:light-bulb"
-                      className="text-warning shrink-0 text-2xl"
-                    />
-                    <span
-                      className={
-                        asPage
-                          ? "text-warning text-base font-bold tracking-wide"
-                          : "text-warning text-sm font-bold tracking-wide"
-                      }
-                    >
-                      Helpful Tip
-                    </span>
-                  </div>
-                  <div
-                    className={
-                      asPage
-                        ? "text-primary-text text-sm leading-relaxed"
-                        : "text-primary-text text-[13px] leading-relaxed"
-                    }
-                  >
-                    {isSmallServer ? (
-                      <>
-                        After{" "}
-                        <span className="font-black">{resultTipRobberies}</span>{" "}
-                        robberies you&apos;ll hit{" "}
-                        <span className="font-black">66%</span>. Join a big
-                        server then and your next roll is guaranteed.
-                      </>
-                    ) : (
-                      "Big servers don't fill pity faster, they just use a different scale than small servers."
+                    className={cn(
+                      "text-primary-text font-medium",
+                      asPage ? "text-base" : "text-sm",
                     )}
-                  </div>
-                  <div
-                    className={
-                      asPage
-                        ? "text-primary-text/90 mt-2 text-sm leading-relaxed"
-                        : "text-primary-text/90 mt-2 text-[13px] leading-relaxed"
-                    }
                   >
-                    {isSmallServer
-                      ? "Small servers also have 0.66x the natural HyperChrome odds."
-                      : "They do give 1.5x the natural HyperChrome odds."}
+                    {guaranteed ? "to reach" : "remaining to reach"}{" "}
+                    <span className="font-black">
+                      {selected ?? "HyperChrome"} Level {resultLevel + 1}
+                    </span>
                   </div>
                 </div>
-              </div>
-
-              <div className="border-border-card bg-secondary-bg mb-4 rounded-lg border p-4">
-                <div className="mb-3 flex items-center gap-3">
-                  <div className="relative h-14 w-14 shrink-0">
+                <div className="border-border-card bg-secondary-bg flex flex-col items-center rounded-lg border p-5 text-center text-balance">
+                  <div className="relative mb-2 h-16 w-16">
                     <Image
                       placeholder={IMAGE_PLACEHOLDER}
-                      src="https://assets.jailbreakchangelogs.com/assets/images/items/hyperchromes/jars/HyperChrome_Wildcard.webp"
-                      alt="HyperChrome Wildcard"
+                      src={getHyperchromeJarUrl("HyperChrome_Wildcard")}
+                      alt=""
                       fill
                       className="object-contain"
                     />
                   </div>
-                  <div>
-                    <div
-                      className={
-                        asPage
-                          ? "text-primary-text text-lg font-bold"
-                          : "text-primary-text text-base font-bold"
-                      }
-                    >
-                      Wildcard from VP / Mansion (random color)
+                  {guaranteed ? (
+                    <div className="text-primary-text mb-2 text-3xl font-black">
+                      Next defeat guaranteed
                     </div>
-                  </div>
-                </div>
-
-                <div className="border-border-card bg-tertiary-bg mb-3 rounded-lg border p-5">
-                  <div className="mb-2 flex items-center justify-center gap-3">
-                    <div
-                      className={
-                        asPage
-                          ? "text-primary-text text-5xl font-black"
-                          : "text-primary-text text-4xl font-black"
-                      }
-                    >
-                      {resultRobberiesNeeded}
+                  ) : (
+                    <div className="mb-2">
+                      <div
+                        className={cn(
+                          "text-primary-text font-black",
+                          asPage ? "text-5xl" : "text-4xl",
+                        )}
+                      >
+                        {resultRobberiesNeeded}
+                      </div>
+                      <div
+                        className={cn(
+                          "text-secondary-text font-bold",
+                          asPage ? "text-xl" : "text-lg",
+                        )}
+                      >
+                        VP / Mansion defeats
+                      </div>
                     </div>
-                    <div
-                      className={
-                        asPage
-                          ? "text-secondary-text text-xl font-bold"
-                          : "text-secondary-text text-lg font-bold"
-                      }
-                    >
-                      VP defeats
-                    </div>
-                  </div>
+                  )}
                   <div
-                    className={
-                      asPage
-                        ? "text-primary-text text-center text-base font-medium"
-                        : "text-primary-text text-center text-sm font-medium"
-                    }
+                    className={cn(
+                      "text-primary-text font-medium",
+                      asPage ? "text-base" : "text-sm",
+                    )}
                   >
-                    remaining to guarantee a{" "}
-                    <span className="font-black">HyperChrome Wildcard</span>
-                    <br />
-                    <span
-                      className={
-                        asPage
-                          ? "text-secondary-text mt-1 inline-block text-sm font-normal"
-                          : "text-secondary-text mt-1 inline-block text-[13px] font-normal"
-                      }
-                    >
-                      from your current pity in{" "}
-                      {isSmallServer ? "small servers" : "big servers"}
+                    {guaranteed ? "to give a" : "remaining to guarantee a"}{" "}
+                    <span className="font-black">
+                      HyperChrome Wildcard (random color)
                     </span>
                   </div>
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="border-border-card bg-tertiary-bg rounded-lg border p-3 text-center">
-                    <div className="text-secondary-text mb-1 text-[11px] uppercase">
-                      Big server
-                    </div>
-                    <div className="text-primary-text text-2xl font-black">
-                      {HYPERCHROME_PITY_PUBLIC[resultLevel]}
-                    </div>
-                    <div className="text-secondary-text text-xs">
-                      robberies from 0%
-                    </div>
+              <div
+                className={cn(
+                  "border-border-card bg-secondary-bg text-primary-text mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 leading-relaxed",
+                  asPage ? "text-sm" : "text-[13px]",
+                )}
+              >
+                <Icon icon="emojione:light-bulb" className="shrink-0 text-xl" />
+                <p>
+                  <span className="text-warning font-bold">Tip: </span>
+                  {!isSmallServer ? (
+                    "Big servers don't fill pity faster, they just use a different scale than small servers. They do give 1.5x the natural HyperChrome odds."
+                  ) : (
+                    <>
+                      {resultTipRobberies === 0 ? (
+                        <>
+                          You&apos;re at <span className="font-black">66%</span>{" "}
+                          or more, so your next roll in a big server is
+                          guaranteed.
+                        </>
+                      ) : (
+                        <>
+                          After{" "}
+                          <span className="font-black">
+                            {resultTipRobberies}
+                          </span>{" "}
+                          robberies you&apos;ll hit{" "}
+                          <span className="font-black">66%</span>. Join a big
+                          server then and your next roll is guaranteed.
+                        </>
+                      )}{" "}
+                      Small servers also have 0.66x the natural HyperChrome
+                      odds.
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div className="mb-4 grid grid-cols-2 gap-4">
+                <div className="border-border-card bg-secondary-bg rounded-lg border p-3 text-center">
+                  <div className="text-secondary-text mb-1 text-[11px] uppercase">
+                    Big server
                   </div>
-                  <div className="border-border-card bg-tertiary-bg rounded-lg border p-3 text-center">
-                    <div className="text-secondary-text mb-1 text-[11px] uppercase">
-                      Small server
-                    </div>
-                    <div className="text-primary-text text-2xl font-black">
-                      {HYPERCHROME_PITY_SMALL[resultLevel]}
-                    </div>
-                    <div className="text-secondary-text text-xs">
-                      robberies from 0%
-                    </div>
+                  <div className="text-primary-text text-2xl font-black">
+                    {HYPERCHROME_PITY_PUBLIC[resultLevel]}
+                  </div>
+                  <div className="text-secondary-text text-xs">
+                    robberies from 0%
+                  </div>
+                </div>
+                <div className="border-border-card bg-secondary-bg rounded-lg border p-3 text-center">
+                  <div className="text-secondary-text mb-1 text-[11px] uppercase">
+                    Small server
+                  </div>
+                  <div className="text-primary-text text-2xl font-black">
+                    {HYPERCHROME_PITY_SMALL[resultLevel]}
+                  </div>
+                  <div className="text-secondary-text text-xs">
+                    robberies from 0%
                   </div>
                 </div>
               </div>
@@ -560,56 +697,58 @@ export default function HyperchromeCalculatorModal({
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                {[1, 2, 3, 4].map((lvlNum) => {
-                  // Always show public/big server pity here as it's the standard for trading
-                  const currentPityBase = isSmallServer
-                    ? HYPERCHROME_PITY_SMALL[resultLevel]
-                    : HYPERCHROME_PITY_PUBLIC[resultLevel];
-                  const robberiesDone = (resultPity / 100) * currentPityBase;
-                  const publicPity =
-                    (robberiesDone / HYPERCHROME_PITY_PUBLIC[lvlNum]) * 100;
-                  const isGuaranteed = publicPity >= 100;
-                  const cappedPct = Math.min(publicPity, 100);
-                  const barColor =
-                    cappedPct >= 66
-                      ? "var(--color-form-success)"
-                      : cappedPct >= 33
-                        ? "var(--color-warning)"
-                        : "var(--color-button-danger)";
+                {[0, 1, 2, 3, 4]
+                  .filter((lvlNum) => lvlNum !== resultLevel)
+                  .map((lvlNum) => {
+                    // Always show public/big server pity here as it's the standard for trading
+                    const currentPityBase = isSmallServer
+                      ? HYPERCHROME_PITY_SMALL[resultLevel]
+                      : HYPERCHROME_PITY_PUBLIC[resultLevel];
+                    const robberiesDone = (resultPity / 100) * currentPityBase;
+                    const publicPity =
+                      (robberiesDone / HYPERCHROME_PITY_PUBLIC[lvlNum]) * 100;
+                    const isGuaranteed = publicPity >= 100;
+                    const cappedPct = Math.min(publicPity, 100);
+                    const barColor =
+                      cappedPct >= 66
+                        ? "var(--color-form-success)"
+                        : cappedPct >= 33
+                          ? "var(--color-warning)"
+                          : "var(--color-button-danger)";
 
-                  return (
-                    <div
-                      key={lvlNum}
-                      className="border-border-card bg-secondary-bg flex flex-col gap-2 rounded-lg border p-3"
-                    >
-                      <div className="text-secondary-text text-[11px] font-semibold tracking-wider uppercase">
-                        Level {lvlNum}
-                      </div>
+                    return (
                       <div
-                        className="text-2xl font-black"
-                        style={{ color: barColor }}
+                        key={lvlNum}
+                        className="border-border-card bg-secondary-bg flex flex-col gap-2 rounded-lg border p-3"
                       >
-                        {isGuaranteed ? "100%" : `${publicPity.toFixed(2)}%`}
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <div className="bg-button-secondary h-1.5 w-full overflow-hidden rounded-full">
-                          <div
-                            className="h-full rounded-full"
-                            style={{
-                              width: `${cappedPct}%`,
-                              backgroundColor: barColor,
-                            }}
-                          />
+                        <div className="text-secondary-text text-[11px] font-semibold tracking-wider uppercase">
+                          Level {lvlNum}
                         </div>
-                        <div className="text-secondary-text text-xs">
-                          {isGuaranteed
-                            ? "Guaranteed next roll"
-                            : "Big server pity"}
+                        <div
+                          className="text-2xl font-black"
+                          style={{ color: barColor }}
+                        >
+                          {isGuaranteed ? "100%" : `${publicPity.toFixed(2)}%`}
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <div className="bg-button-secondary h-1.5 w-full overflow-hidden rounded-full">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${cappedPct}%`,
+                                backgroundColor: barColor,
+                              }}
+                            />
+                          </div>
+                          <div className="text-secondary-text text-xs">
+                            {isGuaranteed
+                              ? "Guaranteed next roll"
+                              : "Big server pity"}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             </div>
           </div>
