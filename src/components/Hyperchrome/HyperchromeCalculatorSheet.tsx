@@ -21,6 +21,7 @@ import {
   type SavedHyperchromePity,
 } from "@/utils/items/hyperchrome";
 import { safeLocalStorage } from "@/utils/storage/safeStorage";
+import RobberyMarkerIcon from "@/components/RobberyTracker/RobberyMarkerIcon";
 import WikiCredit from "@/components/common/WikiCredit";
 import { Button } from "@/components/ui/button";
 
@@ -226,29 +227,34 @@ export default function HyperchromeCalculatorModal({
     >
       <div className="space-y-4">
         <div>
-          <div className="flex min-h-6 items-center justify-between gap-3">
-            <span id="color-label" className={inputLabelClass}>
-              HyperChrome
-            </span>
-            {selected && saved.colors[selected] && (
-              <button
-                type="button"
-                onClick={clearColor}
-                className="text-secondary-text hover:text-primary-text focus-visible:ring-border-focus flex shrink-0 cursor-pointer items-center gap-1 rounded text-xs focus-visible:ring-2 focus-visible:outline-none"
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <div>
+              <span id="color-label" className={inputLabelClass}>
+                HyperChrome
+              </span>
+              <div
+                className={cn(
+                  "text-secondary-text",
+                  asPage ? "text-sm" : "text-xs",
+                )}
               >
-                <Icon icon="heroicons:trash" className="text-sm" />
-                Clear {selected}
-              </button>
-            )}
-          </div>
-          <div
-            className={cn(
-              "text-secondary-text mb-2",
-              asPage ? "text-sm" : "text-xs",
-            )}
-          >
-            Pick a color to save its level and pity in this browser, or use
-            Quick calc for a one-off calculation.
+                Pick a color to save its level and pity in this browser, or use
+                Quick calc for a one-off calculation.
+              </div>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={clearColor}
+              aria-label={`Clear ${selected}`}
+              className={cn(
+                "shrink-0",
+                !(selected && saved.colors[selected]) && "invisible",
+              )}
+            >
+              <Icon icon="heroicons:trash" />
+              Clear
+            </Button>
           </div>
           <div
             role="group"
@@ -477,6 +483,11 @@ export default function HyperchromeCalculatorModal({
               </div>
             </div>
 
+            {resultPity > 0 && (
+              <p className="text-secondary-text text-sm">
+                Use the card for the server where you saw your %.
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-3">
               {[false, true].map((small) => {
                 const { left, average } = calculatePityOutlook(
@@ -522,14 +533,24 @@ export default function HyperchromeCalculatorModal({
             {selectedColor && (
               <Button asChild className="w-full">
                 <Link href={`/robberies?hyperchrome=${selectedColor.name}`}>
-                  <Icon icon="heroicons:magnifying-glass" />
-                  Find {selectedColor.name} robberies
+                  {selectedColor.markers.map((marker) => (
+                    <RobberyMarkerIcon
+                      key={marker}
+                      markerName={marker}
+                      name={selectedColor.robbery}
+                      className="bg-form-button-text! size-5"
+                    />
+                  ))}
+                  Find{" "}
+                  {selectedColor.markers.length > 1
+                    ? "Train"
+                    : selectedColor.robbery}{" "}
+                  robberies
                 </Link>
               </Button>
             )}
 
             <div className="text-secondary-text space-y-2 text-sm leading-relaxed">
-              <p>Look at the server you were in when the game showed your %.</p>
               <p>
                 <span className="text-warning font-bold">Tip: </span>Stay in big
                 servers. You need fewer robberies, and each roll has 1.5x better
