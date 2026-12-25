@@ -230,8 +230,11 @@ body:has([data-sheet-side="right"][data-state="open"])
   visibility: hidden !important;
 }
 
-/* The full screen robbery map puts its filters under the left rail. */
-body:has([data-full-screen]) [data-rail-side="left"] {
+/* A collapsed sidebar opens over the left rail on hover; a pinned one moves it aside. */
+html[data-desktop-sidebar-collapsed="true"]:has(
+    [data-desktop-sidebar="expanded"]
+  )
+  [data-rail-side="left"] {
   visibility: hidden !important;
 }
 
