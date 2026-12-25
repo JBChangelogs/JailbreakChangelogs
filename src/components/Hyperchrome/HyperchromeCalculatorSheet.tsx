@@ -94,7 +94,6 @@ export default function HyperchromeCalculatorModal({
   const [mounted, setMounted] = useState(false);
   const [level, setLevel] = useState<string>("");
   const [pity, setPity] = useState<string>("");
-  // Last pity in range, kept so results stay visible while the input is too high
   const [validPity, setValidPity] = useState<string>("");
 
   const [saved, setSaved] = useState<SavedHyperchromePity>({
@@ -150,7 +149,6 @@ export default function HyperchromeCalculatorModal({
   };
 
   const handleClose = useCallback(() => {
-    // reset when closing
     setLevel("");
     setPity("");
     setValidPity("");

@@ -34,7 +34,6 @@ export function calculatePityOutlook(
     (small ? HYPERCHROME_SMALL_SERVER_ODDS_MULTIPLIER : 1);
   return {
     left,
-    // Expected rolls when luck can end the wait before the guarantee does
     average: Math.round(oneIn * (1 - (1 - 1 / oneIn) ** left)),
   };
 }
