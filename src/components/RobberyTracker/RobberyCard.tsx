@@ -166,6 +166,7 @@ function RobberyCard({
           robbery.marker_name === "CargoPlane" &&
           robbery.metadata?.plane_time
         ) {
+          if (onMap) return null;
           return (
             <div className="text-primary-text border-status-warning/30 bg-status-warning/20 inline-flex h-6 items-center gap-1.5 rounded-md border px-2.5 text-xs leading-none font-medium backdrop-blur-xl">
               <span>
@@ -210,6 +211,7 @@ function RobberyCard({
     robbery.status,
     robbery.metadata?.plane_time,
     jobId,
+    onMap,
   ]);
 
   const players = robbery.server?.players || [];

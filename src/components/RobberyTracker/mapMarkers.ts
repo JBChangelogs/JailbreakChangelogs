@@ -51,11 +51,18 @@ export const FIXED_ROBBERIES: Record<
   Casino: { at: [1002, -3796], color: "#ec4899" },
 };
 
-export const ROUTE_COLORS: Record<RobberyMapKind, string> = {
+export type RouteKey =
+  | RobberyMapKind
+  | "cargo_train_coast"
+  | "passenger_train_loop";
+
+export const ROUTE_COLORS: Record<RouteKey, string> = {
   cargo_ship: "#38bdf8",
   cargo_plane: "#fbbf24",
   cargo_train: "#fb923c",
+  cargo_train_coast: "#fb923c",
   passenger_train: "#4ade80",
+  passenger_train_loop: "#4ade80",
 };
 
 export const AIRDROP_COLORS: Record<AirdropData["color"], string> = {
@@ -71,6 +78,8 @@ const MOVING_KINDS: Record<string, RobberyMapKind | undefined> = {
   TrainPassenger: "passenger_train",
 };
 
+export const AIRDROP_LIFETIME = 300;
+
 export const MOVING_ROBBERIES: Record<string, string> = {
   CargoShip: ROUTE_COLORS.cargo_ship,
   CargoPlane: ROUTE_COLORS.cargo_plane,
@@ -79,21 +88,59 @@ export const MOVING_ROBBERIES: Record<string, string> = {
 };
 
 const { ship, plane } = routes;
-const TRAINS = {
-  cargo_train: routes.cargo_train,
-  passenger_train: routes.passenger_train,
-};
+const TRAIN_SPEED = 65;
+const STATION_STOP = 15.5;
 
-function trainDuration({ speed, rows }: { speed: number; rows: number[][] }) {
+function trackLength(rows: number[][]) {
   const last = rows[rows.length - 1];
-  return (last[0] + last[1]) / speed;
+  return last[0] + last[1];
 }
 
-export const ROUTE_DURATIONS: Record<RobberyMapKind, number> = {
+function reverseTrack(rows: number[][]) {
+  const total = trackLength(rows);
+  return rows
+    .toReversed()
+    .map(([start, length, x, z, endX, endZ]) => [
+      total - start - length,
+      length,
+      endX,
+      endZ,
+      x,
+      z,
+    ]);
+}
+
+const cityTrack = routes.cargo_train.rows;
+const coastTrack = routes.passenger_train.rows;
+const coastStation = 5767;
+const TRAINS = {
+  cargo_train: { rows: cityTrack, station: Infinity },
+  cargo_train_coast: {
+    rows: reverseTrack(coastTrack),
+    station: trackLength(coastTrack) - coastStation,
+  },
+  passenger_train: { rows: coastTrack, station: coastStation },
+  passenger_train_loop: { rows: reverseTrack(cityTrack), station: Infinity },
+};
+
+function trainDuration({
+  rows,
+  station,
+}: {
+  rows: number[][];
+  station: number;
+}) {
+  const moving = trackLength(rows) / TRAIN_SPEED;
+  return Number.isFinite(station) ? moving + STATION_STOP : moving;
+}
+
+export const ROUTE_DURATIONS: Record<RouteKey, number> = {
   cargo_ship: ship.len / ship.speed,
   cargo_plane: plane.enter_time + plane.hold + plane.leave_time,
   cargo_train: trainDuration(TRAINS.cargo_train),
+  cargo_train_coast: trainDuration(TRAINS.cargo_train_coast),
   passenger_train: trainDuration(TRAINS.passenger_train),
+  passenger_train_loop: trainDuration(TRAINS.passenger_train_loop),
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -107,7 +154,7 @@ function along(points: number[][], fraction: number): Point {
 }
 
 export function getRoutePosition(
-  kind: RobberyMapKind,
+  kind: RouteKey,
   elapsed: number,
 ): Point | null {
   if (!(elapsed < ROUTE_DURATIONS[kind])) return null;
@@ -123,15 +170,18 @@ export function getRoutePosition(
       : along(leave, (time - enter_time - hold) / leave_time);
   }
 
-  const { rows, speed } = TRAINS[kind];
-  const distance = time * speed;
+  const { rows, station } = TRAINS[kind];
+  const distance = Math.max(
+    Math.min(time * TRAIN_SPEED, station),
+    (time - STATION_STOP) * TRAIN_SPEED,
+  );
   const [start, length, x, z, endX, endZ] =
     rows.findLast((row) => row[0] <= distance) ?? rows[0];
   const fraction = clamp01((distance - start) / length);
   return [x + (endX - x) * fraction, z + (endZ - z) * fraction];
 }
 
-export function getRoutePoints(kind: RobberyMapKind): number[][] {
+export function getRoutePoints(kind: RouteKey): number[][] {
   if (kind === "cargo_ship") return ship.pts;
   if (kind === "cargo_plane") return [...plane.enter, ...plane.leave];
   const { rows } = TRAINS[kind];
@@ -146,7 +196,7 @@ export function formatClock(seconds: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export function getRouteStatus(kind: RobberyMapKind, elapsed: number): string {
+export function getRouteStatus(kind: RouteKey, elapsed: number): string {
   if (kind === "cargo_plane") {
     const { enter_time, hold } = plane;
     if (elapsed < enter_time) {
@@ -168,7 +218,7 @@ interface MoverBase {
 
 interface RobberyMover extends MoverBase {
   robbery: RobberyData;
-  route: { kind: RobberyMapKind; born: number };
+  route: { kind: RouteKey; born: number };
 }
 
 interface StillMover extends MoverBase {
@@ -194,6 +244,30 @@ export function getTruckPosition({
     : null;
 }
 
+function getRouteKey(kind: RobberyMapKind, mapRoute?: number): RouteKey {
+  if (mapRoute !== 1) return kind;
+  if (kind === "cargo_train") return "cargo_train_coast";
+  return kind === "passenger_train" ? "passenger_train_loop" : kind;
+}
+
+export function dropFinishedRoutes(
+  robberies: readonly RobberyData[],
+): RobberyData[] {
+  const latestScan = robberies.reduce(
+    (latest, { timestamp }) => Math.max(latest, timestamp),
+    0,
+  );
+  return robberies.filter(({ marker_name, metadata, timestamp }) => {
+    const kind = MOVING_KINDS[marker_name];
+    if (!kind) return true;
+    const born = metadata?.map_born ?? timestamp;
+    return (
+      latestScan - born <
+      ROUTE_DURATIONS[getRouteKey(kind, metadata?.map_route)]
+    );
+  });
+}
+
 export function buildMovers(
   robberies: readonly RobberyData[],
   airdrops: readonly AirdropData[],
@@ -215,7 +289,7 @@ export function buildMovers(
     }
     const kind = MOVING_KINDS[robbery.marker_name];
     if (!kind) continue;
-    const { map_kind, map_born } = robbery.metadata ?? {};
+    const { map_kind, map_born, map_route } = robbery.metadata ?? {};
     const base = {
       id: getRobberyKey(robbery),
       type: kind.endsWith("_train") ? "train" : kind,
@@ -224,7 +298,10 @@ export function buildMovers(
       robbery,
     };
     if (map_kind === kind && map_born != null) {
-      movers.push({ ...base, route: { kind, born: map_born } });
+      movers.push({
+        ...base,
+        route: { kind: getRouteKey(kind, map_route), born: map_born },
+      });
     } else {
       const [x, z] = getRoutePoints(kind)[0];
       movers.push({
@@ -244,6 +321,21 @@ export function buildMovers(
     });
   }
   return movers;
+}
+
+export function getSelectedMovers(
+  movers: Iterable<Mover>,
+  visibleIds: ReadonlySet<string>,
+  ids: readonly string[],
+  names: readonly string[],
+): { movers: Mover[]; isFallback: boolean } {
+  const visible = [...movers].filter(({ id }) => visibleIds.has(id));
+  const picked = visible.filter(({ id }) => ids.includes(id));
+  if (picked.length > 0) return { movers: picked, isFallback: false };
+  return {
+    movers: visible.filter(({ name }) => names.includes(name)),
+    isFallback: true,
+  };
 }
 
 export function getMoverPosition(mover: Mover, now: number): Point | null {

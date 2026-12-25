@@ -36,6 +36,7 @@ export interface RobberyData {
     casino_time?: number;
     map_kind?: RobberyMapKind;
     map_born?: number;
+    map_route?: number;
     floor?: string;
     truck_x?: number;
     truck_z?: number;

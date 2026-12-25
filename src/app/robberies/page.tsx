@@ -40,6 +40,7 @@ import RobberyMarkerDisc, {
 import {
   AIRDROP_COLORS,
   MOVING_ROBBERIES,
+  dropFinishedRoutes,
 } from "@/components/RobberyTracker/mapMarkers";
 import RobberyGrid from "@/components/RobberyTracker/RobberyGrid";
 import RobberyCard from "@/components/RobberyTracker/RobberyCard";
@@ -294,7 +295,10 @@ function RobberyTrackerContent() {
     isAirdrops || isMapView,
     user?.id,
   );
-  const { robberies } = robberyTracker;
+  const robberies = useMemo(
+    () => dropFinishedRoutes(robberyTracker.robberies),
+    [robberyTracker.robberies],
+  );
   const { airdrops } = airdropTracker;
   const [recentJoin, setRecentJoin] = useState<RecentJoinEvent | null>(null);
   const {

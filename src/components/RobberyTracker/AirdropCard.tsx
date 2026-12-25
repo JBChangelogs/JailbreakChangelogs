@@ -254,7 +254,7 @@ export default function AirdropCard({
                   <div className="shrink-0">{getDifficultyBadge()}</div>
                 </div>
 
-                {despawnCountdown && (
+                {!onMap && despawnCountdown && (
                   <div className="text-secondary-text mt-0.5 flex items-center gap-2 text-xs">
                     <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
                     <span className="text-primary-text font-mono font-semibold tabular-nums">

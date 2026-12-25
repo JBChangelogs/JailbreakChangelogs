@@ -7,13 +7,16 @@ import type {
 import {
   buildMovers,
   classifyWheel,
+  dropFinishedRoutes,
   clusterMarkers,
   getMoverPosition,
   getRoutePoints,
   getRoutePosition,
   getRouteStatus,
+  getSelectedMovers,
   ROUTE_DURATIONS,
   toMapFraction,
+  type RouteKey,
 } from "./mapMarkers";
 
 const ship: RobberyData = {
@@ -41,7 +44,7 @@ test("world coordinates map onto the image", () => {
   expect(toMapFraction([169 + 4992, -1550 - 4992])).toEqual([1, 0]);
 });
 
-test.each(Object.keys(ROUTE_DURATIONS) as RobberyMapKind[])(
+test.each(Object.keys(ROUTE_DURATIONS) as RouteKey[])(
   "%s starts and ends on its route and is dropped when finished",
   (kind) => {
     const duration = ROUTE_DURATIONS[kind];
@@ -59,13 +62,44 @@ test.each(Object.keys(ROUTE_DURATIONS) as RobberyMapKind[])(
 );
 
 test("trains move at a steady speed without jumps", () => {
-  for (const kind of ["cargo_train", "passenger_train"] as const) {
+  for (const kind of [
+    "cargo_train",
+    "cargo_train_coast",
+    "passenger_train",
+    "passenger_train_loop",
+  ] as const) {
     for (let time = 0; time < ROUTE_DURATIONS[kind] - 1; time++) {
       const [x, z] = getRoutePosition(kind, time)!;
       const [nextX, nextZ] = getRoutePosition(kind, time + 1)!;
       expect(Math.hypot(nextX - x, nextZ - z)).toBeLessThan(100);
     }
   }
+});
+
+test("trains wait at the station only on the coast track", () => {
+  const cargo = {
+    ...ship,
+    marker_name: "TrainCargo",
+    name: "Cargo Train",
+    metadata: { map_kind: "cargo_train" as const, map_born: 1000 },
+  };
+  const [city, coast] = buildMovers(
+    [
+      cargo,
+      { ...cargo, job_id: "b", metadata: { ...cargo.metadata, map_route: 1 } },
+    ],
+    [],
+  );
+  expect(getMoverPosition(city, 1090)).not.toEqual(
+    getMoverPosition(city, 1100),
+  );
+  const [x, z] = getMoverPosition(coast, 1090)!;
+  expect(getMoverPosition(coast, 1099)).toEqual([x, z]);
+  expect(x).toBeGreaterThan(1400);
+  expect(Math.abs(z - 150)).toBeLessThan(5);
+  expect(getMoverPosition(coast, 1101)).not.toEqual([x, z]);
+  expect(ROUTE_DURATIONS.cargo_train).toBeCloseTo(171.8, 0);
+  expect(ROUTE_DURATIONS.cargo_train_coast).toBeCloseTo(188.3, 0);
 });
 
 test("the plane holds still while it is landed", () => {
@@ -108,6 +142,56 @@ test("moving robberies without a position wait where they enter the map", () => 
       getRoutePosition("cargo_train", 0),
     );
   }
+});
+
+test("moving robberies are dropped once they have left the map", () => {
+  const train = { ...ship, marker_name: "TrainCargo", name: "Cargo Train" };
+  const at = (job_id: string, timestamp: number, map_born?: number) => ({
+    ...train,
+    job_id,
+    timestamp,
+    metadata: map_born ? { map_kind: "cargo_train" as const, map_born } : null,
+  });
+  const kept = dropFinishedRoutes([
+    { ...ship, marker_name: "Bank", job_id: "bank", timestamp: 600 },
+    { ...ship, marker_name: "Bank", job_id: "newest", timestamp: 1000 },
+    at("moving", 900, 850),
+    at("finished", 900, 800),
+    at("unknown", 900),
+    at("unknown and old", 800),
+  ]);
+  expect(kept.map(({ job_id }) => job_id)).toEqual([
+    "bank",
+    "newest",
+    "moving",
+    "unknown",
+  ]);
+});
+
+test("a selection falls back to the same type once it has left the map", () => {
+  const train = {
+    ...ship,
+    marker_name: "TrainPassenger",
+    name: "Passenger Train",
+    metadata: { map_kind: "passenger_train" as const, map_born: 1000 },
+  };
+  const movers = buildMovers(
+    [ship, { ...train, job_id: "a" }, { ...train, job_id: "b" }],
+    [],
+  );
+  const [shipId, a, b] = movers.map(({ id }) => id);
+  const select = (visible: string[]) => {
+    const { movers: shown, isFallback } = getSelectedMovers(
+      movers,
+      new Set(visible),
+      [a],
+      ["Passenger Train"],
+    );
+    return { ids: shown.map(({ id }) => id), isFallback };
+  };
+  expect(select([shipId, a, b])).toEqual({ ids: [a], isFallback: false });
+  expect(select([shipId, b])).toEqual({ ids: [b], isFallback: true });
+  expect(select([shipId])).toEqual({ ids: [], isFallback: true });
 });
 
 test("a truck is only placed on the road when its position was sent", () => {

@@ -19,7 +19,6 @@ import type { AirdropData } from "@/hooks/useRobberyTrackerAirdropsWebSocket";
 import {
   getRobberyKey,
   type RobberyData,
-  type RobberyMapKind,
 } from "@/hooks/useRobberyTrackerWebSocket";
 import {
   RobberyMapServers,
@@ -38,8 +37,10 @@ import {
   FIXED_ROBBERIES,
   getMoverPosition,
   getRoutePoints,
+  getSelectedMovers,
   getTruckPosition,
   ROUTE_COLORS,
+  type RouteKey,
   toMapFraction,
   type Mover,
   type Point,
@@ -56,18 +57,16 @@ const PAN_STEP = 60;
 const MAP_BRIGHTNESS = 0.8;
 const GLIDE_TIME = 70;
 
-const ROUTE_LINES = (Object.keys(ROUTE_COLORS) as RobberyMapKind[]).map(
-  (kind) => ({
-    kind,
-    points: getRoutePoints(kind)
-      .map(([x, z]) =>
-        toMapFraction([x, z])
-          .map((value) => (value * 1000).toFixed(1))
-          .join(","),
-      )
-      .join(" "),
-  }),
-);
+const ROUTE_LINES = (Object.keys(ROUTE_COLORS) as RouteKey[]).map((kind) => ({
+  kind,
+  points: getRoutePoints(kind)
+    .map(([x, z]) =>
+      toMapFraction([x, z])
+        .map((value) => (value * 1000).toFixed(1))
+        .join(","),
+    )
+    .join(" "),
+}));
 
 const MARKER_CLASS =
   "focus-visible:ring-border-focus absolute top-0 left-0 flex cursor-pointer items-center justify-center gap-1 rounded-full border-2 text-sm font-bold tabular-nums shadow-md hover:z-20 hover:ring-4 hover:ring-white/60 focus-visible:z-20 focus-visible:ring-4 focus-visible:outline-none";
@@ -82,6 +81,7 @@ interface Selection {
   title: string;
   icon: ReactNode;
   ids: readonly string[] | null;
+  names?: readonly string[];
 }
 
 function MoverIcon({ mover }: { mover: Mover }) {
@@ -154,11 +154,20 @@ export default function RobberyMap({
     }
     return byMarker;
   }, [robberies]);
-  const visibleRoutes = new Set<RobberyMapKind>();
+  const selected = selection?.ids
+    ? getSelectedMovers(
+        moversById.values(),
+        new Set(groups.flat()),
+        selection.ids,
+        selection.names ?? [],
+      )
+    : null;
+  const selectedIds = new Set(selected?.movers.map(({ id }) => id));
+  const visibleRoutes = new Set<RouteKey>();
   for (const mover of moversById.values()) {
     if (
       "route" in mover &&
-      (selection?.ids?.includes(mover.id) ||
+      (selectedIds.has(mover.id) ||
         selectedTypes.includes(mover.robbery.marker_name))
     ) {
       visibleRoutes.add(mover.route.kind);
@@ -542,15 +551,12 @@ export default function RobberyMap({
 
   let servers: MapServers | null = null;
   if (selection) {
-    const { key, title, icon, ids } = selection;
+    const { key, title, icon } = selection;
     const items: MapServers["items"] = [];
-    if (ids) {
-      const visible = new Set(groups.flat());
-      const selected = new Set(ids);
-      for (const [id, mover] of moversById) {
-        if (!selected.has(id) || !visible.has(id)) continue;
+    if (selected) {
+      for (const mover of selected.movers) {
         items.push({
-          key: id,
+          key: mover.id,
           mover,
           render: () =>
             "airdrop" in mover
@@ -571,7 +577,11 @@ export default function RobberyMap({
       title,
       icon,
       items,
-      note: ids ? undefined : FIXED_ROBBERIES[key].note,
+      note: !selected
+        ? FIXED_ROBBERIES[key].note
+        : selected.isFallback && items.length > 0
+          ? "The one you picked has ended or left the map. Here are the others."
+          : undefined,
     };
   }
   const isEmpty = fixedServers.size === 0 && groups.length === 0;
@@ -734,14 +744,14 @@ export default function RobberyMap({
                           />
                         ),
                       ids,
+                      names: movers.map(({ name }) => name),
                     })
                   }
                   className={cn(
                     MARKER_CLASS,
                     "z-5 h-6 min-w-6 border-black/50 text-xs text-black sm:h-7 sm:min-w-7 sm:text-sm",
                     movers.length > 1 && "pr-2 pl-1",
-                    ids.some((id) => selection?.ids?.includes(id)) &&
-                      SELECTED_CLASS,
+                    ids.some((id) => selectedIds.has(id)) && SELECTED_CLASS,
                   )}
                   style={{
                     background: other
