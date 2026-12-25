@@ -15,6 +15,7 @@ import {
   getRouteStatus,
   ROUTE_DURATIONS,
   toMapFraction,
+  type RouteKey,
 } from "./mapMarkers";
 
 const ship: RobberyData = {
@@ -42,7 +43,7 @@ test("world coordinates map onto the image", () => {
   expect(toMapFraction([169 + 4992, -1550 - 4992])).toEqual([1, 0]);
 });
 
-test.each(Object.keys(ROUTE_DURATIONS) as RobberyMapKind[])(
+test.each(Object.keys(ROUTE_DURATIONS) as RouteKey[])(
   "%s starts and ends on its route and is dropped when finished",
   (kind) => {
     const duration = ROUTE_DURATIONS[kind];
@@ -60,13 +61,44 @@ test.each(Object.keys(ROUTE_DURATIONS) as RobberyMapKind[])(
 );
 
 test("trains move at a steady speed without jumps", () => {
-  for (const kind of ["cargo_train", "passenger_train"] as const) {
+  for (const kind of [
+    "cargo_train",
+    "cargo_train_coast",
+    "passenger_train",
+    "passenger_train_loop",
+  ] as const) {
     for (let time = 0; time < ROUTE_DURATIONS[kind] - 1; time++) {
       const [x, z] = getRoutePosition(kind, time)!;
       const [nextX, nextZ] = getRoutePosition(kind, time + 1)!;
       expect(Math.hypot(nextX - x, nextZ - z)).toBeLessThan(100);
     }
   }
+});
+
+test("trains wait at the station only on the coast track", () => {
+  const cargo = {
+    ...ship,
+    marker_name: "TrainCargo",
+    name: "Cargo Train",
+    metadata: { map_kind: "cargo_train" as const, map_born: 1000 },
+  };
+  const [city, coast] = buildMovers(
+    [
+      cargo,
+      { ...cargo, job_id: "b", metadata: { ...cargo.metadata, map_route: 1 } },
+    ],
+    [],
+  );
+  expect(getMoverPosition(city, 1090)).not.toEqual(
+    getMoverPosition(city, 1100),
+  );
+  const [x, z] = getMoverPosition(coast, 1090)!;
+  expect(getMoverPosition(coast, 1100)).toEqual([x, z]);
+  expect(x).toBeGreaterThan(1400);
+  expect(Math.abs(z - 150)).toBeLessThan(5);
+  expect(getMoverPosition(coast, 1110)).not.toEqual([x, z]);
+  expect(ROUTE_DURATIONS.cargo_train).toBeCloseTo(171.8, 0);
+  expect(ROUTE_DURATIONS.cargo_train_coast).toBeCloseTo(192.8, 0);
 });
 
 test("the plane holds still while it is landed", () => {

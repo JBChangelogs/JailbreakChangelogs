@@ -19,7 +19,6 @@ import type { AirdropData } from "@/hooks/useRobberyTrackerAirdropsWebSocket";
 import {
   getRobberyKey,
   type RobberyData,
-  type RobberyMapKind,
 } from "@/hooks/useRobberyTrackerWebSocket";
 import {
   RobberyMapServers,
@@ -40,6 +39,7 @@ import {
   getRoutePoints,
   getTruckPosition,
   ROUTE_COLORS,
+  type RouteKey,
   toMapFraction,
   type Mover,
   type Point,
@@ -56,18 +56,16 @@ const PAN_STEP = 60;
 const MAP_BRIGHTNESS = 0.8;
 const GLIDE_TIME = 70;
 
-const ROUTE_LINES = (Object.keys(ROUTE_COLORS) as RobberyMapKind[]).map(
-  (kind) => ({
-    kind,
-    points: getRoutePoints(kind)
-      .map(([x, z]) =>
-        toMapFraction([x, z])
-          .map((value) => (value * 1000).toFixed(1))
-          .join(","),
-      )
-      .join(" "),
-  }),
-);
+const ROUTE_LINES = (Object.keys(ROUTE_COLORS) as RouteKey[]).map((kind) => ({
+  kind,
+  points: getRoutePoints(kind)
+    .map(([x, z]) =>
+      toMapFraction([x, z])
+        .map((value) => (value * 1000).toFixed(1))
+        .join(","),
+    )
+    .join(" "),
+}));
 
 const MARKER_CLASS =
   "focus-visible:ring-border-focus absolute top-0 left-0 flex cursor-pointer items-center justify-center gap-1 rounded-full border-2 text-sm font-bold tabular-nums shadow-md hover:z-20 hover:ring-4 hover:ring-white/60 focus-visible:z-20 focus-visible:ring-4 focus-visible:outline-none";
@@ -154,7 +152,7 @@ export default function RobberyMap({
     }
     return byMarker;
   }, [robberies]);
-  const visibleRoutes = new Set<RobberyMapKind>();
+  const visibleRoutes = new Set<RouteKey>();
   for (const mover of moversById.values()) {
     if (
       "route" in mover &&
