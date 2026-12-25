@@ -431,38 +431,29 @@ export default function HyperchromeCalculatorModal({
             )}
           >
             <div className={sectionTitleClass}>Result</div>
-            <div
-              className={cn(
-                "relative overflow-hidden rounded-lg",
-                selectedColor && "flex h-28 items-end sm:h-36",
-              )}
-            >
-              {selectedColor && (
-                <>
-                  <div className="absolute inset-0 flex">
-                    {selectedColor.markers.map((marker) => (
-                      <div key={marker} className="relative flex-1">
-                        <Image
-                          placeholder={IMAGE_PLACEHOLDER}
-                          src={`https://assets.jailbreakchangelogs.com/assets/images/robberies/${marker}.webp`}
-                          alt=""
-                          fill
-                          sizes="(min-width: 1024px) 600px, 100vw"
-                          className="object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="absolute inset-0 bg-linear-to-t from-black/85 to-black/10" />
-                </>
-              )}
+            <div className="grid grid-cols-2 items-center gap-3">
+              {selectedColor?.markers.map((marker) => (
+                <div
+                  key={marker}
+                  className="relative aspect-video overflow-hidden rounded-lg"
+                >
+                  <Image
+                    placeholder={IMAGE_PLACEHOLDER}
+                    src={`https://assets.jailbreakchangelogs.com/assets/images/robberies/${marker}.webp`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 300px, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
               <div
                 className={cn(
-                  "relative flex items-center gap-3",
-                  selectedColor ? "p-3 text-white" : "text-primary-text",
+                  "flex min-w-0 items-center gap-2 sm:gap-3",
+                  selectedColor?.markers.length !== 1 && "col-span-2",
                 )}
               >
-                <div className="relative h-12 w-12 shrink-0">
+                <div className="relative h-10 w-10 shrink-0 sm:h-14 sm:w-14">
                   <Image
                     placeholder={IMAGE_PLACEHOLDER}
                     src={getHyperchromeJarUrl(
@@ -474,11 +465,13 @@ export default function HyperchromeCalculatorModal({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-lg leading-tight font-bold">
+                  <div className="text-primary-text text-sm leading-tight font-bold sm:text-lg">
                     {selected ?? "HyperChrome"} Level {resultLevel + 1}
                   </div>
                   {selectedColor && (
-                    <div className="text-sm">{selectedColor.robbery}</div>
+                    <div className="text-secondary-text text-xs sm:text-sm">
+                      {selectedColor.robbery}
+                    </div>
                   )}
                 </div>
               </div>
