@@ -95,6 +95,9 @@ test("plane cards immediately show departure times and remove them when inactive
       renderCard(<RobberyCard {...cardProps} robbery={plane} />),
     ).toContain("Departs in 1m 1s");
     expect(
+      renderCard(<RobberyCard {...cardProps} robbery={plane} onMap />),
+    ).not.toContain("Departs in");
+    expect(
       renderCard(
         <RobberyCard
           {...cardProps}
