@@ -93,12 +93,12 @@ test("trains wait at the station only on the coast track", () => {
     getMoverPosition(city, 1100),
   );
   const [x, z] = getMoverPosition(coast, 1090)!;
-  expect(getMoverPosition(coast, 1100)).toEqual([x, z]);
+  expect(getMoverPosition(coast, 1099)).toEqual([x, z]);
   expect(x).toBeGreaterThan(1400);
   expect(Math.abs(z - 150)).toBeLessThan(5);
-  expect(getMoverPosition(coast, 1110)).not.toEqual([x, z]);
+  expect(getMoverPosition(coast, 1101)).not.toEqual([x, z]);
   expect(ROUTE_DURATIONS.cargo_train).toBeCloseTo(171.8, 0);
-  expect(ROUTE_DURATIONS.cargo_train_coast).toBeCloseTo(192.8, 0);
+  expect(ROUTE_DURATIONS.cargo_train_coast).toBeCloseTo(188.3, 0);
 });
 
 test("the plane holds still while it is landed", () => {

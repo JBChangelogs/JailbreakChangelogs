@@ -89,7 +89,7 @@ export const MOVING_ROBBERIES: Record<string, string> = {
 
 const { ship, plane } = routes;
 const TRAIN_SPEED = 65;
-const STATION_STOP = 20;
+const STATION_STOP = 15.5;
 
 function trackLength(rows: number[][]) {
   const last = rows[rows.length - 1];
