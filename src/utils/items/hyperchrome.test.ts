@@ -38,12 +38,10 @@ test("restores valid saved pity and drops anything malformed", () => {
 test("works out what is left in each server size", () => {
   expect(calculatePityOutlook(1, 32.7, false)).toEqual({
     left: 319,
-    oneIn: 378,
     average: 216,
   });
   expect(calculatePityOutlook(1, 32.7, true)).toEqual({
     left: 482,
-    oneIn: 573,
     average: 326,
   });
   expect(calculatePityOutlook(0, 0, false).left).toBe(224);

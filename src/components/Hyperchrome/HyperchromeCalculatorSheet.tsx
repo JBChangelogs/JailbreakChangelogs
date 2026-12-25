@@ -479,7 +479,7 @@ export default function HyperchromeCalculatorModal({
 
             <div className="grid grid-cols-2 gap-3">
               {[false, true].map((small) => {
-                const { left, average, oneIn } = calculatePityOutlook(
+                const { left, average } = calculatePityOutlook(
                   resultLevel,
                   resultPity,
                   small,
@@ -508,20 +508,11 @@ export default function HyperchromeCalculatorModal({
                           {left === 1 ? "robbery" : "robberies"} until
                           guaranteed
                         </div>
-                        <dl className="border-border-card text-secondary-text mt-3 space-y-1 border-t pt-3 text-xs whitespace-nowrap sm:text-sm">
-                          <div className="flex justify-between gap-2">
-                            <dt>Average</dt>
-                            <dd className="text-primary-text font-semibold tabular-nums">
-                              ~{average}
-                            </dd>
+                        {average < left && (
+                          <div className="text-primary-text mt-2 text-sm font-medium">
+                            About {average} on average with luck
                           </div>
-                          <div className="flex justify-between gap-2">
-                            <dt>Chance</dt>
-                            <dd className="text-primary-text font-semibold tabular-nums">
-                              1 in {oneIn}
-                            </dd>
-                          </div>
-                        </dl>
+                        )}
                       </>
                     )}
                   </div>
@@ -543,14 +534,11 @@ export default function HyperchromeCalculatorModal({
               <p>
                 <span className="text-warning font-bold">Tip: </span>Stay in big
                 servers. You need fewer robberies, and each roll has 1.5x better
-                odds. If you switch, 66% in a small server equals 100% in a big
-                one.
+                odds.
               </p>
               <p>
-                <span className="text-primary-text font-bold">
-                  Wildcard (random color):{" "}
-                </span>
-                same numbers, but with VP / Mansion defeats.
+                At 66% in a small server? Join a big one and your next roll is
+                guaranteed.
               </p>
             </div>
           </div>
