@@ -323,6 +323,21 @@ export function buildMovers(
   return movers;
 }
 
+export function getSelectedMovers(
+  movers: Iterable<Mover>,
+  visibleIds: ReadonlySet<string>,
+  ids: readonly string[],
+  names: readonly string[],
+): { movers: Mover[]; isFallback: boolean } {
+  const visible = [...movers].filter(({ id }) => visibleIds.has(id));
+  const picked = visible.filter(({ id }) => ids.includes(id));
+  if (picked.length > 0) return { movers: picked, isFallback: false };
+  return {
+    movers: visible.filter(({ name }) => names.includes(name)),
+    isFallback: true,
+  };
+}
+
 export function getMoverPosition(mover: Mover, now: number): Point | null {
   if ("airdrop" in mover) {
     const { x, z, gone_at } = mover.airdrop;

@@ -37,6 +37,7 @@ import {
   FIXED_ROBBERIES,
   getMoverPosition,
   getRoutePoints,
+  getSelectedMovers,
   getTruckPosition,
   ROUTE_COLORS,
   type RouteKey,
@@ -80,6 +81,7 @@ interface Selection {
   title: string;
   icon: ReactNode;
   ids: readonly string[] | null;
+  names?: readonly string[];
 }
 
 function MoverIcon({ mover }: { mover: Mover }) {
@@ -152,11 +154,20 @@ export default function RobberyMap({
     }
     return byMarker;
   }, [robberies]);
+  const selected = selection?.ids
+    ? getSelectedMovers(
+        moversById.values(),
+        new Set(groups.flat()),
+        selection.ids,
+        selection.names ?? [],
+      )
+    : null;
+  const selectedIds = new Set(selected?.movers.map(({ id }) => id));
   const visibleRoutes = new Set<RouteKey>();
   for (const mover of moversById.values()) {
     if (
       "route" in mover &&
-      (selection?.ids?.includes(mover.id) ||
+      (selectedIds.has(mover.id) ||
         selectedTypes.includes(mover.robbery.marker_name))
     ) {
       visibleRoutes.add(mover.route.kind);
@@ -540,15 +551,12 @@ export default function RobberyMap({
 
   let servers: MapServers | null = null;
   if (selection) {
-    const { key, title, icon, ids } = selection;
+    const { key, title, icon } = selection;
     const items: MapServers["items"] = [];
-    if (ids) {
-      const visible = new Set(groups.flat());
-      const selected = new Set(ids);
-      for (const [id, mover] of moversById) {
-        if (!selected.has(id) || !visible.has(id)) continue;
+    if (selected) {
+      for (const mover of selected.movers) {
         items.push({
-          key: id,
+          key: mover.id,
           mover,
           render: () =>
             "airdrop" in mover
@@ -569,7 +577,11 @@ export default function RobberyMap({
       title,
       icon,
       items,
-      note: ids ? undefined : FIXED_ROBBERIES[key].note,
+      note: !selected
+        ? FIXED_ROBBERIES[key].note
+        : selected.isFallback && items.length > 0
+          ? "The one you picked has ended or left the map. Here are the others."
+          : undefined,
     };
   }
   const isEmpty = fixedServers.size === 0 && groups.length === 0;
@@ -732,14 +744,14 @@ export default function RobberyMap({
                           />
                         ),
                       ids,
+                      names: movers.map(({ name }) => name),
                     })
                   }
                   className={cn(
                     MARKER_CLASS,
                     "z-5 h-6 min-w-6 border-black/50 text-xs text-black sm:h-7 sm:min-w-7 sm:text-sm",
                     movers.length > 1 && "pr-2 pl-1",
-                    ids.some((id) => selection?.ids?.includes(id)) &&
-                      SELECTED_CLASS,
+                    ids.some((id) => selectedIds.has(id)) && SELECTED_CLASS,
                   )}
                   style={{
                     background: other

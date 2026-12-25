@@ -13,6 +13,7 @@ import {
   getRoutePoints,
   getRoutePosition,
   getRouteStatus,
+  getSelectedMovers,
   ROUTE_DURATIONS,
   toMapFraction,
   type RouteKey,
@@ -165,6 +166,32 @@ test("moving robberies are dropped once they have left the map", () => {
     "moving",
     "unknown",
   ]);
+});
+
+test("a selection falls back to the same type once it has left the map", () => {
+  const train = {
+    ...ship,
+    marker_name: "TrainPassenger",
+    name: "Passenger Train",
+    metadata: { map_kind: "passenger_train" as const, map_born: 1000 },
+  };
+  const movers = buildMovers(
+    [ship, { ...train, job_id: "a" }, { ...train, job_id: "b" }],
+    [],
+  );
+  const [shipId, a, b] = movers.map(({ id }) => id);
+  const select = (visible: string[]) => {
+    const { movers: shown, isFallback } = getSelectedMovers(
+      movers,
+      new Set(visible),
+      [a],
+      ["Passenger Train"],
+    );
+    return { ids: shown.map(({ id }) => id), isFallback };
+  };
+  expect(select([shipId, a, b])).toEqual({ ids: [a], isFallback: false });
+  expect(select([shipId, b])).toEqual({ ids: [b], isFallback: true });
+  expect(select([shipId])).toEqual({ ids: [], isFallback: true });
 });
 
 test("a truck is only placed on the road when its position was sent", () => {
