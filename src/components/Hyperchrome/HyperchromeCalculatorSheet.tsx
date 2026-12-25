@@ -439,7 +439,7 @@ export default function HyperchromeCalculatorModal({
               {selectedColor?.markers.map((marker) => (
                 <div
                   key={marker}
-                  className="relative aspect-video overflow-hidden rounded-lg"
+                  className="relative hidden aspect-video overflow-hidden rounded-lg sm:block"
                 >
                   <Image
                     placeholder={IMAGE_PLACEHOLDER}
@@ -453,11 +453,11 @@ export default function HyperchromeCalculatorModal({
               ))}
               <div
                 className={cn(
-                  "flex min-w-0 items-center gap-2 sm:gap-3",
-                  selectedColor?.markers.length !== 1 && "col-span-2",
+                  "col-span-2 flex min-w-0 items-center gap-3",
+                  selectedColor?.markers.length === 1 && "sm:col-span-1",
                 )}
               >
-                <div className="relative h-10 w-10 shrink-0 sm:h-14 sm:w-14">
+                <div className="relative h-14 w-14 shrink-0">
                   <Image
                     placeholder={IMAGE_PLACEHOLDER}
                     src={getHyperchromeJarUrl(
@@ -469,11 +469,11 @@ export default function HyperchromeCalculatorModal({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-primary-text text-sm leading-tight font-bold sm:text-lg">
+                  <div className="text-primary-text text-lg leading-tight font-bold">
                     {selected ?? "HyperChrome"} Level {resultLevel + 1}
                   </div>
                   {selectedColor && (
-                    <div className="text-secondary-text text-xs sm:text-sm">
+                    <div className="text-secondary-text text-sm">
                       {selectedColor.robbery}
                     </div>
                   )}
