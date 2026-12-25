@@ -179,6 +179,9 @@ export default function HyperchromeCalculatorModal({
   const resultRobberiesNeeded = showResults
     ? calculateRobberiesToLevelUp(resultLevel, resultPity, isSmallServer)
     : 0;
+  const resultPityBase = (
+    isSmallServer ? HYPERCHROME_PITY_SMALL : HYPERCHROME_PITY_PUBLIC
+  )[resultLevel];
   const guaranteed = showResults && resultRobberiesNeeded === 0;
   const resultTipRobberies = showResults
     ? calculateRobberiesToPublicPityGoal(resultLevel, resultPity, isSmallServer)
@@ -578,9 +581,40 @@ export default function HyperchromeCalculatorModal({
                 </div>
               </div>
 
+              <div className="mb-4 grid grid-cols-2 gap-4">
+                {[
+                  {
+                    label: "Big server",
+                    base: HYPERCHROME_PITY_PUBLIC[resultLevel],
+                  },
+                  {
+                    label: "Small server",
+                    base: HYPERCHROME_PITY_SMALL[resultLevel],
+                  },
+                ].map(({ label, base }) => (
+                  <div
+                    key={label}
+                    className="border-border-card bg-secondary-bg rounded-lg border p-3 text-center"
+                  >
+                    <div className="text-secondary-text mb-1 text-[11px] uppercase">
+                      {label} pity
+                    </div>
+                    <div className="text-primary-text text-2xl font-black">
+                      {Number(
+                        ((resultPity * resultPityBase) / base).toFixed(1),
+                      )}
+                      %
+                    </div>
+                    <div className="text-secondary-text text-xs">
+                      of {base} robberies
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               <div
                 className={cn(
-                  "border-border-card bg-secondary-bg text-primary-text mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 leading-relaxed",
+                  "text-secondary-text flex items-start justify-center gap-2 leading-relaxed",
                   asPage ? "text-sm" : "text-[13px]",
                 )}
               >
@@ -614,69 +648,6 @@ export default function HyperchromeCalculatorModal({
                   )}
                 </p>
               </div>
-
-              <div className="mb-4 grid grid-cols-2 gap-4">
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-3 text-center">
-                  <div className="text-secondary-text mb-1 text-[11px] uppercase">
-                    Big server
-                  </div>
-                  <div className="text-primary-text text-2xl font-black">
-                    {HYPERCHROME_PITY_PUBLIC[resultLevel]}
-                  </div>
-                  <div className="text-secondary-text text-xs">
-                    robberies from 0%
-                  </div>
-                </div>
-                <div className="border-border-card bg-secondary-bg rounded-lg border p-3 text-center">
-                  <div className="text-secondary-text mb-1 text-[11px] uppercase">
-                    Small server
-                  </div>
-                  <div className="text-primary-text text-2xl font-black">
-                    {HYPERCHROME_PITY_SMALL[resultLevel]}
-                  </div>
-                  <div className="text-secondary-text text-xs">
-                    robberies from 0%
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className={
-                  asPage
-                    ? "text-primary-text flex flex-col items-center gap-1 text-center text-sm font-medium"
-                    : "text-primary-text flex flex-col items-center gap-1 text-center text-xs font-medium"
-                }
-              >
-                <div>
-                  Level {resultLevel} at {resultPity}%{" "}
-                  {isSmallServer ? "small server" : "big server"} pity
-                </div>
-                <div className="text-primary-text/70 mt-1">
-                  {isSmallServer ? (
-                    <>
-                      Equivalent to{" "}
-                      {(
-                        (((resultPity / 100) *
-                          HYPERCHROME_PITY_SMALL[resultLevel]) /
-                          HYPERCHROME_PITY_PUBLIC[resultLevel]) *
-                        100
-                      ).toFixed(2)}
-                      % big server pity
-                    </>
-                  ) : (
-                    <>
-                      Equivalent to{" "}
-                      {(
-                        (((resultPity / 100) *
-                          HYPERCHROME_PITY_PUBLIC[resultLevel]) /
-                          HYPERCHROME_PITY_SMALL[resultLevel]) *
-                        100
-                      ).toFixed(2)}
-                      % small server pity
-                    </>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
 
@@ -701,10 +672,7 @@ export default function HyperchromeCalculatorModal({
                   .filter((lvlNum) => lvlNum !== resultLevel)
                   .map((lvlNum) => {
                     // Always show public/big server pity here as it's the standard for trading
-                    const currentPityBase = isSmallServer
-                      ? HYPERCHROME_PITY_SMALL[resultLevel]
-                      : HYPERCHROME_PITY_PUBLIC[resultLevel];
-                    const robberiesDone = (resultPity / 100) * currentPityBase;
+                    const robberiesDone = (resultPity / 100) * resultPityBase;
                     const publicPity =
                       (robberiesDone / HYPERCHROME_PITY_PUBLIC[lvlNum]) * 100;
                     const isGuaranteed = publicPity >= 100;
