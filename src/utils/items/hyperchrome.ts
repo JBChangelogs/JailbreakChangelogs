@@ -20,32 +20,25 @@ export const HYPERCHROME_MAX_PITY_INPUT = 200;
 
 export type HyperchromeLevel = 0 | 1 | 2 | 3 | 4;
 
-export function calculateRobberiesToLevelUp(
-  currentLevel: HyperchromeLevel,
-  currentPityPercent: number,
-  isSmallServer: boolean,
-): number {
-  const pityBases = isSmallServer
-    ? HYPERCHROME_PITY_SMALL
-    : HYPERCHROME_PITY_PUBLIC;
-  const base = pityBases[currentLevel];
-  const remainingPercent =
-    (100 - Math.min(Math.max(currentPityPercent, 0), 100)) / 100;
-  return Math.ceil(base * remainingPercent);
-}
-
-export function calculateRobberiesToPublicPityGoal(
-  currentLevel: HyperchromeLevel,
-  currentPityPercent: number,
-  isSmallServer: boolean,
-): number {
-  const currentPityBase = isSmallServer
-    ? HYPERCHROME_PITY_SMALL[currentLevel]
-    : HYPERCHROME_PITY_PUBLIC[currentLevel];
-  const robberiesDone = (currentPityPercent / 100) * currentPityBase;
-  const publicGoal = HYPERCHROME_PITY_PUBLIC[currentLevel];
-
-  return Math.max(0, Math.ceil(publicGoal - robberiesDone));
+export function calculatePityOutlook(
+  level: HyperchromeLevel,
+  pityPercent: number,
+  pityFromSmall: boolean,
+  small: boolean,
+) {
+  const base = (isSmall: boolean) =>
+    (isSmall ? HYPERCHROME_PITY_SMALL : HYPERCHROME_PITY_PUBLIC)[level];
+  const done = (pityPercent / 100) * base(pityFromSmall);
+  const left = Math.max(0, Math.ceil(Number((base(small) - done).toFixed(6))));
+  const oneIn =
+    HYPERCHROME_CHANCE_DENOMINATORS[level] /
+    (small ? HYPERCHROME_SMALL_SERVER_ODDS_MULTIPLIER : 1);
+  return {
+    left,
+    oneIn: Math.round(oneIn),
+    // Expected rolls when luck can end the wait before the guarantee does
+    average: Math.round(oneIn * (1 - (1 - 1 / oneIn) ** left)),
+  };
 }
 
 export const HYPERCHROMES = [
