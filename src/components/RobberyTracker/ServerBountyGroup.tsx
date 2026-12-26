@@ -24,19 +24,19 @@ import { useRobberyTrackerLastJoinedServer } from "@/hooks/useRobberyTrackerLast
 
 interface ServerBountyGroupProps {
   serverId: string;
+  scan: BountyData;
   bounties: BountyData[];
   bankVault?: BankVault;
   regionData?: ServerRegionData | null;
   useExternalRegionData?: boolean;
   joinedUsers: TrackerJoinUser[];
   onJoin: (report: TrackerJoinReport) => void;
-  onViewPlayers: (
-    players: NonNullable<BountyData["server"]>["players"],
-  ) => void;
+  onViewPlayers: (serverId: string) => void;
 }
 
 function ServerBountyGroup({
   serverId,
+  scan,
   bounties,
   bankVault,
   regionData: externalRegionData,
@@ -67,21 +67,17 @@ function ServerBountyGroup({
   );
 
   // Get unique cop count from server players
-  const players = bounties[0]?.server?.players || [];
+  const players = scan.server?.players ?? [];
   const copCount = players.filter((p) => p.team === "Police").length;
 
-  // Get latest timestamp for "Last update"
-  const latestTimestamp = bounties.reduce(
-    (max, b) => (b.timestamp > max ? b.timestamp : max),
-    bounties[0].timestamp,
-  );
+  const latestTimestamp = scan.timestamp;
   const timerId = `server-group-${serverId}-${latestTimestamp}`;
   const relativeTime = useOptimizedRealTimeRelativeDate(
     latestTimestamp,
     timerId,
   );
 
-  const serverTime = bounties[0]?.server_time;
+  const serverTime = scan.server_time;
 
   useEffect(() => {
     if (useExternalRegionData || !jobId) return;
@@ -112,7 +108,7 @@ function ServerBountyGroup({
           <div className="flex flex-wrap items-center gap-2">
             {players.length > 0 && (
               <Button
-                onClick={() => onViewPlayers(players)}
+                onClick={() => onViewPlayers(serverId)}
                 variant="secondary"
                 size="sm"
               >

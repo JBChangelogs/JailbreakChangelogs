@@ -34,9 +34,15 @@ export default function RobberyGrid<T>({
   const medium = useMediaQuery("(min-width: 640px)");
   const [mounted, setMounted] = useState(false);
   const [scrollMargin, setScrollMargin] = useState(0);
-  const [focusedRow, setFocusedRow] = useState<number | null>(null);
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
   // Keep server markup and the first hydration render identical.
   const columns = mounted && !singleColumn ? (wide ? 3 : medium ? 2 : 1) : 1;
+  const focusedRow =
+    focusedKey === null
+      ? -1
+      : Math.floor(
+          items.findIndex((item) => getKey(item) === focusedKey) / columns,
+        );
   const getItemKey = useCallback(
     (index: number) => `${columns}-${getKey(items[index * columns])}`,
     [items, getKey, columns],
@@ -46,7 +52,7 @@ export default function RobberyGrid<T>({
       const indices = defaultRangeExtractor(range);
       // Scrolling must not unmount the button a keyboard user has focused.
       if (
-        focusedRow !== null &&
+        focusedRow >= 0 &&
         focusedRow < range.count &&
         !indices.includes(focusedRow)
       ) {
@@ -106,11 +112,16 @@ export default function RobberyGrid<T>({
       style={{ height: virtualizer.getTotalSize(), position: "relative" }}
       onFocusCapture={(event) => {
         const row = event.target.closest<HTMLElement>("[data-index]");
-        if (row) setFocusedRow(Number(row.dataset.index));
+        if (!row) return;
+        const column = Array.from(row.children).findIndex((cell) =>
+          cell.contains(event.target),
+        );
+        const item = items[Number(row.dataset.index) * columns + column];
+        if (item !== undefined) setFocusedKey(getKey(item));
       }}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget))
-          setFocusedRow(null);
+          setFocusedKey(null);
       }}
     >
       {virtualizer.getVirtualItems().map((row) => (

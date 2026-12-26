@@ -14,10 +14,7 @@ import {
 } from "react";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
 import ExplorePageLinks from "@/components/Layout/ExplorePageLinks";
-import {
-  useRobberyTrackerBountiesWebSocket,
-  type BountyData,
-} from "@/hooks/useRobberyTrackerBountiesWebSocket";
+import { useRobberyTrackerBountiesWebSocket } from "@/hooks/useRobberyTrackerBountiesWebSocket";
 
 import { Icon } from "@/components/ui/IconWrapper";
 import ServerBountyGroup from "@/components/RobberyTracker/ServerBountyGroup";
@@ -42,7 +39,10 @@ import LocationFilter, {
 } from "@/components/RobberyTracker/LocationFilter";
 import RobberyGrid from "@/components/RobberyTracker/RobberyGrid";
 import RobberyPlayersModal from "@/components/RobberyTracker/RobberyPlayersModal";
-import { getBankVaults } from "@/components/RobberyTracker/bankVaults";
+import {
+  getBankVaults,
+  getLatestScans,
+} from "@/components/RobberyTracker/bankVaults";
 import { useServerRegions } from "@/hooks/useServerRegions";
 import { ServerRegionData } from "@/hooks/useRobberyTrackerWebSocket";
 import RobberyTrackerAuthWrapper from "@/components/RobberyTracker/RobberyTrackerAuthWrapper";
@@ -67,6 +67,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import NitroRailAd from "@/components/Ads/NitroRailAd";
 
 const BOUNTY_RANGE_MAX = 200_000;
+const REGION_RETRY_MS = 6 * 60_000;
 const BOUNTIES_RAIL_WIDE_SIZES: [string, string][] = [
   ["300", "600"],
   ["300", "250"],
@@ -299,9 +300,7 @@ function BountyTrackerContent() {
     });
   };
 
-  const [viewedPlayers, setViewedPlayers] = useState<
-    NonNullable<BountyData["server"]>["players"] | null
-  >(null);
+  const [viewedServerId, setViewedServerId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [serverSize, setServerSize] =
     useState<BountyServerFilters["size"]>("all");
@@ -317,15 +316,18 @@ function BountyTrackerContent() {
     Record<string, ServerRegionData | null>
   >({});
   const { fetchRegionData } = useServerRegions();
-  const fetchedRegionIdsRef = useRef<Set<string>>(new Set());
+  const nextRegionLookupRef = useRef<Map<string, number>>(new Map());
 
   const mergeRegionResults = useCallback(
     (results: Record<string, ServerRegionData | null>) => {
+      for (const [id, data] of Object.entries(results)) {
+        if (data) nextRegionLookupRef.current.set(id, Infinity);
+      }
       setServerRegionsByJobId((prev) => {
         const next = { ...prev };
         let changed = false;
         for (const [id, data] of Object.entries(results)) {
-          if (!(id in next)) {
+          if (!next[id] && next[id] !== data) {
             next[id] = data;
             changed = true;
           }
@@ -358,11 +360,16 @@ function BountyTrackerContent() {
     return [...filtered].sort((a, b) => b.bounty - a.bounty);
   }, [bounties, searchQuery]);
 
-  const bankVaults = useMemo(() => getBankVaults(bounties), [bounties]);
+  const latestScans = useMemo(() => getLatestScans(bounties), [bounties]);
+  const bankVaults = useMemo(() => getBankVaults(latestScans), [latestScans]);
+  const viewedPlayers = viewedServerId
+    ? latestScans.get(viewedServerId)?.server?.players
+    : undefined;
+  if (viewedServerId && !viewedPlayers) setViewedServerId(null);
 
   const groupedServerData = useMemo(
-    () => groupBountyServers(filteredBounties, bankVaults),
-    [filteredBounties, bankVaults],
+    () => groupBountyServers(filteredBounties, latestScans, bankVaults),
+    [filteredBounties, latestScans, bankVaults],
   );
 
   const serverGroups = useMemo(
@@ -395,13 +402,12 @@ function BountyTrackerContent() {
   );
 
   useEffect(() => {
-    const ids: string[] = [];
-    for (const group of groupedServerData) {
-      if (!group.serverId || fetchedRegionIdsRef.current.has(group.serverId))
-        continue;
-      ids.push(group.serverId);
-      fetchedRegionIdsRef.current.add(group.serverId);
-    }
+    const now = Date.now();
+    const lookups = nextRegionLookupRef.current;
+    const ids = groupedServerData
+      .map((group) => group.serverId)
+      .filter((id) => (lookups.get(id) ?? 0) <= now);
+    for (const id of ids) lookups.set(id, now + REGION_RETRY_MS);
     if (ids.length === 0) return;
     fetchRegionData(ids).then(mergeRegionResults);
   }, [groupedServerData, fetchRegionData, mergeRegionResults]);
@@ -867,11 +873,12 @@ function BountyTrackerContent() {
                 renderItem={(group) => (
                   <ServerBountyGroup
                     serverId={group.serverId}
+                    scan={group.scan}
                     bounties={group.bounties}
                     bankVault={bankVaults.get(group.serverId)}
                     joinedUsers={joinHistory[group.serverId] ?? NO_JOINED_USERS}
                     onJoin={handleJoin}
-                    onViewPlayers={setViewedPlayers}
+                    onViewPlayers={setViewedServerId}
                     regionData={serverRegionsByJobId[group.serverId]}
                     useExternalRegionData
                   />
@@ -947,7 +954,7 @@ function BountyTrackerContent() {
         {viewedPlayers && (
           <RobberyPlayersModal
             isOpen
-            onClose={() => setViewedPlayers(null)}
+            onClose={() => setViewedServerId(null)}
             players={viewedPlayers}
           />
         )}

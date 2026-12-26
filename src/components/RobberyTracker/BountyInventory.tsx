@@ -25,10 +25,12 @@ function ItemIcon({
   name,
   icon,
   labelled = false,
+  focusable = false,
 }: {
   name: string;
   icon?: string;
   labelled?: boolean;
+  focusable?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const label = itemLabel(name);
@@ -40,8 +42,14 @@ function ItemIcon({
       height={44}
       unoptimized
       draggable={false}
+      tabIndex={focusable ? 0 : undefined}
       onError={() => setFailed(true)}
-      className={cn("object-contain", labelled ? "size-11" : "size-12 p-0.5")}
+      className={cn(
+        "object-contain",
+        labelled ? "size-11" : "size-12 p-0.5",
+        focusable &&
+          "focus-visible:ring-border-focus rounded-lg outline-none focus-visible:ring-2",
+      )}
     />
   );
 
@@ -180,7 +188,7 @@ export default function BountyInventory({ items }: { items: string[] }) {
     >
       {visible.map((name, index) => (
         <li key={`${name}-${index}`} className="flex">
-          <ItemIcon name={name} icon={icons?.[name]} />
+          <ItemIcon name={name} icon={icons?.[name]} focusable={hidden === 0} />
         </li>
       ))}
       {hidden > 0 && (

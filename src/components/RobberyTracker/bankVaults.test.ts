@@ -3,7 +3,10 @@ import type {
   BountyBank,
   BountyData,
 } from "@/hooks/useRobberyTrackerBountiesWebSocket";
-import { getBankVaults } from "./bankVaults";
+import { getBankVaults, getLatestScans } from "./bankVaults";
+
+const vaultsOf = (bounties: BountyData[]) =>
+  getBankVaults(getLatestScans(bounties));
 
 function entry(
   jobId: string,
@@ -38,7 +41,7 @@ const occupied: BountyBank = {
 };
 
 test("only banks in progress with criminals inside are included", () => {
-  const vaults = getBankVaults([
+  const vaults = vaultsOf([
     entry("occupied", 100, occupied),
     entry("empty", 100, { status: 2, vault_players: [], vault_bounty: 0 }),
     entry("unchecked", 100, { status: 2 }),
@@ -51,7 +54,7 @@ test("only banks in progress with criminals inside are included", () => {
 
 test("only the newest scan of a server counts", () => {
   expect(
-    getBankVaults([
+    vaultsOf([
       entry("a", 200, { status: 3 }),
       entry("a", 100, occupied),
       entry("b", 100, occupied),

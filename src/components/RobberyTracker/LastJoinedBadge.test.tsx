@@ -105,6 +105,7 @@ for (const name of [
         exports.default({
           robbery: entry,
           robberies: [entry],
+          scan: entry,
           bounties: [entry],
           airdrop: entry,
           serverId: entry.job_id,

@@ -1,12 +1,18 @@
 import { expect, test } from "bun:test";
 import type { BountyData } from "@/hooks/useRobberyTrackerBountiesWebSocket";
+import { getLatestScans } from "./bankVaults";
 import {
   filterBountyServers,
-  groupBountyServers,
+  groupBountyServers as groupServers,
   sortBountyServers,
   type BountyServerFilters,
   type BountySort,
 } from "./bountyServers";
+
+const groupBountyServers = (
+  bounties: BountyData[],
+  vaults: Parameters<typeof groupServers>[2],
+) => groupServers(bounties, getLatestScans(bounties), vaults);
 
 function server(
   jobId: string,
@@ -116,4 +122,16 @@ test("servers with no player list never count as having no cops", () => {
   expect(ids(sortBountyServers([...unknown, ...servers], "cops")).at(-1)).toBe(
     "unknown",
   );
+});
+
+test("player and cop counts come from the newest scan, even when searching", () => {
+  const older = server("moving", 100, [50_000], 5, 10);
+  const newer = server("moving", 200, [10_000], 0, 4);
+  const scans = getLatestScans([...older, ...newer]);
+  for (const visible of [[...older, ...newer], older]) {
+    const [group] = groupServers(visible, scans, new Map());
+    expect(group.copCount).toBe(0);
+    expect(group.playerCount).toBe(4);
+    expect(group.lastUpdated).toBe(200);
+  }
 });

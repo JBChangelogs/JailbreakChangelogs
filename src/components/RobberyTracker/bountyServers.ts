@@ -3,6 +3,7 @@ import type { BankVault } from "./bankVaults";
 
 export interface BountyServer {
   serverId: string;
+  scan: BountyData;
   bounties: BountyData[];
   totalBounty: number;
   lastUpdated: number;
@@ -33,6 +34,7 @@ export interface BountyServerFilters {
 
 export function groupBountyServers(
   bounties: readonly BountyData[],
+  scans: ReadonlyMap<string, BountyData>,
   vaults: ReadonlyMap<string, BankVault>,
 ): BountyServer[] {
   const groups = new Map<string, BountyData[]>();
@@ -44,12 +46,14 @@ export function groupBountyServers(
     else groups.set(serverId, [bounty]);
   }
   return Array.from(groups, ([serverId, group]) => {
-    const players = group[0].server?.players ?? [];
+    const scan = scans.get(serverId) ?? group[0];
+    const players = scan.server?.players ?? [];
     return {
       serverId,
+      scan,
       bounties: group,
       totalBounty: group.reduce((sum, b) => sum + b.bounty, 0),
-      lastUpdated: Math.max(...group.map((b) => b.timestamp)),
+      lastUpdated: scan.timestamp,
       playerCount: players.length,
       copCount:
         players.length > 0
