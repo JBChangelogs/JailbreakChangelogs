@@ -247,7 +247,7 @@ function RobberiesInitialEmptyState() {
         />
       </div>
       <h3 className="text-secondary-text mb-2 text-lg font-medium">
-        No robberies tracked in the last 30 seconds
+        No robberies tracked in the last few minutes
       </h3>
       <StatusPageAction />
     </>
@@ -1552,7 +1552,7 @@ function RobberyTrackerContent() {
                         <h3 className="text-primary-text text-lg font-medium">
                           {hasActiveRobberyFilters
                             ? "No robberies found"
-                            : "No robberies tracked in the last 30 seconds"}
+                            : "No robberies tracked in the last few minutes"}
                         </h3>
                         {hasActiveRobberyFilters && (
                           <p className="text-secondary-text">
