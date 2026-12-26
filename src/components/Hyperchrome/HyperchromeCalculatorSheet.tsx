@@ -536,7 +536,7 @@ export default function HyperchromeCalculatorModal({
                       key={marker}
                       markerName={marker}
                       name={selectedColor.robbery}
-                      className="bg-form-button-text! size-5"
+                      className="size-5 bg-current!"
                     />
                   ))}
                   Find{" "}
@@ -758,7 +758,14 @@ export default function HyperchromeCalculatorModal({
                     href={`/robberies?hyperchrome=${item.name}`}
                     aria-label={`Find robberies for ${item.name}`}
                   >
-                    <Icon icon="heroicons:magnifying-glass" />
+                    {item.markers.map((marker) => (
+                      <RobberyMarkerIcon
+                        key={marker}
+                        markerName={marker}
+                        name={item.robbery}
+                        className="size-5 bg-current!"
+                      />
+                    ))}
                     Find robberies
                   </Link>
                 </Button>
