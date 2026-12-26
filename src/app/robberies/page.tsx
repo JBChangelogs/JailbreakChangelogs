@@ -20,7 +20,6 @@ import {
   useRobberyTrackerAirdropsWebSocket,
   type AirdropData,
 } from "@/hooks/useRobberyTrackerAirdropsWebSocket";
-import { useQuery } from "@tanstack/react-query";
 import Breadcrumb from "@/components/Layout/Breadcrumb";
 import ExplorePageLinks from "@/components/Layout/ExplorePageLinks";
 import {
@@ -47,16 +46,13 @@ import RobberyCard from "@/components/RobberyTracker/RobberyCard";
 import {
   getRobberyFilterTypes,
   getStoredRobberiesView,
-  getStoredNearestLocation,
-  storeNearestLocation,
   storeRobberiesView,
   WORKSPACE_CLASS,
   type RobberiesView,
 } from "@/components/RobberyTracker/utils";
-import {
-  fetchVisitorCountry,
-  getNearestServerCountry,
-} from "@/components/RobberyTracker/nearestLocation";
+import LocationFilter, {
+  useLocationFilter,
+} from "@/components/RobberyTracker/LocationFilter";
 import RobberyComboCard from "@/components/RobberyTracker/RobberyComboCard";
 import RobberyServerGroupCard from "@/components/RobberyTracker/RobberyServerGroupCard";
 import RobberyTrackerAuthWrapper from "@/components/RobberyTracker/RobberyTrackerAuthWrapper";
@@ -75,18 +71,10 @@ import TotalRobberiesLoggedPolling from "@/components/RobberyTracker/TotalRobber
 import { useAuthContext } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/Spinner";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { safeSessionStorage } from "@/utils/storage/safeStorage";
 import { HYPERCHROMES } from "@/utils/items/hyperchrome";
-import { fetchRobberyServerRegionStats } from "@/utils/api/api";
 
 const RobberyMap = dynamic(
   () => import("@/components/RobberyTracker/RobberyMap"),
@@ -114,7 +102,6 @@ const ROBBERIES_SELECTED_TYPES_STORAGE_KEY = "robberiesSelectedTypes";
 const ROBBERIES_FILTER_MODE_STORAGE_KEY = "robberiesFilterMode";
 const ROBBERIES_COMBO_PRESET_IDS_STORAGE_KEY = "robberiesComboPresetIds";
 const ROBBERIES_DISPLAY_MODE_STORAGE_KEY = "robberiesDisplayMode";
-const ROBBERIES_SELECTED_COUNTRIES_STORAGE_KEY = "robberiesSelectedCountries";
 
 const ROBBERY_COMBO_PRESETS = [
   {
@@ -260,7 +247,7 @@ function RobberiesInitialEmptyState() {
         />
       </div>
       <h3 className="text-secondary-text mb-2 text-lg font-medium">
-        No robberies tracked in the last 30 seconds
+        No robberies tracked in the last few minutes
       </h3>
       <StatusPageAction />
     </>
@@ -406,25 +393,6 @@ function RobberyTrackerContent() {
       );
       return storedDisplayMode === "grouped" ? "grouped" : "individual";
     });
-  const [manualCountryCodes, setManualCountryCodes] = useState<string[]>(() => {
-    const storedCountryCodes = safeSessionStorage.getItem(
-      ROBBERIES_SELECTED_COUNTRIES_STORAGE_KEY,
-    );
-    if (!storedCountryCodes) return [];
-
-    try {
-      const parsedCountryCodes = JSON.parse(storedCountryCodes);
-      if (!Array.isArray(parsedCountryCodes)) return [];
-      return parsedCountryCodes.filter(
-        (code): code is string => typeof code === "string",
-      );
-    } catch {
-      return [];
-    }
-  });
-  const [usesNearestLocation, setUsesNearestLocation] = useState(
-    () => manualCountryCodes.length === 0 && getStoredNearestLocation(),
-  );
   const timeSort = robberiesTimeSort;
 
   // Drop the param so a reload keeps later filter changes.
@@ -474,72 +442,9 @@ function RobberyTrackerContent() {
     );
   }, [robberiesDisplayMode]);
 
-  useEffect(() => {
-    safeSessionStorage.setItem(
-      ROBBERIES_SELECTED_COUNTRIES_STORAGE_KEY,
-      JSON.stringify(manualCountryCodes),
-    );
-  }, [manualCountryCodes]);
-
-  const {
-    data: serverRegionStats,
-    isLoading: isLoadingServerRegionStats,
-    isError: isServerRegionStatsError,
-  } = useQuery({
-    queryKey: ["robberies-server-region-stats"],
-    queryFn: fetchRobberyServerRegionStats,
-    refetchInterval: 5 * 60_000,
-    refetchIntervalInBackground: true,
-    staleTime: 60_000,
-  });
-
-  const countryOptions = useMemo(() => {
-    const displayNames =
-      typeof Intl !== "undefined" && "DisplayNames" in Intl
-        ? new Intl.DisplayNames(["en"], { type: "region" })
-        : null;
-    return (serverRegionStats?.top_countries ?? []).map(
-      ([countryCode, count]) => ({
-        countryCode,
-        count,
-        label: displayNames?.of(countryCode) ?? countryCode,
-      }),
-    );
-  }, [serverRegionStats]);
-
-  const { data: visitorCountry } = useQuery({
-    queryKey: ["visitor-country"],
-    queryFn: fetchVisitorCountry,
-    enabled: !isAirdrops,
-    staleTime: Infinity,
-  });
-  const nearestCountryCode = useMemo(
-    () =>
-      getNearestServerCountry(
-        visitorCountry,
-        serverRegionStats?.top_countries ?? [],
-      ),
-    [visitorCountry, serverRegionStats],
-  );
-  const selectedCountryCodes = useMemo(
-    () =>
-      usesNearestLocation
-        ? nearestCountryCode
-          ? [nearestCountryCode]
-          : []
-        : manualCountryCodes,
-    [usesNearestLocation, nearestCountryCode, manualCountryCodes],
-  );
-  const chooseCountries = (codes: string[]) => {
-    setUsesNearestLocation(false);
-    storeNearestLocation(false);
-    setManualCountryCodes(codes);
-  };
-  const toggleNearestLocation = (enabled: boolean) => {
-    setUsesNearestLocation(enabled);
-    storeNearestLocation(enabled);
-    setManualCountryCodes([]);
-  };
+  const locationFilter = useLocationFilter(!isAirdrops);
+  const { selectedCountryCodes, countryCodeSet, countryOptions } =
+    locationFilter;
 
   const mergedServerRegionsByJobId = useMemo(() => {
     let hasNew = false;
@@ -602,11 +507,6 @@ function RobberyTrackerContent() {
     if (ids.length === 0) return;
     fetchRegionData(ids).then(mergeRegionResults);
   }, [robberies, airdrops, fetchRegionData, mergeRegionResults]);
-
-  const countryCodeSet = useMemo(
-    () => new Set(selectedCountryCodes),
-    [selectedCountryCodes],
-  );
 
   const matchesCountryFilter = useCallback(
     (robbery: RobberyData) => {
@@ -1118,22 +1018,6 @@ function RobberyTrackerContent() {
     serverSize !== "all" ||
     selectedCountryCodes.length > 0;
 
-  const isLocationFilterUnavailable =
-    !isLoadingServerRegionStats &&
-    (isServerRegionStatsError || countryOptions.length === 0);
-
-  const locationLabel = isLoadingServerRegionStats
-    ? "Loading Locations..."
-    : selectedCountryCodes.length === 0
-      ? isLocationFilterUnavailable
-        ? "Locations Unavailable"
-        : "All Locations"
-      : selectedCountryCodes.length === 1
-        ? (countryOptions.find(
-            (option) => option.countryCode === selectedCountryCodes[0],
-          )?.label ?? selectedCountryCodes[0])
-        : `${selectedCountryCodes.length} Locations Selected`;
-
   const MAX_VISIBLE_COUNTRY_LABELS = 3;
   const selectedCountryLabels = countryOptions
     .filter((option) => countryCodeSet.has(option.countryCode))
@@ -1396,87 +1280,7 @@ function RobberyTrackerContent() {
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
-                {!isAirdrops && (
-                  <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          type="button"
-                          disabled={
-                            isLoadingServerRegionStats ||
-                            (isLocationFilterUnavailable &&
-                              selectedCountryCodes.length === 0)
-                          }
-                          className="border-border-card bg-secondary-bg text-primary-text focus:border-button-info focus:ring-button-info/50 hover:border-border-focus disabled:hover:border-border-card flex h-10 w-full items-center justify-between rounded-lg border px-3 text-sm transition-all focus:ring-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                          aria-label="Filter by server location"
-                        >
-                          <span className="truncate">{locationLabel}</span>
-                          <Icon
-                            icon="heroicons:chevron-down"
-                            className="text-secondary-text h-5 w-5"
-                          />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="start"
-                        className="border-border-card bg-secondary-bg text-primary-text max-h-80 w-(--radix-popper-anchor-width) min-w-(--radix-popper-anchor-width) scrollbar-thin overflow-x-hidden overflow-y-auto rounded-xl border p-1 shadow-lg"
-                      >
-                        {countryOptions.length === 0 ? (
-                          <div className="text-secondary-text px-3 py-2 text-sm">
-                            {isLoadingServerRegionStats
-                              ? "Loading locations..."
-                              : "Location data unavailable"}
-                          </div>
-                        ) : (
-                          <>
-                            <DropdownMenuCheckboxItem
-                              disabled={!nearestCountryCode}
-                              checked={usesNearestLocation}
-                              onSelect={(e) => e.preventDefault()}
-                              onCheckedChange={toggleNearestLocation}
-                              className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg py-2 pr-8 pl-3 text-sm"
-                            >
-                              Nearest to me
-                            </DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem
-                              checked={selectedCountryCodes.length === 0}
-                              onSelect={(e) => e.preventDefault()}
-                              onCheckedChange={() => chooseCountries([])}
-                              className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg py-2 pr-8 pl-3 text-sm"
-                            >
-                              All Locations
-                            </DropdownMenuCheckboxItem>
-                            <DropdownMenuSeparator />
-                            {countryOptions.map((option) => (
-                              <DropdownMenuCheckboxItem
-                                key={option.countryCode}
-                                checked={selectedCountryCodes.includes(
-                                  option.countryCode,
-                                )}
-                                onSelect={(e) => e.preventDefault()}
-                                onCheckedChange={(checked) => {
-                                  chooseCountries(
-                                    checked
-                                      ? [
-                                          ...selectedCountryCodes,
-                                          option.countryCode,
-                                        ]
-                                      : selectedCountryCodes.filter(
-                                          (code) => code !== option.countryCode,
-                                        ),
-                                  );
-                                }}
-                                className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg py-2 pr-8 pl-3 text-sm"
-                              >
-                                {option.label}
-                              </DropdownMenuCheckboxItem>
-                            ))}
-                          </>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                )}
+                {!isAirdrops && <LocationFilter {...locationFilter} />}
                 <button
                   type="button"
                   onClick={() =>
@@ -1748,7 +1552,7 @@ function RobberyTrackerContent() {
                         <h3 className="text-primary-text text-lg font-medium">
                           {hasActiveRobberyFilters
                             ? "No robberies found"
-                            : "No robberies tracked in the last 30 seconds"}
+                            : "No robberies tracked in the last few minutes"}
                         </h3>
                         {hasActiveRobberyFilters && (
                           <p className="text-secondary-text">

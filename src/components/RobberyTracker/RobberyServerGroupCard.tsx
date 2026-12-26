@@ -36,11 +36,22 @@ import {
   formatServerTime,
   getStatusBadgeClass,
   getRobberyDetail,
+  getVaultCriminals,
   isValidCasinoCode,
   robberyMarkerToImageName,
   robberyMarkerToDisplayName,
   ROBBERY_PRIORITY_MAP,
 } from "./utils";
+
+function getChipDetail(robbery: RobberyData) {
+  const criminals = getVaultCriminals(robbery);
+  const parts = [
+    getRobberyDetail(robbery)?.text,
+    criminals > 0 &&
+      `${criminals} ${criminals === 1 ? "criminal" : "criminals"} in vault`,
+  ].filter(Boolean);
+  return parts.length > 0 ? ` (${parts.join(", ")})` : "";
+}
 
 function getStatusText(status: number) {
   switch (status) {
@@ -295,8 +306,7 @@ function RobberyServerGroupCard({
                     robbery.marker_name,
                     robbery.name,
                   )}
-                  {getRobberyDetail(robbery) &&
-                    ` (${getRobberyDetail(robbery)?.text})`}
+                  {getChipDetail(robbery)}
                 </span>
                 <span className="text-tertiary-text">•</span>
                 <span className="shrink-0">

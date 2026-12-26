@@ -22,6 +22,7 @@ import CriminalTeamFullNotice from "./CriminalTeamFullNotice";
 import {
   formatServerTime,
   getRobberyDetail,
+  getVaultCriminals,
   isValidCasinoCode,
   robberyMarkerToImageName,
   robberyMarkerToDisplayName,
@@ -216,6 +217,7 @@ function RobberyCard({
 
   const players = robbery.server?.players || [];
   const detail = getRobberyDetail(robbery);
+  const vaultCriminals = getVaultCriminals(robbery);
 
   return (
     <div className="border-border-card bg-secondary-bg @container flex flex-col overflow-hidden rounded-xl border transition-all duration-200 hover:shadow-lg">
@@ -267,6 +269,18 @@ function RobberyCard({
               <Icon icon={detail.icon} className="h-4 w-4 shrink-0" />
               <span className="text-primary-text truncate font-medium">
                 {detail.text}
+              </span>
+            </div>
+          )}
+
+          {vaultCriminals > 0 && (
+            <div className="text-secondary-text mt-1 flex items-center gap-2 text-xs">
+              <Icon
+                icon="lucide:vault"
+                className="text-status-warning h-4 w-4 shrink-0"
+              />
+              <span className="text-primary-text font-medium">
+                {`${vaultCriminals} ${vaultCriminals === 1 ? "criminal" : "criminals"} in the bank vault`}
               </span>
             </div>
           )}

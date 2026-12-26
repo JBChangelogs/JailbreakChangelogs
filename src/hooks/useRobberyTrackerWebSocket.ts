@@ -38,6 +38,7 @@ export interface RobberyData {
     map_born?: number;
     map_route?: number;
     floor?: string;
+    vault_players?: { userid: number; bounty: number }[];
     truck_x?: number;
     truck_z?: number;
     gems_left?: number;

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { getRobberyFilterTypes } from "./utils";
+import { getRobberyFilterTypes, getVaultCriminals } from "./utils";
 
 test("robbery filters include new live types once and keep selected ones", () => {
   const known = getRobberyFilterTypes([], []);
@@ -21,4 +21,18 @@ test("robbery filters include new live types once and keep selected ones", () =>
     marker_name: "NewMarker",
     name: "NewMarker",
   });
+});
+
+test("vault criminals only count for a bank robbery in progress", () => {
+  const metadata = { vault_players: [{}, {}] };
+  expect(getVaultCriminals({ marker_name: "Bank", status: 2, metadata })).toBe(
+    2,
+  );
+  for (const robbery of [
+    { marker_name: "Bank", status: 1, metadata },
+    { marker_name: "Bank", status: 2, metadata: {} },
+    { marker_name: "Bank", status: 2, metadata: null },
+    { marker_name: "Jewelry", status: 2, metadata },
+  ])
+    expect(getVaultCriminals(robbery)).toBe(0);
 });
