@@ -53,6 +53,20 @@ export function isValidCasinoCode(code: string | null | undefined): boolean {
   return typeof code === "string" && /^\d+$/.test(code.trim());
 }
 
+export function getVaultCriminals({
+  marker_name,
+  status,
+  metadata,
+}: {
+  marker_name: string;
+  status: number;
+  metadata: { vault_players?: unknown[] } | null;
+}): number {
+  return marker_name === "Bank" && status === 2
+    ? (metadata?.vault_players?.length ?? 0)
+    : 0;
+}
+
 export function getRobberyDetail({
   marker_name,
   metadata,
