@@ -657,7 +657,7 @@ function BountyTrackerContent() {
                   </span>
                   {hasData && (
                     <span>
-                      {`${bountyCount.toLocaleString("en-US")} ${bountyCount === 1 ? "bounty" : "bounties"} on ${serverGroups.length.toLocaleString("en-US")} ${serverGroups.length === 1 ? "server" : "servers"}`}
+                      {`${bountyCount.toLocaleString("en-US")} ${bountyCount === 1 ? "bounty" : "bounties"} in ${serverGroups.length.toLocaleString("en-US")} ${serverGroups.length === 1 ? "server" : "servers"}`}
                     </span>
                   )}
                   {hasFilters && (
