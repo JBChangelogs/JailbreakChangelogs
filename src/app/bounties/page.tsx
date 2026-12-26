@@ -899,7 +899,7 @@ function BountyTrackerContent() {
                 <p className="text-secondary-text">
                   {searchQuery || hasFilters
                     ? "Nothing matches your search and filters right now."
-                    : "No bounties tracked in the last 30 seconds"}
+                    : "No bounties tracked in the last 10 minutes"}
                 </p>
                 {hasFilters && (
                   <Button
@@ -927,7 +927,7 @@ function BountyTrackerContent() {
                   />
                 </div>
                 <h3 className="text-secondary-text mb-2 text-lg font-medium">
-                  No bounties tracked in the last 30 seconds
+                  No bounties tracked in the last 10 minutes
                 </h3>
                 <StatusPageAction />
               </div>
