@@ -131,9 +131,13 @@ test.skipIf(process.env.RUN_TRANSLATION_BROWSER_TESTS !== "1")(
           'const currentItemData = {last_updated: busy ? 1 : 0}; const isValuesPage = false; const itemUrl = "/items/1"; const item = {type: "Vehicle", name: "Test"}; const formatLastUpdated = () => "Today"; const formatCustomDate = () => "Oct 14";',
       },
       {
-        jsx: readJsx("../RobberyTracker/BountyCard.tsx", "div", "Inventory ("),
+        jsx: readJsx(
+          "../RobberyTracker/ServerBountyGroup.tsx",
+          "p",
+          "in the bank vault",
+        ),
         setup:
-          'const bounty = {inventory: busy ? ["Car", "Texture"] : ["Car"]};',
+          "const bankVault = busy ? {criminals: 2, total: 5000} : {criminals: 1, total: 0};",
       },
       {
         jsx: readJsx(

@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
+import Image from "next/image";
 import { Icon } from "@/components/ui/IconWrapper";
 import { Button } from "@/components/ui/button";
 import { BountyData } from "@/hooks/useRobberyTrackerBountiesWebSocket";
-import BountyCard from "./BountyCard";
+import { getUserAvatar, handleImageError } from "@/utils/ui/images";
+import { IMAGE_PLACEHOLDER } from "@/utils/ui/imagePlaceholder";
 import { useOptimizedRealTimeRelativeDate } from "@/hooks/useSharedTimer";
-import RobberyPlayersModal from "./RobberyPlayersModal";
 import { toast } from "sonner";
 import { useServerRegions } from "@/hooks/useServerRegions";
 import { ServerRegionData } from "@/hooks/useRobberyTrackerWebSocket";
 import { buildRobloxServerDeepLink } from "./deepLink";
-import { Spinner } from "@/components/ui/Spinner";
 import { formatServerTime } from "./utils";
 import JoinedUsers from "./JoinedUsers";
+import BountyInventory from "./BountyInventory";
+import type { BankVault } from "./bankVaults";
 import type {
   TrackerJoinUser,
   TrackerJoinReport,
@@ -23,21 +25,26 @@ import { useRobberyTrackerLastJoinedServer } from "@/hooks/useRobberyTrackerLast
 interface ServerBountyGroupProps {
   serverId: string;
   bounties: BountyData[];
+  bankVault?: BankVault;
   regionData?: ServerRegionData | null;
   useExternalRegionData?: boolean;
   joinedUsers: TrackerJoinUser[];
   onJoin: (report: TrackerJoinReport) => void;
+  onViewPlayers: (
+    players: NonNullable<BountyData["server"]>["players"],
+  ) => void;
 }
 
-export default function ServerBountyGroup({
+function ServerBountyGroup({
   serverId,
   bounties,
+  bankVault,
   regionData: externalRegionData,
   useExternalRegionData = false,
   joinedUsers,
   onJoin,
+  onViewPlayers,
 }: ServerBountyGroupProps) {
-  const [isPlayersModalOpen, setIsPlayersModalOpen] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [internalRegionData, setInternalRegionData] =
     useState<ServerRegionData | null>(null);
@@ -85,62 +92,34 @@ export default function ServerBountyGroup({
     });
   }, [useExternalRegionData, jobId, fetchRegionData]);
 
+  const hasRegionResult = useExternalRegionData && externalRegionData === null;
+  const region = regionData
+    ? `${regionData.city}, ${regionData.regionName}, ${regionData.country}`
+    : null;
+
   return (
-    <div className="flex flex-col gap-3">
-      {/* Header Section */}
-      <div className="bg-tertiary-bg border-border-card flex flex-col gap-4 rounded-xl border p-4 lg:flex-row lg:items-start lg:justify-between">
-        {/* Left Side: Stats */}
-        <div className="flex flex-col gap-2">
-          {/* Total Value & Counts */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <div className="flex flex-col">
-              <span className="text-secondary-text text-xs font-medium tracking-wider uppercase">
-                Total Server Bounty
-              </span>
-              <span className="text-status-warning text-2xl font-bold">
-                ${totalBounty.toLocaleString()}
-              </span>
-            </div>
-
-            <span className="text-tertiary-text hidden text-2xl font-light sm:inline">
-              |
-            </span>
-
-            <div className="text-secondary-text flex items-center gap-2 text-sm">
-              <Icon
-                icon="heroicons-outline:users"
-                className="h-4 w-4 shrink-0"
-              />
-              <span className="text-secondary-text text-sm font-medium">
-                {`${bounties.length} ${bounties.length === 1 ? "Bounty" : "Bounties"}`}
-              </span>
-
-              <span className="text-tertiary-text text-sm">•</span>
-              <span className="text-secondary-text text-sm font-medium">
-                {`${copCount} ${copCount === 1 ? "Cop" : "Cops"}`}
-              </span>
-            </div>
+    <article className="border-border-card bg-secondary-bg min-w-0 overflow-hidden rounded-xl border">
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 className="text-status-warning text-2xl leading-tight font-bold tabular-nums">
+              {`$${totalBounty.toLocaleString("en-US")}`}
+            </h2>
+            <p className="text-secondary-text text-sm">
+              {`${bounties.length} ${bounties.length === 1 ? "bounty" : "bounties"}, ${copCount} ${copCount === 1 ? "cop" : "cops"}`}
+            </p>
           </div>
-          <JoinedUsers users={joinedUsers} variant="bounty" />
-        </div>
-
-        {/* Right Side: Actions & Info */}
-        <div className="flex flex-col gap-3 lg:items-end">
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-            {/* View Players Button */}
+          <div className="flex flex-wrap items-center gap-2">
             {players.length > 0 && (
               <Button
-                onClick={() => setIsPlayersModalOpen(true)}
+                onClick={() => onViewPlayers(players)}
                 variant="secondary"
                 size="sm"
               >
-                <Icon icon="heroicons-outline:users" className="h-3.5 w-3.5" />
-                View {players.length} Players
+                <Icon icon="heroicons-outline:users" />
+                <span>{`${players.length} ${players.length === 1 ? "player" : "players"}`}</span>
               </Button>
             )}
-
-            {/* Join Server Button */}
             {jobId && (
               <Button
                 variant="default"
@@ -186,69 +165,85 @@ export default function ServerBountyGroup({
               </Button>
             )}
           </div>
+        </div>
 
-          {isLastJoined && lastJoinedRelative && (
-            <div className="border-status-success/30 bg-status-success/10 text-primary-text inline-flex max-w-full items-center self-start rounded-lg border px-2 py-1 text-xs font-semibold lg:self-end">
-              Last joined {lastJoinedRelative}
-            </div>
-          )}
-
-          {/* Server Region */}
-          <div className="flex items-center gap-1.5 text-sm">
-            <Icon
-              icon="mdi:map-marker"
-              className="text-secondary-text h-4 w-4"
-            />
-            <span className="text-secondary-text">
-              {regionData ? (
-                `${regionData.city}, ${regionData.regionName}, ${regionData.country}`
-              ) : (
-                <span className="inline-flex items-center gap-2">
-                  <Spinner className="h-3.5 w-3.5" />
-                  <span>Loading...</span>
-                </span>
-              )}
+        <div className="text-secondary-text flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <Icon icon="heroicons:map-pin" className="h-4 w-4 shrink-0" />
+            <span className="truncate">
+              {region ??
+                (hasRegionResult ? "Unknown region" : "Loading region...")}
             </span>
-          </div>
-
-          {/* Server Time */}
+          </span>
           {serverTime && (
-            <div className="flex items-center gap-1.5 text-sm">
-              <Icon
-                icon="heroicons:clock"
-                className="text-secondary-text h-4 w-4 shrink-0"
-              />
-              <span className="text-primary-text font-mono font-medium">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon icon="heroicons:clock" className="h-4 w-4 shrink-0" />
+              <span className="tabular-nums">
                 {formatServerTime(serverTime)}
               </span>
-            </div>
+            </span>
           )}
-
-          {/* Last Update */}
-          <div className="text-secondary-text flex items-center gap-1.5 text-xs">
-            <span>Logged {relativeTime || "Just now"}</span>
-          </div>
+          <span className="tabular-nums">{`Logged ${relativeTime || "just now"}`}</span>
+          {isLastJoined && lastJoinedRelative && (
+            <span className="text-status-success font-semibold">
+              Last joined {lastJoinedRelative}
+            </span>
+          )}
         </div>
+
+        {bankVault && (
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Icon
+              icon="lucide:vault"
+              className="text-status-warning h-4 w-4 shrink-0"
+            />
+            <p>
+              <span className="text-primary-text">
+                {`${bankVault.criminals} ${bankVault.criminals === 1 ? "criminal" : "criminals"} in the bank vault${bankVault.total > 0 ? ", worth " : ""}`}
+              </span>
+              {bankVault.total > 0 && (
+                <span className="text-status-warning font-bold tabular-nums">
+                  {`$${bankVault.total.toLocaleString("en-US")}+`}
+                </span>
+              )}
+            </p>
+          </div>
+        )}
+        <JoinedUsers users={joinedUsers} variant="bounty" />
       </div>
 
-      <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {bounties.map((bounty, index) => (
-          <BountyCard
-            key={`${bounty.userid}-${bounty.server?.job_id || index}-${bounty.timestamp}`}
-            bounty={bounty}
-            simplified={true}
-          />
+      <ul className="border-border-card grid gap-x-6 gap-y-5 border-t p-4 sm:grid-cols-2 lg:grid-cols-3">
+        {bounties.map((bounty) => (
+          <li key={bounty.userid} className="flex min-w-0 items-start gap-3">
+            <Image
+              placeholder={IMAGE_PLACEHOLDER}
+              src={getUserAvatar(String(bounty.userid))}
+              alt=""
+              width={48}
+              height={48}
+              unoptimized
+              onError={handleImageError}
+              className="bg-quaternary-bg size-12 shrink-0 rounded-full object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <a
+                href={`https://www.roblox.com/users/${bounty.userid}/profile`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary-text hover:text-link block truncate text-sm font-semibold transition-colors"
+              >
+                {bounty.display_name}
+              </a>
+              <p className="text-status-warning text-base leading-tight font-bold tabular-nums">
+                {`$${bounty.bounty.toLocaleString("en-US")}`}
+              </p>
+              <BountyInventory items={bounty.inventory} />
+            </div>
+          </li>
         ))}
-      </div>
-
-      {/* Players Modal */}
-      {players.length > 0 && (
-        <RobberyPlayersModal
-          isOpen={isPlayersModalOpen}
-          onClose={() => setIsPlayersModalOpen(false)}
-          players={players}
-        />
-      )}
-    </div>
+      </ul>
+    </article>
   );
 }
+
+export default memo(ServerBountyGroup);

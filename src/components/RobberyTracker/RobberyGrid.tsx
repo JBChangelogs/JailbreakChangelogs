@@ -21,11 +21,13 @@ export default function RobberyGrid<T>({
   getKey,
   renderItem,
   isUpdating,
+  singleColumn = false,
 }: {
   items: readonly T[];
   getKey: (item: T) => string;
   renderItem: (item: T) => ReactNode;
   isUpdating: boolean;
+  singleColumn?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery("(min-width: 1800px)");
@@ -34,7 +36,7 @@ export default function RobberyGrid<T>({
   const [scrollMargin, setScrollMargin] = useState(0);
   const [focusedRow, setFocusedRow] = useState<number | null>(null);
   // Keep server markup and the first hydration render identical.
-  const columns = mounted ? (wide ? 3 : medium ? 2 : 1) : 1;
+  const columns = mounted && !singleColumn ? (wide ? 3 : medium ? 2 : 1) : 1;
   const getItemKey = useCallback(
     (index: number) => `${columns}-${getKey(items[index * columns])}`,
     [items, getKey, columns],

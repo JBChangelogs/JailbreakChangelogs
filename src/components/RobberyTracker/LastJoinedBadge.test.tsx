@@ -77,6 +77,8 @@ for (const name of [
           if (id === "sonner") return { toast: { loading: () => 1 } };
           if (id === "./deepLink")
             return { buildRobloxServerDeepLink: () => "roblox://test-server" };
+          if (id === "@/utils/ui/images")
+            return { getUserAvatar: () => "/avatar.png" };
           if (id === "@/lib/utils")
             return {
               cn: (...values: unknown[]) => values.filter(Boolean).join(" "),
@@ -93,6 +95,7 @@ for (const name of [
       status: 1,
       timestamp: 100,
       bounty: 1000,
+      inventory: [],
       location: "Crater",
       color: "Red",
     };

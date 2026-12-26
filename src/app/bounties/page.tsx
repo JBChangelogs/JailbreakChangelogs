@@ -21,6 +21,28 @@ import {
 
 import { Icon } from "@/components/ui/IconWrapper";
 import ServerBountyGroup from "@/components/RobberyTracker/ServerBountyGroup";
+import {
+  BOUNTY_SORTS,
+  filterBountyServers,
+  groupBountyServers,
+  sortBountyServers,
+  type BountyServerFilters,
+  type BountySort,
+} from "@/components/RobberyTracker/bountyServers";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import LocationFilter, {
+  useLocationFilter,
+} from "@/components/RobberyTracker/LocationFilter";
+import RobberyGrid from "@/components/RobberyTracker/RobberyGrid";
+import RobberyPlayersModal from "@/components/RobberyTracker/RobberyPlayersModal";
+import { getBankVaults } from "@/components/RobberyTracker/bankVaults";
 import { useServerRegions } from "@/hooks/useServerRegions";
 import { ServerRegionData } from "@/hooks/useRobberyTrackerWebSocket";
 import RobberyTrackerAuthWrapper from "@/components/RobberyTracker/RobberyTrackerAuthWrapper";
@@ -28,8 +50,16 @@ import TrackerSwitcher from "@/components/RobberyTracker/TrackerSwitcher";
 import RecentJoins, {
   type RecentJoinEvent,
 } from "@/components/RobberyTracker/RecentJoins";
-import type { TrackerJoinReport } from "@/hooks/trackerJoinHistory";
-import ExperimentalFeatureBanner from "@/components/ui/ExperimentalFeatureBanner";
+import type {
+  TrackerJoinReport,
+  TrackerJoinUser,
+} from "@/hooks/trackerJoinHistory";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -118,17 +148,10 @@ const BountyRangeFilter = memo(function BountyRangeFilter({
   };
 
   return (
-    <div className="bg-secondary-bg border-border-card mt-4 rounded-lg border p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <div>
-          <p className="text-primary-text text-sm font-semibold">
-            Total Server Bounty Range
-          </p>
-          <p className="text-secondary-text text-xs">
-            Filter servers by total bounty value
-          </p>
-        </div>
-      </div>
+    <div className="p-4">
+      <p className="text-primary-text mb-3 text-sm font-semibold">
+        Total server bounty
+      </p>
 
       <div className="mb-2 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
@@ -236,6 +259,13 @@ const BountyRangeFilter = memo(function BountyRangeFilter({
   );
 });
 
+const TOOLBAR_BUTTON_CLASS =
+  "border-border-card bg-secondary-bg text-primary-text hover:border-border-focus focus-visible:border-button-info focus-visible:ring-button-info/50 flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm tabular-nums transition-all focus-visible:ring-1 focus:outline-none";
+const TOOLBAR_ACTIVE_CLASS =
+  "border-button-info bg-button-info text-form-button-text hover:border-button-info";
+const NO_JOINED_USERS: TrackerJoinUser[] = [];
+const getServerGroupKey = (group: { serverId: string }) => group.serverId;
+
 function BountyTrackerContent() {
   const { user } = useAuthContext();
   const [recentJoin, setRecentJoin] = useState<RecentJoinEvent | null>(null);
@@ -269,7 +299,16 @@ function BountyTrackerContent() {
     });
   };
 
+  const [viewedPlayers, setViewedPlayers] = useState<
+    NonNullable<BountyData["server"]>["players"] | null
+  >(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [serverSize, setServerSize] =
+    useState<BountyServerFilters["size"]>("all");
+  const [vaultOnly, setVaultOnly] = useState(false);
+  const [noCops, setNoCops] = useState(false);
+  const [sort, setSort] = useState<BountySort>("newest");
+  const locationFilter = useLocationFilter();
   const [totalBountyRange, setTotalBountyRange] = useState<[number, number]>([
     0,
     BOUNTY_RANGE_MAX,
@@ -316,48 +355,48 @@ function BountyTrackerContent() {
     }
 
     // Sort by bounty amount descending for consistent display within groups
-    return filtered.sort((a, b) => b.bounty - a.bounty);
+    return [...filtered].sort((a, b) => b.bounty - a.bounty);
   }, [bounties, searchQuery]);
 
-  // Group bounties by server
-  const groupedServerData = useMemo(() => {
-    const groups = new Map<string, BountyData[]>();
+  const bankVaults = useMemo(() => getBankVaults(bounties), [bounties]);
 
-    filteredBounties.forEach((bounty) => {
-      const serverId = bounty.server?.job_id;
-      if (serverId) {
-        if (!groups.has(serverId)) {
-          groups.set(serverId, []);
-        }
-        groups.get(serverId)!.push(bounty);
-      }
-    });
+  const groupedServerData = useMemo(
+    () => groupBountyServers(filteredBounties, bankVaults),
+    [filteredBounties, bankVaults],
+  );
 
-    // Convert to array and sort by freshest updates
-    return Array.from(groups.entries())
-      .map(([serverId, serverBounties]) => ({
-        serverId,
-        bounties: serverBounties,
-        totalBounty: serverBounties.reduce((sum, b) => sum + b.bounty, 0),
-        highestIndividualBounty: Math.max(
-          ...serverBounties.map((b) => b.bounty),
-        ),
-        lastUpdated: Math.max(...serverBounties.map((b) => b.timestamp)),
-      }))
-      .sort((a, b) => b.lastUpdated - a.lastUpdated);
-  }, [filteredBounties]);
-
-  const serverGroups = useMemo(() => {
-    const [minSelected, maxSelected] = totalBountyRange;
-    return groupedServerData.filter(
-      (group) =>
-        group.totalBounty >= minSelected && group.totalBounty <= maxSelected,
-    );
-  }, [groupedServerData, totalBountyRange]);
+  const serverGroups = useMemo(
+    () =>
+      sortBountyServers(
+        filterBountyServers(groupedServerData, {
+          size: serverSize,
+          vaultOnly,
+          noCops,
+          minBounty: totalBountyRange[0],
+          maxBounty:
+            totalBountyRange[1] >= BOUNTY_RANGE_MAX
+              ? Infinity
+              : totalBountyRange[1],
+          countries: locationFilter.countryCodeSet,
+          regions: serverRegionsByJobId,
+        }),
+        sort,
+      ),
+    [
+      groupedServerData,
+      serverSize,
+      vaultOnly,
+      noCops,
+      totalBountyRange,
+      locationFilter.countryCodeSet,
+      serverRegionsByJobId,
+      sort,
+    ],
+  );
 
   useEffect(() => {
     const ids: string[] = [];
-    for (const group of serverGroups) {
+    for (const group of groupedServerData) {
       if (!group.serverId || fetchedRegionIdsRef.current.has(group.serverId))
         continue;
       ids.push(group.serverId);
@@ -365,15 +404,33 @@ function BountyTrackerContent() {
     }
     if (ids.length === 0) return;
     fetchRegionData(ids).then(mergeRegionResults);
-  }, [serverGroups, fetchRegionData, mergeRegionResults]);
+  }, [groupedServerData, fetchRegionData, mergeRegionResults]);
 
-  // Calculate bounty statistics
-  const bountyStats = useMemo(() => {
-    const total = filteredBounties.length;
-    const highValue = filteredBounties.filter((b) => b.bounty >= 5000).length;
+  const bountyCount = serverGroups.reduce(
+    (sum, group) => sum + group.bounties.length,
+    0,
+  );
+  const hasBountyRange =
+    totalBountyRange[0] > 0 || totalBountyRange[1] < BOUNTY_RANGE_MAX;
+  const bountyRangeLabel = !hasBountyRange
+    ? "Any bounty"
+    : totalBountyRange[1] >= BOUNTY_RANGE_MAX
+      ? `${formatBountyAmount(totalBountyRange[0])}+`
+      : `${formatBountyAmount(totalBountyRange[0])} - ${formatBountyAmount(totalBountyRange[1])}`;
 
-    return { total, highValue };
-  }, [filteredBounties]);
+  const hasFilters =
+    hasBountyRange ||
+    serverSize !== "all" ||
+    vaultOnly ||
+    noCops ||
+    locationFilter.selectedCountryCodes.length > 0;
+  const clearFilters = () => {
+    setTotalBountyRange([0, BOUNTY_RANGE_MAX]);
+    setServerSize("all");
+    setVaultOnly(false);
+    setNoCops(false);
+    locationFilter.chooseCountries([]);
+  };
 
   const hasData = bounties.length > 0;
 
@@ -567,104 +624,201 @@ function BountyTrackerContent() {
       <div className="container mx-auto mb-8 px-4">
         <Breadcrumb />
 
-        <ExperimentalFeatureBanner className="mb-6" />
-
-        <TrackerSwitcher className="mb-6" />
-
-        <div className="mb-6">
-          <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-            <div className="min-w-0 flex-1">
-              <h1 className="page-heading mb-2">Bounty Tracker</h1>
-              <p className="text-secondary-text mb-3">
-                Real-time tracking of high bounty players across servers
-              </p>
-              <div className="mb-6">
-                <ExplorePageLinks
-                  label="Related server pages"
-                  links={[{ href: "/servers", title: "Private Servers" }]}
-                />
-              </div>
-
-              <div className="flex flex-col gap-4 lg:flex-row lg:gap-4">
-                <div className="w-full lg:w-1/3">
-                  <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                      <Icon
-                        icon="heroicons:magnifying-glass"
-                        className="text-secondary-text h-5 w-5"
-                      />
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="Search by player name, ID, or item..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="border-border-card bg-secondary-bg text-primary-text placeholder-secondary-text hover:border-border-focus focus:border-button-info h-14 w-full rounded-lg border px-4 py-2 pr-10 pl-10 text-sm transition-all focus:outline-none"
-                    />
-                    {searchQuery && (
-                      <button
-                        onClick={() => setSearchQuery("")}
-                        className="text-secondary-text hover:text-primary-text absolute top-1/2 right-3 -translate-y-1/2"
-                        aria-label="Clear search"
-                      >
-                        <Icon icon="heroicons:x-mark" className="h-5 w-5" />
-                      </button>
+        <div className="mb-6 flex flex-col gap-5 xl:flex-row xl:items-start">
+          <div className="min-w-0 flex-1">
+            <TrackerSwitcher className="mb-5" />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h1 className="page-heading">Bounty Tracker</h1>
+                <p className="text-secondary-text flex flex-wrap items-center gap-x-3 text-sm tabular-nums">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 font-semibold",
+                      isConnected
+                        ? "text-status-success"
+                        : isIdle
+                          ? "text-status-warning"
+                          : "text-status-error",
                     )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <NitroInlineVideoPlayer
-              slotId="np-bounties-top"
-              className="w-full self-center xl:self-start"
-            />
-          </div>
-
-          <BountyRangeFilter
-            range={totalBountyRange}
-            onCommit={setTotalBountyRange}
-          />
-        </div>
-
-        {user && (
-          <RecentJoins
-            key={user.id}
-            trackerType="bounty"
-            recentJoin={recentJoin}
-          />
-        )}
-
-        {/* Status Bar */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Statistics */}
-          {bountyStats.total > 0 && (
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="text-primary-text font-semibold">
-                {bountyStats.total}{" "}
-                {bountyStats.total === 1 ? "Bounty" : "Bounties"}
-              </span>
-              {bountyStats.highValue > 0 && (
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="text-status-warning">
-                    {bountyStats.highValue} High Value ($5K+)
+                  >
+                    <Icon icon="fluent:live-24-filled" className="size-4" />
+                    <span>
+                      {isConnected ? "Live" : isIdle ? "Idle" : "Offline"}
+                    </span>
                   </span>
-                </div>
+                  {hasData && (
+                    <span>
+                      {`${bountyCount.toLocaleString("en-US")} ${bountyCount === 1 ? "bounty" : "bounties"} on ${serverGroups.length.toLocaleString("en-US")} ${serverGroups.length === 1 ? "server" : "servers"}`}
+                    </span>
+                  )}
+                  {hasFilters && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="text-link hover:text-link-hover focus-visible:ring-border-focus cursor-pointer rounded font-medium transition-colors outline-none focus-visible:ring-2"
+                    >
+                      Reset filters
+                    </button>
+                  )}
+                </p>
+              </div>
+              {user && (
+                <RecentJoins
+                  key={user.id}
+                  trackerType="bounty"
+                  recentJoin={recentJoin}
+                  compact
+                />
               )}
             </div>
-          )}
 
-          {/* Connection Status */}
-          <div className="flex items-center gap-2">
-            <Icon
-              icon="fluent:live-24-filled"
-              className={`h-4 w-4 ${isConnected ? "text-status-success" : isIdle ? "text-status-warning" : "text-status-error"}`}
-            />
-            <span
-              className={`text-xs font-medium tracking-wide uppercase ${isConnected ? "text-status-success" : isIdle ? "text-status-warning" : "text-status-error"}`}
-            >
-              {isConnected ? "LIVE" : isIdle ? "IDLE" : "OFFLINE"}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-48 flex-1 sm:w-80 sm:flex-none">
+                <Icon
+                  icon="heroicons:magnifying-glass"
+                  className="text-secondary-text pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2"
+                />
+                <input
+                  type="text"
+                  aria-label="Search bounties"
+                  placeholder="Search player, ID or item"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="border-border-card bg-secondary-bg text-primary-text placeholder-secondary-text hover:border-border-focus focus:border-button-info h-10 w-full rounded-lg border px-10 text-sm transition-all focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="text-secondary-text hover:text-primary-text absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <Icon icon="heroicons:x-mark" className="h-5 w-5" />
+                  </button>
+                )}
+              </div>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`Filter by total server bounty: ${bountyRangeLabel}`}
+                    className={cn(TOOLBAR_BUTTON_CLASS, "justify-between")}
+                  >
+                    <span>{bountyRangeLabel}</span>
+                    <Icon
+                      icon="heroicons:chevron-down"
+                      className="text-secondary-text h-5 w-5"
+                    />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  aria-label="Filter by total server bounty"
+                  className="w-88 max-w-[calc(100vw-2rem)]"
+                >
+                  <BountyRangeFilter
+                    range={totalBountyRange}
+                    onCommit={setTotalBountyRange}
+                  />
+                </PopoverContent>
+              </Popover>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`Sort servers: ${BOUNTY_SORTS[sort]}`}
+                    className={cn(TOOLBAR_BUTTON_CLASS, "justify-between")}
+                  >
+                    <Icon
+                      icon="heroicons:bars-arrow-down"
+                      className="text-secondary-text h-5 w-5"
+                    />
+                    <span>{BOUNTY_SORTS[sort]}</span>
+                    <Icon
+                      icon="heroicons:chevron-down"
+                      className="text-secondary-text h-5 w-5"
+                    />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  className="border-border-card bg-secondary-bg text-primary-text min-w-(--radix-popper-anchor-width) rounded-xl border p-1 shadow-lg"
+                >
+                  <DropdownMenuRadioGroup
+                    value={sort}
+                    onValueChange={(value) => setSort(value as BountySort)}
+                  >
+                    {Object.entries(BOUNTY_SORTS).map(([value, label]) => (
+                      <DropdownMenuRadioItem
+                        key={value}
+                        value={value}
+                        className="focus:bg-quaternary-bg focus:text-primary-text cursor-pointer rounded-lg py-2 pr-3 text-sm"
+                      >
+                        {label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <LocationFilter {...locationFilter} />
+              <Tabs
+                radio
+                value={serverSize}
+                onValueChange={(value) =>
+                  setServerSize(value as BountyServerFilters["size"])
+                }
+                className="w-full sm:w-80"
+              >
+                <TabsList
+                  fullWidth
+                  data-variant="filled"
+                  aria-label="Filter by server size"
+                  className={cn(
+                    "h-10",
+                    serverSize === "all" &&
+                      "[--color-form-button-text:var(--color-primary-text)] [--color-tab-active:var(--color-quaternary-bg)]",
+                  )}
+                >
+                  <TabsTrigger value="all" fullWidth className="h-full px-2">
+                    Any Size
+                  </TabsTrigger>
+                  <TabsTrigger value="small" fullWidth className="h-full px-2">
+                    0-8 Players
+                  </TabsTrigger>
+                  <TabsTrigger value="big" fullWidth className="h-full px-2">
+                    9+ Players
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <button
+                type="button"
+                aria-pressed={vaultOnly}
+                onClick={() => setVaultOnly(!vaultOnly)}
+                className={cn(
+                  TOOLBAR_BUTTON_CLASS,
+                  vaultOnly && TOOLBAR_ACTIVE_CLASS,
+                )}
+              >
+                <Icon icon="lucide:vault" className="h-4 w-4" />
+                <span>{`Criminals in bank vault (${bankVaults.size})`}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={noCops}
+                onClick={() => setNoCops(!noCops)}
+                className={cn(
+                  TOOLBAR_BUTTON_CLASS,
+                  noCops && TOOLBAR_ACTIVE_CLASS,
+                )}
+              >
+                No cops
+              </button>
+            </div>
           </div>
+          <NitroInlineVideoPlayer
+            slotId="np-bounties-top"
+            className="w-full self-center xl:self-start"
+          />
         </div>
 
         {/* Connection State - no data yet (connecting/disconnected/error) */}
@@ -705,19 +859,24 @@ function BountyTrackerContent() {
           <>
             {/* Server Groups */}
             {serverGroups.length > 0 ? (
-              <div className="flex flex-col gap-8">
-                {serverGroups.map((group) => (
+              <RobberyGrid
+                singleColumn
+                isUpdating={false}
+                items={serverGroups}
+                getKey={getServerGroupKey}
+                renderItem={(group) => (
                   <ServerBountyGroup
-                    key={group.serverId}
                     serverId={group.serverId}
                     bounties={group.bounties}
-                    joinedUsers={joinHistory[group.serverId] ?? []}
+                    bankVault={bankVaults.get(group.serverId)}
+                    joinedUsers={joinHistory[group.serverId] ?? NO_JOINED_USERS}
                     onJoin={handleJoin}
+                    onViewPlayers={setViewedPlayers}
                     regionData={serverRegionsByJobId[group.serverId]}
                     useExternalRegionData
                   />
-                ))}
-              </div>
+                )}
+              />
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Icon
@@ -725,15 +884,23 @@ function BountyTrackerContent() {
                   className="text-tertiary-text mb-4 h-12 w-12"
                 />
                 <h3 className="text-primary-text text-lg font-medium">
-                  No server groups found
+                  No servers found
                 </h3>
                 <p className="text-secondary-text">
-                  {searchQuery
-                    ? "No server groups match your search and total server bounty filter"
-                    : groupedServerData.length > 0
-                      ? `No servers in selected total server bounty range (${formatBountyAmount(totalBountyRange[0])} - ${formatBountyAmount(totalBountyRange[1])})`
-                      : "No bounties tracked in the last 30 seconds"}
+                  {searchQuery || hasFilters
+                    ? "Nothing matches your search and filters right now."
+                    : "No bounties tracked in the last 30 seconds"}
                 </p>
+                {hasFilters && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="mt-4"
+                    onClick={clearFilters}
+                  >
+                    Clear filters
+                  </Button>
+                )}
               </div>
             )}
           </>
@@ -756,6 +923,33 @@ function BountyTrackerContent() {
               </div>
             </div>
           )
+        )}
+
+        <div className="text-secondary-text mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <ExplorePageLinks
+            label="Related server pages"
+            links={[{ href: "/servers", title: "Private Servers" }]}
+          />
+          <p>
+            This tracker is experimental and can be wrong or break. Report
+            issues on{" "}
+            <a
+              href="https://discord.jailbreakchangelogs.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link hover:text-link-hover font-medium"
+            >
+              our Discord
+            </a>
+            .
+          </p>
+        </div>
+        {viewedPlayers && (
+          <RobberyPlayersModal
+            isOpen
+            onClose={() => setViewedPlayers(null)}
+            players={viewedPlayers}
+          />
         )}
       </div>
     </main>

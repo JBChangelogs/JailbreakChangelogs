@@ -2,7 +2,16 @@
 
 import { useTrackerWebSocket } from "./useTrackerWebSocket";
 
+export interface BountyBank {
+  status: number;
+  floor?: string;
+  floor_surplus?: number;
+  vault_players?: { userid: number; bounty: number }[];
+  vault_bounty?: number;
+}
+
 export interface BountyData {
+  bank?: BountyBank;
   bounty: number;
   display_name: string;
   userid: number;
@@ -27,6 +36,10 @@ export interface BountyData {
   timestamp: number;
 }
 
+export function getBountyKey(bounty: BountyData): string {
+  return `${bounty.server?.job_id}-${bounty.userid}`;
+}
+
 export function useRobberyTrackerBountiesWebSocket(
   enabled: boolean = true,
   userId?: string | null,
@@ -37,6 +50,7 @@ export function useRobberyTrackerBountiesWebSocket(
     enabled,
     userId,
     logPrefix: "Bounty tracker",
+    getItemKey: getBountyKey,
   });
 
   return { bounties, ...rest };
