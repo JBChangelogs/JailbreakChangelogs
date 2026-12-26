@@ -632,6 +632,25 @@ function BountyTrackerContent() {
     <main className="text-primary-text min-h-screen">
       <div className="container mx-auto mb-8 px-4">
         <Breadcrumb />
+        <div className="text-secondary-text mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <ExplorePageLinks
+            label="Related server pages"
+            links={[{ href: "/servers", title: "Private Servers" }]}
+          />
+          <p>
+            This tracker is experimental and can be wrong or break. Report
+            issues on{" "}
+            <a
+              href="https://discord.jailbreakchangelogs.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link hover:text-link-hover font-medium"
+            >
+              our Discord
+            </a>
+            .
+          </p>
+        </div>
 
         <div className="mb-6 flex flex-col gap-5 xl:flex-row xl:items-start">
           <div className="min-w-0 flex-1">
@@ -935,25 +954,6 @@ function BountyTrackerContent() {
           )
         )}
 
-        <div className="text-secondary-text mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <ExplorePageLinks
-            label="Related server pages"
-            links={[{ href: "/servers", title: "Private Servers" }]}
-          />
-          <p>
-            This tracker is experimental and can be wrong or break. Report
-            issues on{" "}
-            <a
-              href="https://discord.jailbreakchangelogs.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link hover:text-link-hover font-medium"
-            >
-              our Discord
-            </a>
-            .
-          </p>
-        </div>
         {viewedPlayers && (
           <RobberyPlayersModal
             isOpen
