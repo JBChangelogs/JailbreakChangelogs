@@ -25,12 +25,12 @@ function ItemIcon({
   name,
   icon,
   labelled = false,
-  focusable = false,
+  showTooltip = true,
 }: {
   name: string;
   icon?: string;
   labelled?: boolean;
-  focusable?: boolean;
+  showTooltip?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const label = itemLabel(name);
@@ -42,14 +42,8 @@ function ItemIcon({
       height={44}
       unoptimized
       draggable={false}
-      tabIndex={focusable ? 0 : undefined}
       onError={() => setFailed(true)}
-      className={cn(
-        "object-contain",
-        labelled ? "size-11" : "size-12 p-0.5",
-        focusable &&
-          "focus-visible:ring-border-focus rounded-lg outline-none focus-visible:ring-2",
-      )}
+      className={cn("object-contain", labelled ? "size-11" : "size-12 p-0.5")}
     />
   );
 
@@ -72,25 +66,28 @@ function ItemIcon({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{image}</TooltipTrigger>
-      <TooltipContent
-        side="bottom"
-        className="pointer-events-none animate-none px-4 py-2.5 text-base data-[state=closed]:hidden data-[state=closed]:animate-none"
-      >
-        {label}
-      </TooltipContent>
+      {showTooltip && (
+        <TooltipContent
+          side="bottom"
+          className="pointer-events-none animate-none px-4 py-2.5 text-base data-[state=closed]:hidden data-[state=closed]:animate-none"
+        >
+          {label}
+        </TooltipContent>
+      )}
     </Tooltip>
   );
 }
 
-function AllItems({
+function ItemList({
   items,
-  hidden,
   icons,
 }: {
   items: string[];
-  hidden: number;
   icons?: Record<string, string>;
 }) {
+  const visible =
+    items.length > VISIBLE_ITEMS + 1 ? items.slice(0, VISIBLE_ITEMS) : items;
+  const hidden = items.length - visible.length;
   const [open, setOpen] = useState(false);
   const hoverTimer = useRef<number | undefined>(undefined);
   const openedByHover = useRef(false);
@@ -110,26 +107,40 @@ function AllItems({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Show all ${items.length} items`}
-          onPointerEnter={(event) => {
-            if (event.pointerType !== "mouse") return;
-            clearHoverTimer();
-            if (open) return;
-            hoverTimer.current = window.setTimeout(() => {
-              openedByHover.current = true;
-              setOpen(true);
-            }, 100);
-          }}
-          onPointerLeave={closeSoon}
+          aria-label={`Show items: ${items.map(itemLabel).join(", ")}`}
           onClick={(event) => {
             event.preventDefault();
             clearHoverTimer();
             setOpen(openedByHover.current || !open);
             openedByHover.current = false;
           }}
-          className="bg-tertiary-bg text-primary-text hover:bg-quaternary-bg focus-visible:ring-border-focus h-9 min-w-9 cursor-pointer rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors outline-none focus-visible:ring-2"
+          className="focus-visible:ring-border-focus mt-1 -ml-0.5 flex max-w-full cursor-pointer flex-wrap items-center rounded-lg text-left outline-none focus-visible:ring-2"
         >
-          {`+${hidden}`}
+          {visible.map((name, index) => (
+            <ItemIcon
+              key={`${name}-${index}`}
+              name={name}
+              icon={icons?.[name]}
+              showTooltip={!open}
+            />
+          ))}
+          {hidden > 0 && (
+            <span
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "mouse") return;
+                clearHoverTimer();
+                if (open) return;
+                hoverTimer.current = window.setTimeout(() => {
+                  openedByHover.current = true;
+                  setOpen(true);
+                }, 100);
+              }}
+              onPointerLeave={closeSoon}
+              className="bg-tertiary-bg text-primary-text hover:bg-quaternary-bg ml-1 flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors"
+            >
+              {`+${hidden}`}
+            </span>
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -177,25 +188,5 @@ export default function BountyInventory({ items }: { items: string[] }) {
     refetchOnReconnect: false,
   });
   if (items.length === 0) return null;
-  const visible =
-    items.length > VISIBLE_ITEMS + 1 ? items.slice(0, VISIBLE_ITEMS) : items;
-  const hidden = items.length - visible.length;
-
-  return (
-    <ul
-      aria-label="Inventory"
-      className="mt-1 -ml-0.5 flex flex-wrap items-center"
-    >
-      {visible.map((name, index) => (
-        <li key={`${name}-${index}`} className="flex">
-          <ItemIcon name={name} icon={icons?.[name]} focusable={hidden === 0} />
-        </li>
-      ))}
-      {hidden > 0 && (
-        <li className="ml-1 flex">
-          <AllItems items={items} hidden={hidden} icons={icons} />
-        </li>
-      )}
-    </ul>
-  );
+  return <ItemList items={items} icons={icons} />;
 }

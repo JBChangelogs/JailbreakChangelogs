@@ -71,7 +71,8 @@ export function filterBountyServers(
   return servers.filter(
     (server) =>
       (filters.size === "all" ||
-        (filters.size === "big") === server.playerCount >= 9) &&
+        (server.playerCount > 0 &&
+          (filters.size === "big") === server.playerCount >= 9)) &&
       (!filters.vaultOnly || server.vault !== undefined) &&
       (!filters.noCops || server.copCount === 0) &&
       server.totalBounty >= filters.minBounty &&

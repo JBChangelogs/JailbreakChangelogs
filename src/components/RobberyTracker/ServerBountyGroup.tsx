@@ -102,7 +102,7 @@ function ServerBountyGroup({
               {`$${totalBounty.toLocaleString("en-US")}`}
             </h2>
             <p className="text-secondary-text text-sm">
-              {`${bounties.length} ${bounties.length === 1 ? "bounty" : "bounties"}, ${copCount} ${copCount === 1 ? "cop" : "cops"}`}
+              {`${bounties.length} ${bounties.length === 1 ? "bounty" : "bounties"}${players.length > 0 ? `, ${copCount} ${copCount === 1 ? "cop" : "cops"}` : ""}`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

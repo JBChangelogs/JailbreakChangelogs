@@ -286,19 +286,22 @@ function BountyTrackerContent() {
     checkBanStatus,
   } = useRobberyTrackerBountiesWebSocket(true, user?.id);
 
-  const handleJoin = (report: TrackerJoinReport) => {
-    trackWebEvent("server_join_click", { source: "tracker" });
-    reportJoin(report);
-    setRecentJoin({
-      id: crypto.randomUUID(),
-      item: {
-        timestamp: new Date().toISOString(),
-        tracker_type: report.tracker_type,
-        marker_name: report.marker_name,
-        display_name: report.display_name,
-      },
-    });
-  };
+  const handleJoin = useCallback(
+    (report: TrackerJoinReport) => {
+      trackWebEvent("server_join_click", { source: "tracker" });
+      reportJoin(report);
+      setRecentJoin({
+        id: crypto.randomUUID(),
+        item: {
+          timestamp: new Date().toISOString(),
+          tracker_type: report.tracker_type,
+          marker_name: report.marker_name,
+          display_name: report.display_name,
+        },
+      });
+    },
+    [reportJoin],
+  );
 
   const [viewedServerId, setViewedServerId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");

@@ -111,14 +111,20 @@ test("filters narrow servers and combine", () => {
   );
 });
 
-test("servers with no player list never count as having no cops", () => {
+test("servers with no player list match no cop or size filter", () => {
   const unknown = groupBountyServers(
     server("unknown", 400, [15_000], 0, 0),
     new Map(),
   );
-  expect(filterBountyServers(unknown, { ...everything, noCops: true })).toEqual(
-    [],
-  );
+  const narrowed: Partial<BountyServerFilters>[] = [
+    { noCops: true },
+    { size: "small" },
+    { size: "big" },
+  ];
+  for (const filters of narrowed)
+    expect(filterBountyServers(unknown, { ...everything, ...filters })).toEqual(
+      [],
+    );
   expect(ids(sortBountyServers([...unknown, ...servers], "cops")).at(-1)).toBe(
     "unknown",
   );
